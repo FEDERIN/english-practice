@@ -1,0 +1,425 @@
+import { useState, useEffect } from 'react'
+import { speak } from '../services/tts.js'
+import { durations as durationsList } from '../data/durations.js'
+import {
+  subjects,
+  verbs,
+  timeExpressions,
+  tenses,
+  complements,
+  getSubject,
+  getVerb,
+  getTime,
+  getComplement,
+  buildSentence,
+  evaluateSentence,
+  randomCombination,
+  verbsForTime,
+  timesForVerb,
+  durationsForVerb,
+} from '../data/sentenceBuilder.js'
+
+function shuffleVerbs(list, selectedId) {
+  var seen = {}
+  var unique = []
+  for (var u = 0; u < list.length; u++) {
+    if (!seen[list[u].id]) { seen[list[u].id] = true; unique.push(list[u]) }
+  }
+  var arr = unique.slice()
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1))
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t
+  }
+  if (selectedId && arr.slice(0, 9).indexOf(selectedId) === -1) {
+    var sel = unique.filter(function (v) { return v.id === selectedId })[0]
+    if (sel) arr[8] = sel
+  }
+  var finalSeen = {}
+  var final = []
+  for (var f = 0; f < arr.length && final.length < 9; f++) {
+    if (!finalSeen[arr[f].id]) { finalSeen[arr[f].id] = true; final.push(arr[f]) }
+  }
+  return final
+}
+
+function shuffleTimes(list, selectedId, selectedText) {
+  var seen = {}
+  var unique = []
+  for (var u = 0; u < list.length; u++) {
+    var key = list[u].id + '|' + (Array.isArray(list[u].text) ? list[u].text.join(',') : list[u].text)
+    if (!seen[key]) { seen[key] = true; unique.push(list[u]) }
+  }
+  var arr = unique.slice()
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1))
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t
+  }
+  if (selectedId) {
+    var selInArr = arr.slice(0, 14).some(function (x) { return x.id === selectedId })
+    if (!selInArr) {
+      var sel = unique.filter(function (x) { return x.id === selectedId })[0]
+      if (sel) arr[13] = sel
+    }
+  }
+  var final = []
+  var finalSeen = {}
+  for (var f = 0; f < arr.length && final.length < 14; f++) {
+    var k = arr[f].id + '|' + (Array.isArray(arr[f].text) ? arr[f].text.join(',') : arr[f].text)
+    if (!finalSeen[k]) { finalSeen[k] = true; final.push(arr[f]) }
+  }
+  return final
+}
+
+function shuffleComplements(list, selectedId) {
+  var noneItem = null
+  var rest = []
+  for (var u = 0; u < list.length; u++) {
+    if (list[u].id === 'none') { if (!noneItem) noneItem = list[u] }
+    else rest.push(list[u])
+  }
+  var seen = {}
+  var unique = []
+  for (var v = 0; v < rest.length; v++) {
+    if (!seen[rest[v].id]) { seen[rest[v].id] = true; unique.push(rest[v]) }
+  }
+  var arr = unique.slice()
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1))
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t
+  }
+  if (selectedId && selectedId !== 'none' && arr.slice(0, 9).indexOf(selectedId) === -1) {
+    var sel = unique.filter(function (v) { return v.id === selectedId })[0]
+    if (sel) arr[8] = sel
+  }
+  var final = []
+  if (noneItem) final.push(noneItem)
+  var finalSeen = {}
+  for (var f = 0; f < arr.length && final.length < 10; f++) {
+    if (!finalSeen[arr[f].id]) { finalSeen[arr[f].id] = true; final.push(arr[f]) }
+  }
+  return final
+}
+
+function shuffleDurations(list, selectedId) {
+  var noneItem = null
+  var rest = []
+  for (var u = 0; u < list.length; u++) {
+    if (list[u].id === 'none') { if (!noneItem) noneItem = list[u] }
+    else rest.push(list[u])
+  }
+  var seen = {}
+  var unique = []
+  for (var v = 0; v < rest.length; v++) {
+    if (!seen[rest[v].id]) { seen[rest[v].id] = true; unique.push(rest[v]) }
+  }
+  var arr = unique.slice()
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1))
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t
+  }
+  if (selectedId && selectedId !== 'none' && arr.slice(0, 9).indexOf(selectedId) === -1) {
+    var sel = unique.filter(function (v) { return v.id === selectedId })[0]
+    if (sel) arr[8] = sel
+  }
+  var final = []
+  if (noneItem) final.push(noneItem)
+  var finalSeen = {}
+  for (var f = 0; f < arr.length && final.length < 10; f++) {
+    if (!finalSeen[arr[f].id]) { finalSeen[arr[f].id] = true; final.push(arr[f]) }
+  }
+  return final
+}
+
+export function useBuilder(onExit, recordAnswer) {
+  var [tenseId, setTenseId] = useState('future_continuous')
+  var [polarity, setPolarity] = useState('affirmative')
+  var [combination, setCombination] = useState(function () {
+    var combo = randomCombination('future_continuous')
+    combo.timeId = null
+    combo.timeText = ''
+    combo.infinitiveVerbId = null
+    combo.durationId = 'none'
+    return combo
+  })
+  var [sentence, setSentence] = useState('')
+  var [result, setResult] = useState(null)
+  var [lastKey, setLastKey] = useState('')
+  var [copied, setCopied] = useState(false)
+  var [piecesCopied, setPiecesCopied] = useState(false)
+  var [isPlaying, setIsPlaying] = useState(false)
+  var [verbSearch, setVerbSearch] = useState('')
+  var [infinitiveVerbSearch, setInfinitiveVerbSearch] = useState('')
+  var [timeSearch, setTimeSearch] = useState('')
+  var [complementSearch, setComplementSearch] = useState('')
+  var [durationSearch, setDurationSearch] = useState('')
+  var [displayedVerbs, setDisplayedVerbs] = useState(function () {
+    return shuffleVerbs(verbs, (combination && combination.verbId) || 'study')
+  })
+  var [displayedInfinitiveVerbs, setDisplayedInfinitiveVerbs] = useState(function () {
+    var mainId = (combination && combination.verbId) || null
+    var pool = verbs.filter(function (v) { return v.id !== mainId })
+    return shuffleVerbs(pool, (combination && combination.infinitiveVerbId) || 'study')
+  })
+  var [displayedTimes, setDisplayedTimes] = useState(function () {
+    return shuffleTimes(timeExpressions, combination && combination.timeId, combination && combination.timeText)
+  })
+  var [displayedComplements, setDisplayedComplements] = useState([])
+  var [displayedDurations, setDisplayedDurations] = useState(function () {
+    return shuffleDurations(durationsList, 'none')
+  })
+
+  useEffect(function () {
+    setDisplayedTimes(shuffleTimes(availableTimes, combination && combination.timeId, combination && combination.timeText))
+  }, [tenseId, (combination && combination.verbId)])
+
+  // derived
+  var tense = tenses.filter(function (item) { return item.id === tenseId })[0]
+  var subject = getSubject(combination.subjectId)
+  var verb = getVerb(combination.verbId)
+  var time = getTime(combination.timeId)
+  var complement = getComplement(combination.complementId || 'none')
+  var duration = durationsList.filter(function (d) { return d.id === (combination.durationId || 'none') })[0] || durationsList[0]
+  var infinitiveVerb = combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : null
+  var selectedTimeText = combination.timeText || (time && Array.isArray(time.text) ? time.text[0] : (time ? time.text : ''))
+
+  var complementVerb = infinitiveVerb || verb
+  function expandComplement(item) {
+    if (item.id === 'none' || !item.articles || !item.articles.length) return [item]
+    var out = []
+    item.articles.forEach(function (art) {
+      var pluralText = item.plural ? item.plural : (item.text + 's')
+      var text = art ? (art + ' ' + item.text) : pluralText
+      var id = item.id + '__' + (art ? art : 'plural')
+      out.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art })
+    })
+    return out
+  }
+  var availableComplements = complements
+    .filter(function (item) {
+      if (item.id === 'none') return true
+      return item.verbs.indexOf(complementVerb.id) !== -1
+    })
+    .reduce(function (acc, item) { return acc.concat(expandComplement(item)) }, [])
+
+  if (!availableComplements.some(function (item) { return item.id === (combination.complementId || 'none') })) {
+    combination.complementId = 'none'
+    complement = getComplement('none')
+  }
+  var availableVerbs = verbsForTime(time, tenseId)
+  var continuousTenses = ['presente_continuo', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
+  if (continuousTenses.indexOf(tenseId) !== -1) {
+    var nonStative = availableVerbs.filter(function (item) { return !item.stative })
+    if (nonStative.length) availableVerbs = nonStative
+  }
+  availableVerbs = availableVerbs.filter(function (item) { return !item.infinitiveOnly })
+  if (availableVerbs.length && !availableVerbs.some(function (item) { return item.id === combination.verbId })) {
+    combination.verbId = availableVerbs[0].id
+    verb = getVerb(combination.verbId)
+  }
+  var availableTimes = timesForVerb(verb.id, tenseId)
+  var availableDurations = durationsForVerb(verb.id, tenseId)
+  if (combination.durationId && combination.durationId !== 'none' && !availableDurations.some(function (d) { return d.id === combination.durationId })) {
+    combination.durationId = 'none'
+  }
+
+  if (time && !availableTimes.some(function (item) { return item.id === time.id })) {
+    combination.timeId = availableTimes[Math.floor(Math.random() * availableTimes.length)].id
+    time = getTime(combination.timeId)
+    combination.timeText = time && Array.isArray(time.text) ? time.text[0] : (time ? time.text : '')
+    selectedTimeText = combination.timeText
+    complement = getComplement(combination.complementId || 'none')
+    built = null
+  }
+
+  var built = buildSentence(tenseId, subject, verb, time, polarity, complement, selectedTimeText, infinitiveVerb, duration && duration.id !== 'none' ? duration.text : '')
+  var isQuestion = polarity === 'question' || polarity === 'question_negative'
+  var piecesText = built.parts.join(' ') + (isQuestion ? '?' : '')
+
+  // effects for complements/durations/infinitive
+  useEffect(function () {
+    setDisplayedComplements(shuffleComplements(availableComplements, combination && (combination.complementId || 'none')))
+  }, [tenseId, (combination && combination.verbId), (combination && combination.infinitiveVerbId)])
+
+  useEffect(function () {
+    setDisplayedDurations(shuffleDurations(availableDurations, combination && (combination.durationId || 'none')))
+  }, [tenseId, (combination && combination.verbId)])
+
+  useEffect(function () {
+    var v = verbs.filter(function (item) { return item.id === combination.verbId })[0]
+    if (v && v.takesInfinitive) {
+      if (!combination.infinitiveVerbId) {
+        setCombination(function (prev) {
+          return { subjectId: prev.subjectId, verbId: prev.verbId, timeId: prev.timeId, complementId: prev.complementId || 'none', timeText: prev.timeText, infinitiveVerbId: verbs[0].id, durationId: prev.durationId || 'none' }
+        })
+      }
+      setDisplayedInfinitiveVerbs(shuffleVerbs(verbs.filter(function (v) { return v.id !== combination.verbId }), combination.infinitiveVerbId || verbs[0].id))
+    } else {
+      if (combination.infinitiveVerbId) {
+        setCombination(function (prev) {
+          return { subjectId: prev.subjectId, verbId: prev.verbId, timeId: prev.timeId, complementId: prev.complementId || 'none', timeText: prev.timeText, infinitiveVerbId: null, durationId: prev.durationId || 'none' }
+        })
+      }
+    }
+  }, [combination.verbId])
+
+  function findVerb(term) {
+    var q = String(term || '').trim().toLowerCase()
+    if (!q) return null
+    var pool = availableVerbs.length ? availableVerbs : verbs
+    var exact = pool.filter(function (v) { return v.id.toLowerCase() === q })[0]
+    if (exact) return exact
+    var startsId = pool.filter(function (v) { return v.id.toLowerCase().indexOf(q) === 0 })[0]
+    if (startsId) return startsId
+    var startsBase = pool.filter(function (v) { return v.base.toLowerCase().indexOf(q) === 0 })[0]
+    if (startsBase) return startsBase
+    return pool.filter(function (v) { return v.id.toLowerCase().indexOf(q) !== -1 || v.base.toLowerCase().indexOf(q) !== -1 })[0] || null
+  }
+
+  function handleVerbSearch(term) {
+    setVerbSearch(term)
+    var match = findVerb(term)
+    if (!match) return
+    setCombination(function (prev) {
+      var sel = verbs.filter(function (v) { return v.id === match.id })[0]
+      return { subjectId: prev.subjectId, verbId: match.id, timeId: prev.timeId, complementId: prev.complementId || 'none', timeText: prev.timeText, infinitiveVerbId: (sel && sel.takesInfinitive) ? (prev.infinitiveVerbId || verbs[0].id) : null, durationId: prev.durationId || 'none' }
+    })
+    setDisplayedVerbs(function (prev) {
+      var without = prev.filter(function (v) { return v.id !== match.id })
+      var next = without.slice(0, 8)
+      next.push(match)
+      return next
+    })
+  }
+
+  function handleInfinitiveVerbSearch(term) {
+    setInfinitiveVerbSearch(term)
+    var q = String(term || '').trim().toLowerCase()
+    if (!q) return
+    var mainId = combination && combination.verbId
+    var pool = verbs.filter(function (v) { return v.id !== mainId })
+    var match =
+      pool.filter(function (v) { return v.id.toLowerCase() === q })[0] ||
+      pool.filter(function (v) { return v.id.toLowerCase().indexOf(q) === 0 })[0] ||
+      pool.filter(function (v) { return v.base.toLowerCase().indexOf(q) === 0 })[0] ||
+      pool.filter(function (v) { return v.id.toLowerCase().indexOf(q) !== -1 || v.base.toLowerCase().indexOf(q) !== -1 })[0] ||
+      null
+    if (!match) return
+    setPart('infinitiveVerbId', match.id)
+  }
+
+  function reset(tenseToUse) {
+    setTenseId(tenseToUse)
+    var combo = randomCombination(tenseToUse)
+    combo.timeId = null
+    combo.timeText = ''
+    combo.durationId = 'none'
+    setCombination(combo)
+    setDisplayedTimes(shuffleTimes(timeExpressions, null, ''))
+    setSentence('')
+    setResult(null)
+    setLastKey('')
+    setCopied(false)
+    setPiecesCopied(false)
+  }
+
+  function setPart(part, id) {
+    var next = {
+      subjectId: combination.subjectId,
+      verbId: combination.verbId,
+      timeId: combination.timeId,
+      complementId: combination.complementId || 'none',
+      timeText: combination.timeText || selectedTimeText,
+      infinitiveVerbId: combination.infinitiveVerbId,
+      durationId: combination.durationId || 'none',
+    }
+    next[part] = id
+    if (part === 'verbId') {
+      var sel = verbs.filter(function (v) { return v.id === id })[0]
+      if (sel && displayedVerbs.indexOf(sel) === -1) {
+        var deduped = displayedVerbs.slice()
+        if (deduped.length >= 9) deduped.pop()
+        deduped.push(sel)
+        setDisplayedVerbs(deduped)
+      }
+      var selVerb = verbs.filter(function (v) { return v.id === id })[0]
+      if (selVerb && selVerb.takesInfinitive) {
+        next.infinitiveVerbId = verbs[0].id
+        setDisplayedInfinitiveVerbs(shuffleVerbs(verbs, verbs[0].id))
+      } else {
+        next.infinitiveVerbId = null
+      }
+    }
+    if (part === 'infinitiveVerbId') {
+      var selInf = verbs.filter(function (v) { return v.id === id })[0]
+      if (selInf && displayedInfinitiveVerbs.indexOf(selInf) === -1) {
+        var dedupedInf = displayedInfinitiveVerbs.slice()
+        if (dedupedInf.length >= 9) dedupedInf.pop()
+        dedupedInf.push(selInf)
+        setDisplayedInfinitiveVerbs(dedupedInf)
+      }
+    }
+    setCombination(next)
+    setResult(null)
+    setLastKey('')
+    setCopied(false)
+    setPiecesCopied(false)
+  }
+
+  function check(event) {
+    event.preventDefault()
+    if (!sentence.trim()) return
+    var evaluation = evaluateSentence(tenseId, subject, verb, time, sentence, polarity, complement, selectedTimeText, infinitiveVerb, duration && duration.id !== 'none' ? duration.text : '')
+    setResult(evaluation)
+    var key = [tenseId, combination.subjectId, combination.verbId, combination.timeId, String(sentence || '').trim().toLowerCase()].join('|')
+    if (key !== lastKey) {
+      recordAnswer(tenseId, evaluation.grammatical)
+      setLastKey(key)
+    }
+  }
+
+  function copyAiPrompt() {
+    if (!result) return
+    var text = result.aiPrompt
+    function fallback() {
+      var area = document.createElement('textarea')
+      area.value = text
+      area.setAttribute('readonly', 'readonly')
+      area.style.position = 'fixed'
+      area.style.top = '-1000px'
+      document.body.appendChild(area)
+      area.select()
+      try { document.execCommand('copy') } catch (error) {}
+      document.body.removeChild(area)
+      setCopied(true)
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { setCopied(true) }).catch(fallback)
+    } else {
+      fallback()
+    }
+  }
+
+  return {
+    // state
+    tenseId, setTenseId, polarity, setPolarity, combination, setCombination, sentence, setSentence,
+    result, setResult, lastKey, setLastKey, copied, setCopied, piecesCopied, setPiecesCopied,
+    isPlaying, setIsPlaying, verbSearch, setVerbSearch, infinitiveVerbSearch, setInfinitiveVerbSearch,
+    timeSearch, setTimeSearch, complementSearch, setComplementSearch, durationSearch, setDurationSearch,
+    displayedVerbs, setDisplayedVerbs, displayedInfinitiveVerbs, setDisplayedInfinitiveVerbs,
+    displayedTimes, setDisplayedTimes, displayedComplements, setDisplayedComplements,
+    displayedDurations, setDisplayedDurations,
+    // derived
+    tense, subject, verb, time, complement, duration, infinitiveVerb, selectedTimeText,
+    complementVerb, availableComplements, availableVerbs, availableTimes, availableDurations,
+    built, isQuestion, piecesText,
+    // handlers
+    findVerb, handleVerbSearch, handleInfinitiveVerbSearch, reset, setPart, check, copyAiPrompt,
+    // shuffles
+    shuffleVerbs, shuffleTimes, shuffleComplements, shuffleDurations,
+    // data
+    subjects, verbs, timeExpressions, tenses, complements, durationsList,
+    continuousTenses: ['presente_continuo', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous'],
+    // exit
+    onExit, recordAnswer,
+  }
+}

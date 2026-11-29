@@ -1,0 +1,721 @@
+import { timeExpressionCategories } from './timeExpressionCategories.js'
+import { durations as durationsList, durationCategories } from './durations.js'
+export { verbs } from './verbs.js'
+import { verbs } from './verbs.js'
+
+export { complements } from './complements.js'
+import { complements } from './complements.js'
+
+// Data and evaluator for the Sentence Builder.
+// Everything here is plain JavaScript so it can also run in Node tests.
+
+export var subjects = [
+  { id: 'i', text: 'I', person: 1, plural: false, bePresent: 'am', bePast: 'was', have: 'have' },
+  { id: 'you', text: 'You', person: 2, plural: true, bePresent: 'are', bePast: 'were', have: 'have' },
+  { id: 'we', text: 'We', person: 1, plural: true, bePresent: 'are', bePast: 'were', have: 'have' },
+  { id: 'they', text: 'They', person: 3, plural: true, bePresent: 'are', bePast: 'were', have: 'have' },
+  { id: 'he', text: 'He', person: 3, plural: false, bePresent: 'is', bePast: 'was', have: 'has' },
+  { id: 'she', text: 'She', person: 3, plural: false, bePresent: 'is', bePast: 'was', have: 'has' },
+  { id: 'it', text: 'It', person: 3, plural: false, bePresent: 'is', bePast: 'was', have: 'has' }
+]
+
+
+function slugify(text) {
+  return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+}
+
+export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
+  return cat.expressions.map(function (expr) {
+    var preferredVerbs = {}
+    if (cat.verbExamples) {
+      Object.keys(cat.verbExamples).forEach(function (tense) {
+        preferredVerbs[tense] = cat.verbExamples[tense]
+      })
+    }
+    return {
+      id: slugify(expr),
+      text: expr,
+      preferred: cat.preferred || [],
+      note: cat.note || '',
+      context: cat.context || '',
+      verbExamples: cat.verbExamples || {},
+      // Negative filter: verbs listed for a tense are hidden for this
+      // expression. Use it when fewer verbs need excluding than including.
+      excludedVerbs: cat.excludedVerbs || {},
+      preferredVerbs: preferredVerbs,
+      categoryId: cat.id,
+    }
+  })
+})
+
+// Verbs offered for a time expression: the positive list (verbExamples) acts
+// as a whitelist, the negative list (excludedVerbs) removes verbs from it.
+export function verbsForTime(time, tenseId) {
+  var allowed = time && time.verbExamples ? time.verbExamples[tenseId] : null
+  var excluded = time && time.excludedVerbs ? time.excludedVerbs[tenseId] : null
+
+  var pool = verbs
+  if (Array.isArray(allowed) && allowed.length) {
+    pool = pool.filter(function (item) { return allowed.indexOf(item.id) !== -1 })
+  }
+  var base = pool
+  if (Array.isArray(excluded) && excluded.length) {
+    pool = pool.filter(function (item) { return excluded.indexOf(item.id) === -1 })
+  }
+  // Never leave the picker empty because of a bad exclusion list.
+  return pool.length ? pool : (base.length ? base : verbs)
+}
+
+// Time expressions offered for a verb and tense. verbExamples is a whitelist,
+// excludedVerbs removes expressions for that verb.
+export function timesForVerb(verbId, tenseId) {
+  var preferred = timeExpressions.filter(function (item) {
+    return (item.preferred || []).indexOf(tenseId) !== -1
+  })
+  var pool = preferred.length ? preferred : timeExpressions
+  var filtered = pool.filter(function (item) {
+    var allowed = item.verbExamples ? item.verbExamples[tenseId] : null
+    if (Array.isArray(allowed) && allowed.length && allowed.indexOf(verbId) === -1) return false
+    var excluded = item.excludedVerbs ? item.excludedVerbs[tenseId] : null
+    if (Array.isArray(excluded) && excluded.length && excluded.indexOf(verbId) !== -1) return false
+    return true
+  })
+  return filtered.length ? filtered : pool
+}
+
+export function durationsForVerb(verbId, tenseId) {
+  var preferred = durationsList.filter(function (item) {
+    return (item.preferred || []).indexOf(tenseId) !== -1
+  })
+  var pool = preferred.length ? preferred : durationsList
+  // If a duration category declares a verbExamples whitelist for this tense,
+  // a verb not listed there has no durations at all (no fallback).
+  var hasWhitelist = pool.some(function (item) {
+    return item.verbExamples && Array.isArray(item.verbExamples[tenseId]) && item.verbExamples[tenseId].length
+  })
+  if (hasWhitelist) {
+    var whitelisted = pool.some(function (item) {
+      return item.verbExamples && Array.isArray(item.verbExamples[tenseId]) && item.verbExamples[tenseId].indexOf(verbId) !== -1
+    })
+    if (!whitelisted) return []
+  }
+  var filtered = pool.filter(function (item) {
+    var allowed = item.verbExamples ? item.verbExamples[tenseId] : null
+    if (Array.isArray(allowed) && allowed.length && allowed.indexOf(verbId) === -1) return false
+    var excluded = item.excludedVerbs ? item.excludedVerbs[tenseId] : null
+    if (Array.isArray(excluded) && excluded.length && excluded.indexOf(verbId) !== -1) return false
+    return true
+  })
+  return filtered.length ? filtered : (pool.length ? pool : durationsList)
+}
+
+export function getDurationByText(text) {
+  if (!text) return null
+  var t = String(text).trim().toLowerCase()
+  for (var i = 0; i < durationsList.length; i++) {
+    if (String(durationsList[i].text).trim().toLowerCase() === t) return durationsList[i]
+  }
+  return null
+}
+
+
+
+export var tenses = [
+  {
+    id: 'present_simple',
+    title: 'Simple present',
+    form: {
+      affirmative: 'subject + base verb (+ -s / -es for he / she / it)',
+      negative: 'subject + do/does not + base verb',
+      question: 'Do/Does + subject + base verb?',
+      question_negative: 'Don\'t/Doesn\'t + subject + base verb?',
+    },
+    use: 'Habits, facts, states and schedules.',
+    example: 'She studies every day.',
+    hint: 'With he / she / it, add -s or -es to the verb.',
+    notes: ['Do not use -s after I / you / we / they.', 'Questions and negatives use do / does.'],
+  },
+  {
+    id: 'presente_continuo',
+    title: 'Present continuous',
+    form: {
+      affirmative: 'subject + am / is / are + verb-ing',
+      negative: 'subject + am / is / are + not + verb-ing',
+      question: 'Am/Is/Are + subject + verb-ing?',
+      question_negative: 'Aren\'t/Isn\'t + subject + verb-ing?',
+    },
+    use: 'Actions happening right now.',
+    example: 'We are studying right now.',
+    hint: 'Choose am, is or are to match the subject, then use verb-ing.',
+    notes: ['make → making, run → running, lie → lying.', 'Stative verbs such as know and believe are rarely continuous.'],
+  },
+  {
+    id: 'simple_past',
+    title: 'Simple past',
+    form: {
+      affirmative: 'subject + past verb',
+      negative: 'subject + did not + base verb',
+      question: 'Did + subject + base verb?',
+      question_negative: 'Didn\'t + subject + base verb?',
+    },
+    use: 'Finished actions at a specific past time.',
+    example: 'We studied yesterday.',
+    hint: 'Use the past form of the verb. Negative: did not + base verb.',
+    notes: ['Regular verbs add -ed.', 'Irregular verbs must be memorised: write → wrote, swim → swam.'],
+  },
+  {
+    id: 'past_continuous',
+    title: 'Past continuous',
+    form: {
+      affirmative: 'subject + was / were + verb-ing',
+      negative: 'subject + was / were + not + verb-ing',
+      question: 'Was/Were + subject + verb-ing?',
+      question_negative: 'Wasn\'t/Weren\'t + subject + verb-ing?',
+    },
+    use: 'Actions in progress in the past.',
+    example: 'They were studying when I called.',
+    hint: 'Use was with I / he / she / it; were with you / we / they.',
+    notes: ['Often combined with simple past for an interruption.', 'Avoid stative verbs in continuous forms.'],
+  },
+  {
+    id: 'present_perfect',
+    title: 'Present perfect',
+    form: {
+      affirmative: 'subject + have / has + past participle',
+      negative: 'subject + have / has + not + past participle',
+      question: 'Have/Has + subject + past participle?',
+      question_negative: 'Haven\'t/Hasn\'t + subject + past participle?',
+    },
+    use: 'Experiences and past actions connected to now.',
+    example: 'We have already studied.',
+    hint: 'Use have or has, then the past participle.',
+    notes: ['Use for / since with continuing situations.', 'Do not combine with a finished past time such as yesterday.'],
+  },
+  {
+    id: 'present_perfect_continuous',
+    title: 'Present perfect continuous',
+    form: {
+      affirmative: 'subject + have / has been + verb-ing',
+      negative: 'subject + have / has + not + been + verb-ing',
+      question: 'Have/Has + subject + been + verb-ing?',
+      question_negative: 'Haven\'t/Hasn\'t + subject + been + verb-ing?',
+    },
+    use: 'Actions that started before and still continue.',
+    example: 'We have been studying for two hours.',
+    hint: 'Use have / has been, then verb-ing.',
+    notes: ['It emphasises duration.', 'Stative verbs are normally avoided.'],
+  },
+  {
+    id: 'past_perfect',
+    title: 'Past perfect',
+    form: {
+      affirmative: 'subject + had + past participle',
+      negative: 'subject + had + not + past participle',
+      question: 'Had + subject + past participle?',
+      question_negative: 'Hadn\'t + subject + past participle?',
+    },
+    use: 'An action completed before another past action.',
+    example: 'We had studied before the test.',
+    hint: 'Use had for every subject, then the past participle.',
+    notes: ['Had never changes.', 'Often used with before / after / when.'],
+  },
+  {
+    id: 'past_perfect_continuous',
+    title: 'Past perfect continuous',
+    form: {
+      affirmative: 'subject + had been + verb-ing',
+      negative: 'subject + had + not + been + verb-ing',
+      question: 'Had + subject + been + verb-ing?',
+      question_negative: 'Hadn\'t + subject + been + verb-ing?',
+    },
+    use: 'Duration before another past event.',
+    example: 'We had been studying for two hours.',
+    hint: 'Use had been, then verb-ing.',
+    notes: ['It answers: how long had it been happening?', 'Stative verbs are normally avoided.'],
+  },
+  {
+    id: 'simple_future',
+    title: 'Simple future',
+    form: {
+      affirmative: 'subject + will + base verb',
+      negative: 'subject + will not + base verb',
+      question: 'Will + subject + base verb?',
+      question_negative: 'Won\'t + subject + base verb?',
+    },
+    use: 'Spontaneous decisions, promises and predictions.',
+    example: 'We will study next week.',
+    hint: 'Use will, then the base verb with no -s.',
+    notes: ['Will does not change with the subject.', 'For decided plans, use going to.'],
+  },
+  {
+    id: 'future_continuous',
+    title: 'Future Continuous',
+    form: {
+      affirmative: 'subject + will be + verb-ing',
+      negative: 'subject + will not be + verb-ing',
+      question: 'Will + subject + be + verb-ing?',
+      question_negative: 'Won\'t + subject + be + verb-ing?',
+    },
+    use: 'Actions in progress at a specific time in the future.',
+    example: 'We will be studying next week.',
+    hint: 'After “will” you need “be”, then the -ing verb.',
+    notes: [
+      'Do not confuse with simple future: future continuous emphasises the action in progress.',
+      'Avoid stative verbs such as know, love and believe in continuous forms.',
+    ],
+  },
+  {
+    id: 'future_perfect',
+    title: 'Future perfect',
+    form: {
+      affirmative: 'subject + will have + past participle',
+      negative: 'subject + will not have + past participle',
+      question: 'Will + subject + have + past participle?',
+      question_negative: 'Won\'t + subject + have + past participle?',
+    },
+    use: 'An action completed before a future deadline.',
+    example: 'We will have studied by Friday.',
+    hint: 'Use will have, then the past participle.',
+    notes: ['It usually goes with by / by then / before.', 'It emphasises completion, not duration.'],
+  },
+  {
+    id: 'future_perfect_continuous',
+    title: 'Future perfect continuous',
+    form: {
+      affirmative: 'subject + will have been + verb-ing',
+      negative: 'subject + will not have been + verb-ing',
+      question: 'Will + subject + have been + verb-ing?',
+      question_negative: 'Won\'t + subject + have been + verb-ing?',
+    },
+    use: 'Duration up to a future time.',
+    example: 'We will have been studying for two hours.',
+    hint: 'Use will have been, then verb-ing.',
+    notes: ['It emphasises how long something will have lasted.', 'Stative verbs are normally avoided.'],
+  },
+]
+
+export function getTense(id) {
+  return findById(tenses, id)
+}
+
+export function getSubject(id) {
+  return findById(subjects, id)
+}
+
+export function getVerb(id) {
+  return findById(verbs, id)
+}
+
+export function getTime(id) {
+  return findById(timeExpressions, id)
+}
+
+export function getComplement(id) {
+  if (!id || id === 'none') return findById(complements, 'none')
+  var parts = String(id).split('__')
+  if (parts.length === 2) {
+    var base = findById(complements, parts[0])
+    if (base) {
+      var art = parts[1]
+      var pluralText = base.plural ? base.plural : (base.text + 's')
+      var text = art === 'plural' ? pluralText : (art + ' ' + base.text)
+      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: art === 'plural' ? '' : art }
+    }
+  }
+  return findById(complements, id)
+}
+
+function findById(list, id) {
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === id) {
+      return list[i]
+    }
+  }
+  return null
+}
+
+function isThirdSingular(subject) {
+  return subject.person === 3 && !subject.plural
+}
+
+function negateAux(aux) {
+  var a = String(aux || '').toLowerCase()
+  if (a === 'is') return "isn't"
+  if (a === 'are') return "aren't"
+  if (a === 'am') return "aren't"
+  if (a === 'was') return "wasn't"
+  if (a === 'were') return "weren't"
+  if (a === 'has') return "hasn't"
+  if (a === 'have') return "haven't"
+  if (a === 'had') return "hadn't"
+  if (a === 'will') return "won't"
+  return a + " not"
+}
+
+export function verbPhrase(tenseId, subject, verb) {
+  if (verb && verb.modal) return 'would like'
+  switch (tenseId) {
+    case 'present_simple':
+      return isThirdSingular(subject) ? verb.third : verb.base
+    case 'presente_continuo':
+      return subject.bePresent + ' ' + verb.ing
+    case 'simple_past':
+      return verb.past
+    case 'past_continuous':
+      return (subject.plural || subject.person === 2 ? 'were' : 'was') + ' ' + verb.ing
+    case 'present_perfect':
+      return subject.have + ' ' + verb.participle
+    case 'present_perfect_continuous':
+      return subject.have + ' been ' + verb.ing
+    case 'past_perfect':
+      return 'had ' + verb.participle
+    case 'past_perfect_continuous':
+      return 'had been ' + verb.ing
+    case 'simple_future':
+      return 'will ' + verb.base
+    case 'future_continuous':
+      return 'will be ' + verb.ing
+    case 'future_perfect':
+      return 'will have ' + verb.participle
+    case 'future_perfect_continuous':
+      return 'will have been ' + verb.ing
+    default:
+      return 'will ' + verb.base
+  }
+}
+
+export function buildSentence(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration) {
+  polarity = polarity || "affirmative";
+  complement = complement && complement.id !== 'none' ? complement.text : '';
+  var middle = verbPhrase(tenseId, subject, verb);
+  var infSuffix = infinitiveVerb ? ' to ' + infinitiveVerb.base : ''
+  var infPieces = infinitiveVerb ? ['to', infinitiveVerb.base] : []
+  var resolvedTimeText = ''
+  if (time) {
+    resolvedTimeText = timeText || (Array.isArray(time.text) ? time.text[0] : time.text) || ''
+  }
+  if (resolvedTimeText === 'none') resolvedTimeText = ''
+  var resolvedDuration = duration ? String(duration).trim() : ''
+  if (resolvedDuration === 'none') resolvedDuration = ''
+  var text = "";
+  var parts = [];
+
+  function withComplement(base) {
+    return complement ? base + " " + complement : base;
+  }
+
+  if (polarity === "negative") {
+    if (verb && verb.modal) {
+      middle = "wouldn't like";
+    } else if (tenseId === "present_simple") {
+      middle = (isThirdSingular(subject) ? "doesn't" : "don't") + " " + verb.base;
+    } else if (tenseId === "presente_continuo") {
+      middle = subject.bePresent + " not " + verb.ing;
+    } else if (tenseId === "simple_past") {
+      middle = "didn't " + verb.base;
+    } else if (tenseId === "past_continuous") {
+      middle = (subject.plural || subject.person === 2 ? "were" : "was") + " not " + verb.ing;
+    } else if (tenseId === "present_perfect") {
+      middle = (isThirdSingular(subject) ? "hasn't" : "haven't") + " " + verb.participle;
+    } else if (tenseId === "present_perfect_continuous") {
+      middle = (isThirdSingular(subject) ? "hasn't" : "haven't") + " been " + verb.ing;
+    } else if (tenseId === "past_perfect") {
+      middle = "hadn't " + verb.participle;
+    } else if (tenseId === "past_perfect_continuous") {
+      middle = "hadn't been " + verb.ing;
+    } else {
+      middle = middle.replace("will", "won't");
+    }
+    text = subject.text + " " + withComplement(middle + infSuffix) + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + ".";
+    parts = [subject.text, middle].concat(infPieces);
+    if (complement) parts.push(complement);
+    if (resolvedDuration) parts.push(resolvedDuration);
+    parts.push(resolvedTimeText);
+  } else if (polarity === "question") {
+    let qSubject = subject.text != 'I' ? subject.text.toLowerCase() : 'I';
+    if (verb && verb.modal) {
+      text = "Would " + qSubject + " like" + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
+      parts = ["Would", subject.text, "like"].concat(infPieces);
+      if (complement) parts.push(complement);
+      if (resolvedDuration) parts.push(resolvedDuration);
+    parts.push(resolvedTimeText);
+    } else if (tenseId === "present_simple") {
+      text = (isThirdSingular(subject) ? "Does" : "Do") + " " + qSubject + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
+      parts = [isThirdSingular(subject) ? "Does" : "Do", qSubject, verb.base].concat(infPieces);
+      if (complement) parts.push(complement);
+      if (resolvedDuration) parts.push(resolvedDuration);
+    parts.push(resolvedTimeText);
+    } else if (tenseId === "simple_past") {
+      text = "Did " + qSubject + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
+      parts = ["Did", qSubject, verb.base].concat(infPieces);
+      if (complement) parts.push(complement);
+      if (resolvedDuration) parts.push(resolvedDuration);
+    parts.push(resolvedTimeText);
+    } else {
+      // Invert the first auxiliary of the verb phrase for every other tense.
+      var qWords = middle.split(" ");
+      var qAux = qWords[0];
+      var qRest = qWords.slice(1).join(" ");
+      var qAuxCap = qAux.charAt(0).toUpperCase() + qAux.slice(1);
+      text = qAuxCap + " " + qSubject + (qRest ? " " + qRest : "") + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
+      parts = [qAuxCap, qSubject];
+      if (qRest) parts.push(qRest);
+      if (infPieces.length) parts = parts.concat(infPieces);
+      if (complement) parts.push(complement);
+      if (resolvedDuration) parts.push(resolvedDuration);
+    parts.push(resolvedTimeText);
+    }
+    middle = parts.join(" ");
+  } else if (polarity === "question_negative") {
+    let qSubject = subject.text != 'I' ? subject.text.toLowerCase() : 'I';
+    if (verb && verb.modal) {
+      text = "Wouldn't " + qSubject + " like" + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
+      parts = ["Wouldn't", subject.text, "like"].concat(infPieces);
+      if (complement) parts.push(complement);
+      if (resolvedDuration) parts.push(resolvedDuration);
+    parts.push(resolvedTimeText);
+    } else if (tenseId === "present_simple") {
+      text = (isThirdSingular(subject) ? "Doesn't" : "Don't") + " " + qSubject + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
+      parts = [isThirdSingular(subject) ? "Doesn't" : "Don't", qSubject, verb.base].concat(infPieces);
+      if (complement) parts.push(complement);
+      if (resolvedDuration) parts.push(resolvedDuration);
+    parts.push(resolvedTimeText);
+    } else if (tenseId === "simple_past") {
+      text = "Didn't " + qSubject + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
+      parts = ["Didn't", qSubject, verb.base].concat(infPieces);
+      if (complement) parts.push(complement);
+      if (resolvedDuration) parts.push(resolvedDuration);
+    parts.push(resolvedTimeText);
+    } else {
+      var nWords = middle.split(" ");
+      var nAux = nWords[0];
+      var nRest = nWords.slice(1).join(" ");
+      var nNeg = negateAux(nAux);
+      var nNegCap = nNeg.charAt(0).toUpperCase() + nNeg.slice(1);
+      var nSubject = subject.text != 'I' ? subject.text.toLowerCase() : 'I';
+      text = nNegCap + " " + nSubject + (nRest ? " " + nRest : "") + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
+      parts = [nNegCap, nSubject];
+      if (nRest) parts.push(nRest);
+      if (infPieces.length) parts = parts.concat(infPieces);
+      if (complement) parts.push(complement);
+      if (resolvedDuration) parts.push(resolvedDuration);
+    parts.push(resolvedTimeText);
+    }
+    middle = parts.join(" ");
+  } else {
+    text = subject.text + " " + withComplement(middle + infSuffix) + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + ".";
+    parts = [subject.text, middle].concat(infPieces);
+    if (complement) parts.push(complement);
+    if (resolvedDuration) parts.push(resolvedDuration);
+    parts.push(resolvedTimeText);
+  }
+
+  return {
+    middle: middle,
+    complement: complement,
+    parts: parts.length ? parts : [subject.text, middle, resolvedTimeText],
+    text: text || (subject.text + " " + middle + (resolvedDuration ? " " + resolvedDuration : "") + " " + resolvedTimeText + "."),
+  };
+}
+
+function clean(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[.!?]+$/, '')
+    .replace(/[’‘]/g, "'")
+    .replace(/\s+/g, ' ')
+}
+
+function expandContractions(text) {
+  var replacements = [
+    ["i'm", 'i am'],
+    ["we're", 'we are'],
+    ["you're", 'you are'],
+    ["they're", 'they are'],
+    ["i'll", 'i will'],
+    ["we'll", 'we will'],
+    ["you'll", 'you will'],
+    ["they'll", 'they will'],
+    ["he'll", 'he will'],
+    ["she'll", 'she will'],
+    ["it'll", 'it will'],
+    ["we've", 'we have'],
+    ["you've", 'you have'],
+    ["they've", 'they have'],
+    ["i've", 'i have'],
+    ["won't", 'will not'],
+    ["can't", 'can not'],
+    ["couldn't", 'could not'],
+    ["shouldn't", 'should not'],
+    ["mustn't", 'must not'],
+    ["doesn't", 'does not'],
+    ["didn't", 'did not'],
+    ["isn't", 'is not'],
+    ["aren't", 'are not'],
+    ["wasn't", 'was not'],
+    ["weren't", 'were not'],
+    ["haven't", 'have not'],
+    ["hasn't", 'has not'],
+  ]
+
+  var result = text
+  for (var i = 0; i < replacements.length; i++) {
+    result = result.split(replacements[i][0]).join(replacements[i][1])
+  }
+  return result
+}
+
+function canonicalVariants(value) {
+  var base = expandContractions(clean(value))
+  var variants = [base]
+  var shortForms = ["he's", "she's", "it's", "that's"]
+
+  for (var i = 0; i < shortForms.length; i++) {
+    if (base.indexOf(shortForms[i]) !== -1) {
+      var withIs = base.split(shortForms[i]).join(shortForms[i].slice(0, -2) + ' is')
+      var withHas = base.split(shortForms[i]).join(shortForms[i].slice(0, -2) + ' has')
+      variants.push(expandContractions(withIs))
+      variants.push(expandContractions(withHas))
+    }
+  }
+
+  return variants
+}
+
+function firstDifference(expected, typed) {
+  var left = clean(expected).split(' ')
+  var right = clean(typed).split(' ')
+
+  for (var i = 0; i < left.length; i++) {
+    if (left[i] !== right[i]) {
+      return {
+        position: i + 1,
+        expected: left[i],
+        typed: right[i] || '(missing)',
+      }
+    }
+  }
+
+  if (right.length > left.length) {
+    return { position: left.length + 1, expected: '(end)', typed: right[left.length] }
+  }
+
+  return null
+}
+
+export function evaluateSentence(tenseId, subject, verb, time, userSentence, polarity, complement, timeText, infinitiveVerb, duration) {
+  polarity = polarity || "affirmative"
+  var tense = getTense(tenseId) || tenses[0]
+  var built = buildSentence(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration)
+  var expected = built.text
+  var expectedCanonical = clean(expected)
+  var typedCanonical = canonicalVariants(userSentence)
+  var grammatical = typedCanonical.indexOf(expectedCanonical) !== -1
+
+  var natural = true
+  var naturalMessage = 'This combination sounds natural in English.'
+  if (time) {
+    var isPreferred = (time.preferred || []).indexOf(tenseId) !== -1
+    if (!isPreferred) {
+      natural = false
+      naturalMessage = 'This is understandable, but not the most natural pairing. ' + (time.note || '')
+    }
+  } else {
+    natural = true
+    naturalMessage = 'No time expression selected.'
+  }
+
+  // Duration naturalness: the selected tense must be in the duration's
+  // preferred list for the combination to sound natural.
+  var durationObj = duration ? getDurationByText(duration) : null
+  if (durationObj && Array.isArray(durationObj.preferred) && durationObj.preferred.length) {
+    if (durationObj.preferred.indexOf(tenseId) === -1) {
+      natural = false
+      naturalMessage = 'This is understandable, but not the most natural pairing. ' + (durationObj.note || '')
+    }
+  }
+
+  var formForPolarity = (tense.form && tense.form[polarity]) ? tense.form[polarity] : (tense.form && tense.form.affirmative ? tense.form.affirmative : tense.form)
+  var grammarMessage = grammatical
+    ? 'The structure matches ' + tense.title + '.'
+    : 'Check the structure. Pattern: ' + formForPolarity + '.'
+
+  var difference = grammatical ? null : firstDifference(expected, userSentence)
+  if (difference) {
+    grammarMessage += ' Word ' + difference.position + ': expected “' + difference.expected +
+      '”, found “' + difference.typed + '”.'
+  }
+
+  if (!grammatical) {
+    naturalMessage = 'Fix the grammar first, then judge naturalness. Intended combination: ' + naturalMessage
+  }
+
+  return {
+    grammatical: grammatical,
+    natural: grammatical && natural,
+    combinationNatural: natural,
+    expected: expected,
+    parts: built.parts,
+    tense: tense,
+    grammarMessage: grammarMessage,
+    naturalMessage: naturalMessage,
+    notes: tense.notes,
+    aiPrompt: buildAiPrompt(tense, built, userSentence, grammatical, natural, naturalMessage, polarity),
+  }
+}
+
+function buildAiPrompt(tense, built, userSentence, grammatical, natural, naturalMessage, polarity) {
+  polarity = polarity || 'affirmative'
+  var formForPolarity = (tense.form && tense.form[polarity]) ? tense.form[polarity] : (tense.form && tense.form.affirmative ? tense.form.affirmative : tense.form)
+  return [
+    'You are a careful English tutor.',
+    '',
+    'Target tense: ' + tense.title + '.',
+    'Rule: ' + formForPolarity + '.',
+    'Use: ' + tense.use + '.',
+    'Intended combination: ' + built.text + '.',
+    'My sentence: "' + String(userSentence || '').trim() + '".',
+    'Offline grammar check: ' + (grammatical ? 'correct' : 'needs review') + '.',
+    'Offline naturalness check: ' + (natural ? 'natural' : 'possibly unnatural') + '. ' + naturalMessage,
+    '',
+    'Step 1: Judge only grammatical correctness against the rule.',
+    'Step 2: Judge separately whether it sounds natural to a native speaker.',
+    'Step 3: If it is grammatically correct but unnatural, give a more natural alternative and explain the difference briefly.',
+    'Reply in English.',
+  ].join('\n')
+}
+
+export function randomCombination(tenseId) {
+  var tense = getTense(tenseId) || tenses[0]
+  var preferredTimes = timeExpressions.filter(function (item) {
+    return item.preferred.indexOf(tense.id) !== -1
+  })
+  var usableTimes = timeExpressions.filter(function (item) {
+    return (item.preferred || []).indexOf(tense.id) !== -1
+  })
+  var times = preferredTimes.length ? preferredTimes : (usableTimes.length ? usableTimes : timeExpressions)
+  var verbsWithoutRead = verbs.filter(function (item) {
+    return item.id !== 'read'
+  })
+
+  var complementPool = complements.filter(function (item) { return item.id !== 'none' })
+  var chosenTime = Math.random() < 0.3 ? null : times[Math.floor(Math.random() * times.length)]
+  var chosenTimeText = chosenTime ? (Array.isArray(chosenTime.text) ? chosenTime.text[Math.floor(Math.random() * chosenTime.text.length)] : chosenTime.text) : ''
+  var chosenVerb = verbsWithoutRead[Math.floor(Math.random() * verbsWithoutRead.length)]
+  var chosenInfinitive = null
+  if (chosenVerb.takesInfinitive) {
+    var ivPool = verbs.filter(function (item) { return item.id !== 'read' })
+    chosenInfinitive = ivPool[Math.floor(Math.random() * ivPool.length)].id
+  }
+  return {
+    subjectId: subjects[Math.floor(Math.random() * subjects.length)].id,
+    verbId: chosenVerb.id,
+    timeId: chosenTime ? chosenTime.id : null,
+    timeText: chosenTimeText,
+    complementId: Math.random() < 0.7 ? complementPool[Math.floor(Math.random() * complementPool.length)].id : 'none',
+    infinitiveVerbId: chosenInfinitive,
+  }
+}
+
+export { timeExpressionCategories }
