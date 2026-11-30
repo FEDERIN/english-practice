@@ -9,7 +9,7 @@ export default function TimeExpressionSection({ b }) {
           <span className="divider-title">Time expression</span>
           <SearchInput
             value={b.timeSearch}
-            placeholder="Search time..."
+            placeholder="Search"
             onChange={function (event) { b.setTimeSearch(event.target.value) }}
           />
         </div>

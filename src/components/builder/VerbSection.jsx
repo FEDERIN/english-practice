@@ -8,7 +8,7 @@ export default function VerbSection({ b }) {
         <span className="divider-title">Verb</span>
         <SearchInput
           value={b.verbSearch}
-          placeholder="Search verb..."
+          placeholder="Search"
           onChange={function (event) { b.handleVerbSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh verbs" title="Refresh verbs" onClick={function () { b.setDisplayedVerbs(b.shuffleVerbs(b.verbs, b.combination.verbId)) }}>

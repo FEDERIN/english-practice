@@ -9,7 +9,7 @@ export default function ComplementSection({ b }) {
         <span className="divider-title">Complement</span>
         <SearchInput
           value={b.complementSearch}
-          placeholder="Search complement..."
+          placeholder="Search"
           onChange={function (event) { b.setComplementSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh complements" title="Refresh complements" onClick={function () { b.setDisplayedComplements(b.shuffleComplements(b.availableComplements, b.combination.complementId || 'none')); b.setComplementSearch('') }}>

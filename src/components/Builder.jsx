@@ -122,7 +122,7 @@ export default function Builder({ onExit, recordAnswer }) {
         <p className="small-note">{b.time.appliesTo}</p>
       ) : null}
 
-      <form onSubmit={b.check} className="answer-form builder-answer">
+      {false && (<form onSubmit={b.check} className="answer-form builder-answer">
         <label htmlFor="builder-sentence">Your sentence</label>
         <div className="answer-row">
           <input
@@ -141,9 +141,9 @@ export default function Builder({ onExit, recordAnswer }) {
             Check
           </button>
         </div>
-      </form>
+      </form>)}
 
-      {b.result ? (
+      {false && b.result ? (
         <div className="builder-result">
           <div className="verdict-row">
             <span className={'verdict ' + (b.result.grammatical ? 'is-good' : 'is-warn')}>

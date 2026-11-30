@@ -3,7 +3,7 @@ export default function SearchInput({ value, onChange, placeholder }) {
     <input
       type="search"
       className="verb-search"
-      placeholder={placeholder || 'Search verb...'}
+      placeholder={placeholder || 'Search...'}
       value={value}
       onChange={onChange}
     />
