@@ -9,7 +9,7 @@ export default function DurationSection({ b }) {
         <span className="divider-title">Duration</span>
         <SearchInput
           value={b.durationSearch}
-          placeholder="Search duration..."
+          placeholder="Search"
           onChange={function (event) { b.setDurationSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh durations" title="Refresh durations" onClick={function () { b.setDisplayedDurations(b.shuffleDurations(b.availableDurations, b.combination.durationId || 'none')); b.setDurationSearch('') }}>

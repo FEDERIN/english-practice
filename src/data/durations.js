@@ -3,7 +3,28 @@ export const durationCategories = [
     id: "daily_duration",
     label: "Daily Duration",
     expressions: [
+      "for several hours",
+      "for six hours",
+      "for seven hours",
       "for eight hours",
+      "for nine hours",
+      "for ten hours",
+    ],
+    preferred: ["present_simple", "present_perfect_continuous"],
+    verbExamples: {
+      global: ['sleep'],
+      present_simple: ['study'],
+    },
+    excludedVerbs: {
+      present_simple: ['meet'],
+    },
+    context: "daily_duration",
+    note: "Used to express how long an action lasts within a single day or as a daily habit.",
+  },
+  {
+    id: "daily_duration",
+    label: "Daily Duration",
+    expressions: [
       "for two hours",
       "for an hour",
       "for 30 minutes",
@@ -12,7 +33,10 @@ export const durationCategories = [
     ],
     preferred: ["present_simple", "present_perfect_continuous"],
     verbExamples: {
-      present_simple: ['sleep'],
+      global: ['study'],
+    },
+    excludedVerbs: {
+      present_simple: ['meet','sleep'],
       presente_continuo: ['sleep'],
       simple_past: ['sleep'],
       past_continuous: ['sleep'],
@@ -24,9 +48,6 @@ export const durationCategories = [
       future_continuous: ['sleep'],
       future_perfect: ['sleep'],
       future_perfect_continuous: ['sleep'],
-    },
-    excludedVerbs: {
-      present_simple: ['meet'],
     },
     context: "daily_duration",
     note: "Used to express how long an action lasts within a single day or as a daily habit.",

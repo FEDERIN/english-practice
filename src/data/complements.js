@@ -65,6 +65,15 @@ export var complements = [
   { id: 'dinner', text: 'dinner', verbs: ['eat', 'make', 'prepare', 'cook', 'have'] },
   { id: 'food', text: 'food', verbs: ['eat', 'cook', 'prepare', 'buy', 'order'] },
 
+
+  //drink
+  { id: 'water', text: 'water', verbs: ['drink', 'pour', 'boil', 'buy', 'want'], articles: ['a', 'the']  },
+  { id: 'coffee', text: 'coffee', verbs: ['drink', 'make', 'brew', 'buy', 'want'], articles: ['a', 'the'] },
+  { id: 'tea', text: 'tea', verbs: ['drink', 'make', 'brew', 'buy', 'want'], articles: ['a', 'the'] },
+  { id: 'juice', text: 'juice', verbs: ['drink', 'make', 'pour', 'buy', 'want'], articles: ['a', 'the'] },
+  { id: 'soda', text: 'soda', verbs: ['drink', 'pour', 'buy', 'want'], articles: ['a', 'the'] },
+
+
   // Entertainment
   { id: 'movie', text: 'movie', verbs: ['watch', 'enjoy', 'rent'], articles: ['a', 'the', ''] },
   { id: 'tv_show', text: 'TV show', verbs: ['watch', 'enjoy'], articles: ['a', 'the', ''] },

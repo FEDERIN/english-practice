@@ -178,7 +178,7 @@ export function useBuilder(onExit, recordAnswer) {
   var verb = getVerb(combination.verbId)
   var time = getTime(combination.timeId)
   var complement = getComplement(combination.complementId || 'none')
-  var duration = durationsList.filter(function (d) { return d.id === (combination.durationId || 'none') })[0] || durationsList[0]
+  var duration = (combination.durationId && combination.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null) : null
   var infinitiveVerb = combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : null
   var selectedTimeText = combination.timeText || (time && Array.isArray(time.text) ? time.text[0] : (time ? time.text : ''))
 
@@ -196,14 +196,20 @@ export function useBuilder(onExit, recordAnswer) {
   }
   var availableComplements = complements
     .filter(function (item) {
+      if (item.id === 'none' && complementVerb && complementVerb.requiresComplement) return false
       if (item.id === 'none') return true
       return item.verbs.indexOf(complementVerb.id) !== -1
     })
     .reduce(function (acc, item) { return acc.concat(expandComplement(item)) }, [])
 
   if (!availableComplements.some(function (item) { return item.id === (combination.complementId || 'none') })) {
-    combination.complementId = 'none'
-    complement = getComplement('none')
+    if (availableComplements.length && availableComplements[0].id !== 'none') {
+      combination.complementId = availableComplements[0].id
+      complement = getComplement(availableComplements[0].id)
+    } else {
+      combination.complementId = 'none'
+      complement = getComplement('none')
+    }
   }
   var availableVerbs = verbsForTime(time, tenseId)
   var continuousTenses = ['presente_continuo', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
@@ -216,8 +222,24 @@ export function useBuilder(onExit, recordAnswer) {
     combination.verbId = availableVerbs[0].id
     verb = getVerb(combination.verbId)
   }
-  var availableTimes = timesForVerb(verb.id, tenseId)
-  var availableDurations = durationsForVerb(verb.id, tenseId)
+  var filterVerbId = infinitiveVerb ? infinitiveVerb.id : verb.id
+  var allowedVerbsForTime = null
+  if (time && time.verbExamples) {
+    var g = time.verbExamples.global
+    var t = time.verbExamples[tenseId]
+    if (Array.isArray(g) || Array.isArray(t)) {
+      var merged = []
+      if (Array.isArray(g)) merged = merged.concat(g)
+      if (Array.isArray(t)) merged = merged.concat(t)
+      var seen = {}
+      allowedVerbsForTime = []
+      for (var i = 0; i < merged.length; i++) {
+        if (!seen[merged[i]]) { seen[merged[i]] = true; allowedVerbsForTime.push(merged[i]) }
+      }
+    }
+  }
+  var availableTimes = timesForVerb(filterVerbId, tenseId)
+  var availableDurations = durationsForVerb(filterVerbId, tenseId)
   if (combination.durationId && combination.durationId !== 'none' && !availableDurations.some(function (d) { return d.id === combination.durationId })) {
     combination.durationId = 'none'
   }
@@ -281,7 +303,7 @@ export function useBuilder(onExit, recordAnswer) {
     if (!match) return
     setCombination(function (prev) {
       var sel = verbs.filter(function (v) { return v.id === match.id })[0]
-      return { subjectId: prev.subjectId, verbId: match.id, timeId: prev.timeId, complementId: prev.complementId || 'none', timeText: prev.timeText, infinitiveVerbId: (sel && sel.takesInfinitive) ? (prev.infinitiveVerbId || verbs[0].id) : null, durationId: prev.durationId || 'none' }
+      return { subjectId: prev.subjectId, verbId: match.id, timeId: prev.timeId, complementId: 'none', timeText: prev.timeText, infinitiveVerbId: (sel && sel.takesInfinitive) ? (prev.infinitiveVerbId || verbs[0].id) : null, durationId: 'none' }
     })
     setDisplayedVerbs(function (prev) {
       var without = prev.filter(function (v) { return v.id !== match.id })
@@ -313,6 +335,9 @@ export function useBuilder(onExit, recordAnswer) {
     combo.timeId = null
     combo.timeText = ''
     combo.durationId = 'none'
+    if (combination && combination.verbId) {
+      combo.verbId = combination.verbId
+    }
     setCombination(combo)
     setDisplayedTimes(shuffleTimes(timeExpressions, null, ''))
     setSentence('')
@@ -333,7 +358,13 @@ export function useBuilder(onExit, recordAnswer) {
       durationId: combination.durationId || 'none',
     }
     next[part] = id
+    if (part === 'timeId') {
+      next.complementId = 'none'
+      next.durationId = 'none'
+    }
     if (part === 'verbId') {
+      next.complementId = 'none'
+      next.durationId = 'none'
       var sel = verbs.filter(function (v) { return v.id === id })[0]
       if (sel && displayedVerbs.indexOf(sel) === -1) {
         var deduped = displayedVerbs.slice()
@@ -409,7 +440,7 @@ export function useBuilder(onExit, recordAnswer) {
     displayedTimes, setDisplayedTimes, displayedComplements, setDisplayedComplements,
     displayedDurations, setDisplayedDurations,
     // derived
-    tense, subject, verb, time, complement, duration, infinitiveVerb, selectedTimeText,
+    tense, subject, verb, time, complement, duration, infinitiveVerb, selectedTimeText, allowedVerbsForTime,
     complementVerb, availableComplements, availableVerbs, availableTimes, availableDurations,
     built, isQuestion, piecesText,
     // handlers

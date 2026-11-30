@@ -1,15 +1,19 @@
-
 export const timeExpressionCategories = [
+  {
+    id: "sleep_daily",
+    label: "Daily Frequency",
+    expressions: ["every night", "every day"],
+    preferred: ["present_simple"],
+    context: "habitual_action",
+    note: "Used to describe habits and daily routines.",
+  },
   {
     id: "daily_frequency",
     label: "Daily Frequency",
-    expressions: [
-      "every day",
-      "every morning",
-      "every afternoon",
-      "every evening",
-      "every night",
-    ],
+    expressions: ["every morning", "every afternoon", "every evening"],
+    excludedVerbs: {
+      present_simple: ["sleep"],
+    },
     preferred: ["present_simple"],
     context: "habitual_action",
     note: "Used to describe habits and daily routines.",
@@ -23,36 +27,41 @@ export const timeExpressionCategories = [
       "every year",
       "every two days",
       "every Monday",
-      "every weekend"
+      "every weekend",
     ],
     preferred: ["present_simple"],
     excludedVerbs: {
-      present_simple: ['sleep']
+      present_simple: ["sleep"],
     },
     context: "recurring_action",
     note: "Used to describe actions that repeat at regular intervals.",
   },
-    {
+  {
+    id: "sleep_daily_once",
+    label: "Daily Repeated Actions",
+    expressions: ["once a day"],
+    preferred: ["present_simple"],
+    context: "repeated_action",
+    note: "Used to describe actions that occur multiple times within a single day.",
+  },
+  {
     id: "daily_repeated",
     label: "Daily Repeated Actions",
-    expressions: [
-      "once a day",
-      "twice a day"
-    ],
+    expressions: ["twice a day"],
     preferred: ["present_simple"],
+    excludedVerbs: {
+      present_simple: ["sleep"],
+    },
     context: "repeated_action",
     note: "Used to describe actions that occur multiple times within a single day.",
   },
   {
     id: "repeated_frequency",
     label: "Repeated Frequency",
-    expressions: [
-      "twice a week",
-      "three times a month",
-    ],
+    expressions: ["twice a week", "three times a month"],
     preferred: ["present_simple"],
     excludedVerbs: {
-      present_simple: ['sleep']
+      present_simple: ["sleep"],
     },
     context: "repeated_action",
     note: "Used to specify how often an action is repeated.",
@@ -93,13 +102,9 @@ export const timeExpressionCategories = [
       "next month",
       "next year",
       "next Monday",
-      "next weekend"
+      "next weekend",
     ],
-    preferred: [
-      "simple_future",
-      "presente_continuo",
-      "present_simple",
-    ],
+    preferred: ["simple_future", "presente_continuo", "present_simple"],
     verbExamples: {
       present_simple: [
         "leave",
@@ -109,11 +114,11 @@ export const timeExpressionCategories = [
         "arrive",
         "begin",
         "close",
-        "finish"
+        "finish",
       ],
     },
     excludedVerbs: {
-      present_simple: ['sleep']
+      present_simple: ["sleep"],
     },
     context: "planned_future_event",
     note: "Used for future events, predictions, arrangements and fixed schedules.",
@@ -127,10 +132,7 @@ export const timeExpressionCategories = [
       "since last year",
       "since the beginning of the month",
     ],
-    preferred: [
-      "present_perfect",
-      "present_perfect_continuous",
-    ],
+    preferred: ["present_perfect", "present_perfect_continuous"],
     context: "continuing_from_past",
     note: "Used to indicate when an action or situation began and continues up to a reference point.",
   },
@@ -143,13 +145,10 @@ export const timeExpressionCategories = [
       "by the end of the month",
       "by the end of the year",
     ],
-    preferred: [
-      "simple_future",
-      "future_perfect",
-    ],
-    excludedVerbs: { 
-      simple_future: ['sleep'], 
-      future_perfect: ['sleep'] 
+    preferred: ["simple_future", "future_perfect"],
+    excludedVerbs: {
+      simple_future: ["sleep"],
+      future_perfect: ["sleep"],
     },
     context: "completion_deadline",
     note: "Used to indicate the latest time by which something must happen or be completed.",
@@ -157,16 +156,8 @@ export const timeExpressionCategories = [
   {
     id: "present_moment",
     label: "Present Moment",
-    expressions: [
-      "right now",
-      "at the moment",
-      "currently",
-      "at present",
-    ],
-    preferred: [
-      "presente_continuo",
-      "present_simple",
-    ],
+    expressions: ["right now", "at the moment", "currently", "at present"],
+    preferred: ["presente_continuo", "present_simple"],
     context: "current_situation",
     verbExamples: {
       present_simple: [
@@ -183,8 +174,8 @@ export const timeExpressionCategories = [
         "mean",
         "own",
         "belong",
-        "have"
-      ]
+        "have",
+      ],
     },
     excludedVerbs: {
       presente_continuo: [
@@ -201,41 +192,30 @@ export const timeExpressionCategories = [
         "mean",
         "own",
         "belong",
-        "have"
-      ]
+        "have",
+      ],
     },
-    note: "Used to describe actions happening now and states or situations that are true at the present moment."
+    note: "Used to describe actions happening now and states or situations that are true at the present moment.",
   },
   {
     id: "current_reference",
     label: "Current Reference",
-    expressions: [
-      "as of now",
-      "as of today",
-      "as of this moment"
-    ],
+    expressions: ["as of now", "as of today", "as of this moment"],
     preferred: [
       "present_simple",
       "present_perfect",
-      "present_perfect_continuous"
+      "present_perfect_continuous",
     ],
     context: "current_status",
     verbExamples: {
-      present_simple: [
-        "know",
-        "have",
-        "own",
-        "believe",
-        "need",
-        "want"
-      ],
+      present_simple: ["know", "have", "own", "believe", "need", "want"],
       present_perfect: [
         "complete",
         "finish",
         "change",
         "update",
         "receive",
-        "achieve"
+        "achieve",
       ],
       present_perfect_continuous: [
         "work",
@@ -243,10 +223,10 @@ export const timeExpressionCategories = [
         "develop",
         "learn",
         "wait",
-        "prepare"
-      ]
+        "prepare",
+      ],
     },
-    note: "Used to describe current status, changes and situations up to the present reference point."
+    note: "Used to describe current status, changes and situations up to the present reference point.",
   },
   {
     id: "future_reference",
@@ -260,11 +240,7 @@ export const timeExpressionCategories = [
       "in a month",
       "in a year",
     ],
-    preferred: [
-      "simple_future",
-      "future_continuous",
-      "presente_continuo",
-    ],
+    preferred: ["simple_future", "future_continuous", "presente_continuo"],
     context: "future_time_reference",
     note: "Used to locate an event or action at a particular point in the future.",
   },
