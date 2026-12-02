@@ -26,7 +26,7 @@ Personal notes stay uncommitted: `present_simple.md`, `vocabulario.md`, `reglas_
 
 - `src/components/Builder.jsx` orchestrates; `src/hooks/useBuilder.js` holds all state/effects/handlers/shuffles.
 - Section components in `src/components/builder/`: SubjectSection, VerbSection, InfinitiveVerbSection, ComplementSection, DurationSection, TimeExpressionSection.
-- Data: `src/data/timeExpressionCategories.js`, `complements.js`, `verbs.js`, `durations.js`; `sentenceBuilder.js` derives flat arrays + re-exports (`buildSentence`, `evaluateSentence`, `randomCombination`, `verbsForTime`, `timesForVerb`, `durationsForVerb`, `getDurationByText`).
+- Data: `src/data/timeExpressionCategories.js`, `complementsNew.js`, `verbs.js`, `durations.js`; `sentenceBuilder.js` derives flat arrays + re-exports (`buildSentence`, `evaluateSentence`, `randomCombination`, `verbsForTime`, `timesForVerb`, `durationsForVerb`, `getDurationByText`).
 - `buildSentence`/`evaluateSentence` signature: `(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration)`.
 
 ## Key Constraints
