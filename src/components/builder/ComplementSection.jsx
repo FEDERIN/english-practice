@@ -2,6 +2,22 @@ import SearchInput from '../SearchInput.jsx'
 
 export default function ComplementSection({ b }) {
   if (b.availableComplements.length <= 1) return null
+
+  var query = String(b.complementSearch || '').trim().toLowerCase()
+  var items
+  if (query) {
+    items = b.availableComplements.filter(function (item) {
+      return String(item.text).toLowerCase().indexOf(query) !== -1 || String(item.id).toLowerCase().indexOf(query) !== -1
+    }).slice(0, 30)
+  } else {
+    items = b.displayedComplements
+  }
+
+  function displayText(item) {
+    if (item.id === 'none') return 'none'
+    return item.text
+  }
+
   return (
     <fieldset className="builder-panel">
       <legend className="legend-empty"></legend>
@@ -17,11 +33,7 @@ export default function ComplementSection({ b }) {
         </button>
       </div>
       <div className="option-list">
-        {b.displayedComplements.filter(function (item) {
-          var q = String(b.complementSearch || '').trim().toLowerCase()
-          if (!q) return true
-          return String(item.text).toLowerCase().indexOf(q) !== -1 || String(item.id).toLowerCase().indexOf(q) !== -1
-        }).map(function (item) {
+        {items.map(function (item) {
           return (
             <button
               key={item.id}
@@ -29,7 +41,7 @@ export default function ComplementSection({ b }) {
               className={'option-button' + ((b.combination.complementId || 'none') === item.id ? ' is-active' : '')}
               onClick={function () { b.setPart('complementId', item.id) }}
             >
-              {item.id === 'none' ? 'none' : item.text}
+              {displayText(item)}
             </button>
           )
         })}

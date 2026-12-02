@@ -23,6 +23,7 @@ export var verbs = [
   { id: 'practice', base: 'practice', third: 'practices', ing: 'practicing', past: 'practiced', participle: 'practiced' },
   { id: 'prepare', base: 'prepare', third: 'prepares', ing: 'preparing', past: 'prepared', participle: 'prepared' },
   { id: 'review', base: 'review', third: 'reviews', ing: 'reviewing', past: 'reviewed', participle: 'reviewed' },
+  { id: 'repeat', base: 'repeat', third: 'repeats', ing: 'repeating', past: 'repeated', participle: 'repeated' },
 
   // Reading and writing
   { id: 'buy', base: 'buy', third: 'buys', ing: 'buying', past: 'bought', participle: 'bought' },
@@ -33,6 +34,8 @@ export var verbs = [
   { id: 'fly', base: 'fly', third: 'flies', ing: 'flying', past: 'flew', participle: 'flown' },
   { id: 'move', base: 'move', third: 'moves', ing: 'moving', past: 'moved', participle: 'moved' },
   { id: 'return', base: 'return', third: 'returns', ing: 'returning', past: 'returned', participle: 'returned' },
+  { id: 'explore', base: 'explore', third: 'explores', ing: 'exploring', past: 'explored', participle: 'explored' },
+  { id: 'go to', base: 'go to', third: 'goes to', ing: 'going to', past: 'went to', participle: 'gone to' },
 
   // Work and communication
   { id: 'send', base: 'send', third: 'sends', ing: 'sending', past: 'sent', participle: 'sent' },
@@ -51,6 +54,9 @@ export var verbs = [
   { id: 'organize', base: 'organize', third: 'organizes', ing: 'organizing', past: 'organized', participle: 'organized' },
   { id: 'schedule', base: 'schedule', third: 'schedules', ing: 'scheduling', past: 'scheduled', participle: 'scheduled' },
   { id: 'cancel', base: 'cancel', third: 'cancels', ing: 'canceling', past: 'canceled', participle: 'canceled' },
+  { id: 'work as', base: 'work as', third: 'works as', ing: 'working as', past: 'worked as', participle: 'worked as' },
+  { id: 'train as', base: 'train as', third: 'trains as', ing: 'training as', past: 'trained as', participle: 'trained as' },
+  { id: 'study to become', base: 'study to become', third: 'studies to become', ing: 'studying to become', past: 'studied to become', participle: 'studied to become' },
 
   // Questions and answers
   { id: 'ask', base: 'ask', third: 'asks', ing: 'asking', past: 'asked', participle: 'asked' },
@@ -76,19 +82,24 @@ export var verbs = [
   { id: 'cook', base: 'cook', third: 'cooks', ing: 'cooking', past: 'cooked', participle: 'cooked' },
   { id: 'have', base: 'have', third: 'has', ing: 'having', past: 'had', participle: 'had', stative: true},
   { id: 'order', base: 'order', third: 'orders', ing: 'ordering', past: 'ordered', participle: 'ordered' },
+  { id: 'brew', base: 'brew', third: 'brews', ing: 'brewing', past: 'brewed', participle: 'brewed' },
+  { id: 'drink', base: 'drink', third: 'drinks', ing: 'drinking', past: 'drank', participle: 'drunk' },
+  { id: 'pour', base: 'pour', third: 'pours', ing: 'pouring', past: 'poured', participle: 'poured' },
+  { id: 'skip', base: 'skip', third: 'skips', ing: 'skipping', past: 'skipped', participle: 'skipped' },
 
   // Entertainment
   { id: 'watch', base: 'watch', third: 'watches', ing: 'watching', past: 'watched', participle: 'watched' },
   { id: 'enjoy', base: 'enjoy', third: 'enjoys', ing: 'enjoying', past: 'enjoyed', participle: 'enjoyed' },
   { id: 'rent', base: 'rent', third: 'rents', ing: 'renting', past: 'rented', participle: 'rented' },
   { id: 'listen', base: 'listen', third: 'listens', ing: 'listening', past: 'listened', participle: 'listened' },
+  { id: 'listen to', base: 'listen to', third: 'listens to', ing: 'listening to', past: 'listened to', participle: 'listened to' },
   { id: 'play', base: 'play', third: 'plays', ing: 'playing', past: 'played', participle: 'played' },
   { id: 'compose', base: 'compose', third: 'composes', ing: 'composing', past: 'composed', participle: 'composed' },
   { id: 'sing', base: 'sing', third: 'sings', ing: 'singing', past: 'sang', participle: 'sung' },
   { id: 'record', base: 'record', third: 'records', ing: 'recording', past: 'recorded', participle: 'recorded' },
 
   // People
-  { id: 'visit', base: 'visit', third: 'visits', ing: 'visiting', past: 'visited', participle: 'visited' },
+  { id: 'visit', base: 'visit', third: 'visits', ing: 'visiting', past: 'visited', participle: 'visited', needsComplement: true },
   { id: 'see', base: 'see', third: 'sees', ing: 'seeing', past: 'saw', participle: 'seen' },
   { id: 'help', base: 'help', third: 'helps', ing: 'helping', past: 'helped', participle: 'helped' },
   { id: 'look_at', base: 'look at', third: 'looks at', ing: 'looking at', past: 'looked at', participle: 'looked at' },
@@ -113,7 +124,7 @@ export var verbs = [
 
   // Copula (only used as an infinitive: "want to be a doctor")
   { id: 'be', base: 'be', third: 'is', ing: 'being', past: 'was', participle: 'been', infinitiveOnly: true, requiresComplement: true },
-  { id: 'need', base: 'need', third: 'needs', ing: 'needing', past: 'needed', participle: 'needed', takesInfinitive: true, stative: true, infinitiveExcluded: ['want', 'need', 'own', 'belong', 'mean', 'prefer', 'hate'] },
+  { id: 'need', base: 'need', third: 'needs', ing: 'needing', past: 'needed', participle: 'needed', takesInfinitive: true, stative: true, infinitiveExcluded: ['want', 'need', 'own', 'belong', 'mean', 'prefer', 'hate'] , requiresComplement: true },
   { id: 'want', base: 'want', third: 'wants', ing: 'wanting', past: 'wanted', participle: 'wanted', takesInfinitive: true, stative: true, infinitiveExcluded: ['want', 'need', 'own', 'belong', 'mean', 'prefer', 'hate'] },
   { id: 'know', base: 'know', third: 'knows', ing: 'knowing', past: 'knew', participle: 'known', stative: true},
   { id: 'prefer', base: 'prefer', third: 'prefers', ing: 'preferring', past: 'preferred', participle: 'preferred', stative: true},

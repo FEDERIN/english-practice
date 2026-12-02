@@ -3,8 +3,10 @@ import { durations as durationsList, durationCategories } from './durations.js'
 export { verbs } from './verbs.js'
 import { verbs } from './verbs.js'
 
-export { complements } from './complements.js'
-import { complements } from './complements.js'
+import { complementsNew } from './complementsNew.js'
+
+export var NONE_COMPLEMENT = { id: 'none', text: '', verbs: [] }
+export var complements = [NONE_COMPLEMENT].concat(complementsNew)
 
 // Data and evaluator for the Sentence Builder.
 // Everything here is plain JavaScript so it can also run in Node tests.
@@ -352,19 +354,181 @@ export function getTime(id) {
   return findById(timeExpressions, id)
 }
 
+export function complementValueId(categoryId, value) {
+  return categoryId + '__' + slugify(value)
+}
+
+export function articleFor(text) {
+  var word = String(text).trim().toLowerCase()
+  if (!word) return 'a'
+  var first = word.split(/\s+/)[0]
+  var anWords = ['hour', 'honest', 'honor', 'honour', 'heir']
+  var aWords = ['university', 'user', 'unique', 'useful', 'one', 'european', 'ubiquitous', 'ux']
+  if (anWords.indexOf(first) !== -1) return 'an'
+  if (aWords.indexOf(first) !== -1) return 'a'
+  return /^[aeiou]/.test(first) ? 'an' : 'a'
+}
+
+var PLURAL_EXCEPTIONS = {
+  child: 'children',
+  person: 'people',
+  man: 'men',
+  woman: 'women',
+  foot: 'feet',
+  tooth: 'teeth',
+  mouse: 'mice',
+  goose: 'geese',
+  ox: 'oxen',
+  sheep: 'sheep',
+  fish: 'fish',
+  deer: 'deer',
+  series: 'series',
+  species: 'species',
+  knife: 'knives',
+  wife: 'wives',
+  life: 'lives',
+  leaf: 'leaves',
+  half: 'halves',
+  shelf: 'shelves',
+  wolf: 'wolves',
+  cactus: 'cacti',
+  focus: 'foci',
+  fungus: 'fungi',
+  nucleus: 'nuclei',
+  syllabus: 'syllabi'
+}
+
+export function pluralize(text) {
+  var raw = String(text == null ? '' : text).trim()
+  if (!raw) return raw
+  var space = raw.lastIndexOf(' ')
+  var head = space === -1 ? '' : raw.slice(0, space + 1)
+  var word = space === -1 ? raw : raw.slice(space + 1)
+  var lower = word.toLowerCase()
+  var known = PLURAL_EXCEPTIONS[lower]
+  if (known) {
+    if (word[0] === word[0].toUpperCase()) known = known.charAt(0).toUpperCase() + known.slice(1)
+    return head + known
+  }
+  if (/(s|x|z|ch|sh)$/i.test(word)) return head + word + 'es'
+  if (/[^aeiou]y$/i.test(word)) return head + word.slice(0, -1) + 'ies'
+  return head + word + 's'
+}
+
+function makeComplementFromValue(base, value, id) {
+  return {
+    id: id,
+    text: value,
+    verbs: base.verbs,
+    countable: base.countable,
+    plural_subjects: base.plural_subjects,
+    baseId: base.id,
+    label: base.label,
+    context: base.context,
+    note: base.note,
+  }
+}
+
+function findCategoryValue(values, slug) {
+  for (var i = 0; i < values.length; i++) {
+    if (slugify(values[i]) === slug) return values[i]
+  }
+  return null
+}
+
+function makeArticleComplement(base, value, article, id) {
+  var pluralText = pluralize(value)
+  var text = article === 'plural' ? pluralText : (article ? (article + ' ' + value) : pluralText)
+  return {
+    id: id,
+    text: text,
+    verbs: base.verbs,
+    countable: base.countable,
+    plural_subjects: base.plural_subjects,
+    baseId: base.id,
+    article: article === 'plural' ? '' : article,
+    label: base.label,
+    context: base.context,
+    note: base.note,
+  }
+}
+
 export function getComplement(id) {
-  if (!id || id === 'none') return findById(complements, 'none')
+  if (!id || id === 'none') return findById(complements, 'none') || NONE_COMPLEMENT
   var parts = String(id).split('__')
   if (parts.length === 2) {
     var base = findById(complements, parts[0])
     if (base) {
-      var art = parts[1]
-      var pluralText = base.plural ? base.plural : (base.text + 's')
-      var text = art === 'plural' ? pluralText : (art + ' ' + base.text)
-      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: art === 'plural' ? '' : art }
+      if (Array.isArray(base.value)) {
+        var articles = Array.isArray(base.articles) ? base.articles : null
+        if (base.applyArticle && base.value.length === 1) {
+          var autoToken = parts[1] === 'plural' ? '' : parts[1]
+          if (autoToken === 'a' || autoToken === 'an' || autoToken === 'the' || parts[1] === 'plural') {
+            var resolved = (autoToken === 'a' || autoToken === 'an') ? articleFor(base.value[0]) : autoToken
+            return makeArticleComplement(base, base.value[0], resolved, id)
+          }
+        }
+        if (articles && articles.length && base.value.length === 1) {
+          var art = parts[1] === 'plural' ? '' : parts[1]
+          if (articles.indexOf(art) !== -1) {
+            return makeArticleComplement(base, base.value[0], art, id)
+          }
+        }
+        var value = findCategoryValue(base.value, parts[1])
+        if (value != null) return makeComplementFromValue(base, value, id)
+        return null
+      }
+      var flatArt = parts[1]
+      var pluralText = pluralize(base.text)
+      var text = flatArt === 'plural' ? pluralText : (flatArt + ' ' + base.text)
+      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : flatArt, plural_subjects: base.plural_subjects }
     }
   }
-  return findById(complements, id)
+  if (parts.length === 3) {
+    var base3 = findById(complements, parts[0])
+    if (base3 && Array.isArray(base3.value)) {
+      var value3 = findCategoryValue(base3.value, parts[1])
+      if (value3 != null) {
+        var art3 = parts[2] === 'plural' ? '' : parts[2]
+        if (base3.applyArticle && (art3 === 'a' || art3 === 'an')) {
+          art3 = articleFor(value3)
+        }
+        return makeArticleComplement(base3, value3, art3, id)
+      }
+    }
+    return null
+  }
+  var direct = findById(complements, id)
+  if (direct) {
+    if (Array.isArray(direct.value)) {
+      var first = direct.value[0]
+      if (first == null) return null
+      if (Array.isArray(direct.articles) && direct.articles.length) {
+        var firstArt = direct.articles[0]
+        var baseId = direct.value.length === 1 ? direct.id : complementValueId(direct.id, first)
+        return makeArticleComplement(direct, first, firstArt, baseId + '__' + (firstArt ? firstArt : 'plural'))
+      }
+      if (direct.applyArticle) {
+        var autoArt = articleFor(first)
+        return makeArticleComplement(direct, first, autoArt, complementValueId(direct.id, first) + '__' + autoArt)
+      }
+      return makeComplementFromValue(direct, first, complementValueId(direct.id, first))
+    }
+    return direct
+  }
+  // Backward compatibility: resolve a legacy flat id by matching a category value.
+  var legacy = String(id)
+  for (var c = 0; c < complements.length; c++) {
+    var category = complements[c]
+    if (Array.isArray(category.value)) {
+      for (var v = 0; v < category.value.length; v++) {
+        if (slugify(category.value[v]) === legacy) {
+          return makeComplementFromValue(category, category.value[v], complementValueId(category.id, category.value[v]))
+        }
+      }
+    }
+  }
+  return null
 }
 
 function findById(list, id) {
@@ -767,6 +931,23 @@ export function randomCombination(tenseId) {
   })
 
   var complementPool = complements.filter(function (item) { return item.id !== 'none' })
+  function randomComplementId() {
+    var category = complementPool[Math.floor(Math.random() * complementPool.length)]
+    if (Array.isArray(category.value) && category.value.length) {
+      var value = category.value[Math.floor(Math.random() * category.value.length)]
+      if (category.applyArticle) {
+        var autoArt = articleFor(value)
+        return complementValueId(category.id, value) + '__' + autoArt
+      }
+      if (Array.isArray(category.articles) && category.articles.length) {
+        var art = category.articles[Math.floor(Math.random() * category.articles.length)]
+        var baseId = category.value.length === 1 ? category.id : complementValueId(category.id, value)
+        return baseId + '__' + (art ? art : 'plural')
+      }
+      return complementValueId(category.id, value)
+    }
+    return category.id
+  }
   var chosenTime = Math.random() < 0.3 ? null : times[Math.floor(Math.random() * times.length)]
   var chosenTimeText = chosenTime ? (Array.isArray(chosenTime.text) ? chosenTime.text[Math.floor(Math.random() * chosenTime.text.length)] : chosenTime.text) : ''
   var chosenVerb = verbsWithoutRead[Math.floor(Math.random() * verbsWithoutRead.length)]
@@ -780,7 +961,7 @@ export function randomCombination(tenseId) {
     verbId: chosenVerb.id,
     timeId: chosenTime ? chosenTime.id : null,
     timeText: chosenTimeText,
-    complementId: Math.random() < 0.7 ? complementPool[Math.floor(Math.random() * complementPool.length)].id : 'none',
+    complementId: Math.random() < 0.7 ? randomComplementId() : 'none',
     infinitiveVerbId: chosenInfinitive,
   }
 }

@@ -11,6 +11,9 @@ import {
   getVerb,
   getTime,
   getComplement,
+  complementValueId,
+  articleFor,
+  pluralize,
   buildSentence,
   evaluateSentence,
   randomCombination,
@@ -18,6 +21,21 @@ import {
   timesForVerb,
   durationsForVerb,
 } from '../data/sentenceBuilder.js'
+
+function keepSelectedVisible(arr, selectedId) {
+  if (!selectedId || selectedId === 'none') return
+  var limit = Math.min(arr.length, 9)
+  for (var i = 0; i < limit; i++) {
+    if (arr[i] && arr[i].id === selectedId) return
+  }
+  if (arr.length < 9) return
+  for (var u = 0; u < arr.length; u++) {
+    if (arr[u].id === selectedId) {
+      arr[8] = arr[u]
+      return
+    }
+  }
+}
 
 function shuffleVerbs(list, selectedId) {
   var seen = {}
@@ -30,10 +48,7 @@ function shuffleVerbs(list, selectedId) {
     var j = Math.floor(Math.random() * (i + 1))
     var t = arr[i]; arr[i] = arr[j]; arr[j] = t
   }
-  if (selectedId && arr.slice(0, 9).indexOf(selectedId) === -1) {
-    var sel = unique.filter(function (v) { return v.id === selectedId })[0]
-    if (sel) arr[8] = sel
-  }
+  keepSelectedVisible(arr, selectedId)
   var finalSeen = {}
   var final = []
   for (var f = 0; f < arr.length && final.length < 9; f++) {
@@ -87,15 +102,12 @@ function shuffleComplements(list, selectedId) {
     var j = Math.floor(Math.random() * (i + 1))
     var t = arr[i]; arr[i] = arr[j]; arr[j] = t
   }
-  if (selectedId && selectedId !== 'none' && arr.slice(0, 9).indexOf(selectedId) === -1) {
-    var sel = unique.filter(function (v) { return v.id === selectedId })[0]
-    if (sel) arr[8] = sel
-  }
+  keepSelectedVisible(arr, selectedId)
   var final = []
   if (noneItem) final.push(noneItem)
   var finalSeen = {}
   for (var f = 0; f < arr.length && final.length < 10; f++) {
-    if (!finalSeen[arr[f].id]) { finalSeen[arr[f].id] = true; final.push(arr[f]) }
+    if (arr[f] && !finalSeen[arr[f].id]) { finalSeen[arr[f].id] = true; final.push(arr[f]) }
   }
   return final
 }
@@ -117,10 +129,7 @@ function shuffleDurations(list, selectedId) {
     var j = Math.floor(Math.random() * (i + 1))
     var t = arr[i]; arr[i] = arr[j]; arr[j] = t
   }
-  if (selectedId && selectedId !== 'none' && arr.slice(0, 9).indexOf(selectedId) === -1) {
-    var sel = unique.filter(function (v) { return v.id === selectedId })[0]
-    if (sel) arr[8] = sel
-  }
+  keepSelectedVisible(arr, selectedId)
   var final = []
   if (noneItem) final.push(noneItem)
   var finalSeen = {}
@@ -158,7 +167,7 @@ export function useBuilder(onExit, recordAnswer) {
   var [displayedInfinitiveVerbs, setDisplayedInfinitiveVerbs] = useState(function () {
     var mainId = (combination && combination.verbId) || null
     var pool = verbs.filter(function (v) { return v.id !== mainId })
-    return shuffleVerbs(pool, (combination && combination.infinitiveVerbId) || 'study')
+    return shuffleVerbs(pool, combination && combination.infinitiveVerbId)
   })
   var [displayedTimes, setDisplayedTimes] = useState(function () {
     return shuffleTimes(timeExpressions, combination && combination.timeId, combination && combination.timeText)
@@ -184,15 +193,70 @@ export function useBuilder(onExit, recordAnswer) {
 
   var complementVerb = infinitiveVerb || verb
   function expandComplement(item) {
+    if (Array.isArray(item.value)) {
+      var out = []
+      var articles = Array.isArray(item.articles) ? item.articles : null
+      item.value.forEach(function (value) {
+        if (item.applyArticle) {
+          var computed = articleFor(value)
+          var prefix = complementValueId(item.id, value)
+          var variants = [computed, '']
+          variants.forEach(function (art) {
+            var text = art ? (art + ' ' + value) : pluralize(value)
+            out.push({
+              id: prefix + '__' + (art ? art : 'plural'),
+              text: text,
+              verbs: item.verbs,
+              countable: item.countable,
+              plural_subjects: item.plural_subjects,
+              baseId: item.id,
+              article: art,
+              label: item.label,
+              context: item.context,
+              note: item.note,
+            })
+          })
+        } else if (articles && articles.length) {
+          articles.forEach(function (art) {
+            var text = art ? (art + ' ' + value) : pluralize(value)
+            var baseId = item.value.length === 1 ? item.id : complementValueId(item.id, value)
+            out.push({
+              id: baseId + '__' + (art ? art : 'plural'),
+              text: text,
+              verbs: item.verbs,
+              countable: item.countable,
+              plural_subjects: item.plural_subjects,
+              baseId: item.id,
+              article: art,
+              label: item.label,
+              context: item.context,
+              note: item.note,
+            })
+          })
+        } else {
+          out.push({
+            id: complementValueId(item.id, value),
+            text: value,
+            verbs: item.verbs,
+            countable: item.countable,
+            plural_subjects: item.plural_subjects,
+            baseId: item.id,
+            label: item.label,
+            context: item.context,
+            note: item.note,
+          })
+        }
+      })
+      return out
+    }
     if (item.id === 'none' || !item.articles || !item.articles.length) return [item]
-    var out = []
+    var out2 = []
     item.articles.forEach(function (art) {
-      var pluralText = item.plural ? item.plural : (item.text + 's')
-      var text = art ? (art + ' ' + item.text) : pluralText
+      var text = art ? (art + ' ' + item.text) : pluralize(item.text)
       var id = item.id + '__' + (art ? art : 'plural')
-      out.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art })
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects })
     })
-    return out
+    return out2
   }
   var availableComplements = complements
     .filter(function (item) {
@@ -202,8 +266,27 @@ export function useBuilder(onExit, recordAnswer) {
     })
     .reduce(function (acc, item) { return acc.concat(expandComplement(item)) }, [])
 
+  var pluralSubject = subject && (subject.id === 'we' || subject.id === 'they')
+  var ambiguousSubject = subject && subject.id === 'you'
+  if (!ambiguousSubject) {
+    availableComplements = availableComplements.filter(function (item) {
+      if (!item.plural_subjects) return true
+      var isPluralVariant = item.article === ''
+      return pluralSubject ? isPluralVariant : !isPluralVariant
+    })
+  }
+
   if (!availableComplements.some(function (item) { return item.id === (combination.complementId || 'none') })) {
-    if (availableComplements.length && availableComplements[0].id !== 'none') {
+    var selectedId = combination.complementId || 'none'
+    var familyPrefix = selectedId.replace(/__(plural|a|an|the)$/, '')
+    var family = availableComplements.filter(function (item) {
+      return item.id !== 'none' && item.id.indexOf(familyPrefix + '__') === 0
+    })
+    var preferred = family.filter(function (item) { return item.article === '' })[0] || family[0]
+    if (preferred) {
+      combination.complementId = preferred.id
+      complement = getComplement(preferred.id)
+    } else if (availableComplements.length && availableComplements[0].id !== 'none') {
       combination.complementId = availableComplements[0].id
       complement = getComplement(availableComplements[0].id)
     } else {
@@ -260,7 +343,7 @@ export function useBuilder(onExit, recordAnswer) {
   // effects for complements/durations/infinitive
   useEffect(function () {
     setDisplayedComplements(shuffleComplements(availableComplements, combination && (combination.complementId || 'none')))
-  }, [tenseId, (combination && combination.verbId), (combination && combination.infinitiveVerbId)])
+  }, [tenseId, (combination && combination.verbId), (combination && combination.infinitiveVerbId), (combination && combination.subjectId)])
 
   useEffect(function () {
     setDisplayedDurations(shuffleDurations(availableDurations, combination && (combination.durationId || 'none')))
@@ -269,12 +352,7 @@ export function useBuilder(onExit, recordAnswer) {
   useEffect(function () {
     var v = verbs.filter(function (item) { return item.id === combination.verbId })[0]
     if (v && v.takesInfinitive) {
-      if (!combination.infinitiveVerbId) {
-        setCombination(function (prev) {
-          return { subjectId: prev.subjectId, verbId: prev.verbId, timeId: prev.timeId, complementId: prev.complementId || 'none', timeText: prev.timeText, infinitiveVerbId: verbs[0].id, durationId: prev.durationId || 'none' }
-        })
-      }
-      setDisplayedInfinitiveVerbs(shuffleVerbs(verbs.filter(function (v) { return v.id !== combination.verbId }), combination.infinitiveVerbId || verbs[0].id))
+      setDisplayedInfinitiveVerbs(shuffleVerbs(verbs.filter(function (v) { return v.id !== combination.verbId }), combination.infinitiveVerbId || null))
     } else {
       if (combination.infinitiveVerbId) {
         setCombination(function (prev) {
@@ -303,7 +381,7 @@ export function useBuilder(onExit, recordAnswer) {
     if (!match) return
     setCombination(function (prev) {
       var sel = verbs.filter(function (v) { return v.id === match.id })[0]
-      return { subjectId: prev.subjectId, verbId: match.id, timeId: prev.timeId, complementId: 'none', timeText: prev.timeText, infinitiveVerbId: (sel && sel.takesInfinitive) ? (prev.infinitiveVerbId || verbs[0].id) : null, durationId: 'none' }
+      return { subjectId: prev.subjectId, verbId: match.id, timeId: prev.timeId, complementId: 'none', timeText: prev.timeText, infinitiveVerbId: (sel && sel.takesInfinitive) ? (prev.infinitiveVerbId || null) : null, durationId: 'none' }
     })
     setDisplayedVerbs(function (prev) {
       var without = prev.filter(function (v) { return v.id !== match.id })
@@ -373,11 +451,9 @@ export function useBuilder(onExit, recordAnswer) {
         setDisplayedVerbs(deduped)
       }
       var selVerb = verbs.filter(function (v) { return v.id === id })[0]
+      next.infinitiveVerbId = null
       if (selVerb && selVerb.takesInfinitive) {
-        next.infinitiveVerbId = verbs[0].id
-        setDisplayedInfinitiveVerbs(shuffleVerbs(verbs, verbs[0].id))
-      } else {
-        next.infinitiveVerbId = null
+        setDisplayedInfinitiveVerbs(shuffleVerbs(verbs, null))
       }
     }
     if (part === 'infinitiveVerbId') {
