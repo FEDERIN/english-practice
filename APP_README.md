@@ -9,7 +9,7 @@ The iPad mini 2 stops at **iOS 12.5.8**. Current React Native versions require i
 ## Features
 
 - **Sentence Builder** — combine a subject, a verb and a time expression across 12 tenses. The evaluator checks **grammar** (structure) and **naturalness** (time-marker fit) as two separate results, then offers an AI prompt for deeper feedback online.
-- **Fill in the blank** — 24 exercises generated from the “Ejercicios / Ejemplos de práctica” sections of `modales.md`, `there_is_there_are.md`, `adjetivos.md` and `presente_continuo.md`.
+- **Fill in the blank** — 24 exercises generated from personal grammar notes (the “Ejercicios / Ejemplos de práctica” sections).
 - **Flashcards** — 18 vocabulary entries from `vocabulario.md`, with a “Known” marker.
 - **Grammar notes** — 18 topic summaries from `reglas_ingles.md`, searchable and expandable.
 - **Progress** — answers and known cards saved in `localStorage`.
