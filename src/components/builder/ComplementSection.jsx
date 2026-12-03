@@ -8,7 +8,7 @@ export default function ComplementSection({ b }) {
   var items
   if (query) {
     items = b.availableComplements.filter(function (item) {
-      return String(item.text).toLowerCase().indexOf(query) !== -1 || String(item.id).toLowerCase().indexOf(query) !== -1
+      return String(item.text).toLowerCase().indexOf(query) !== -1
     }).slice(0, COMPLEMENT_SEARCH_CAP)
   } else {
     items = b.displayedComplements
