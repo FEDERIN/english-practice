@@ -28,23 +28,23 @@ function slugify(text) {
 
 export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
   return cat.expressions.map(function (expr) {
-    var preferredVerbs = {}
-    if (cat.verbExamples) {
-      Object.keys(cat.verbExamples).forEach(function (tense) {
-        preferredVerbs[tense] = cat.verbExamples[tense]
+    var allowedTensesVerbs = {}
+    if (cat.allowedVerbs) {
+      Object.keys(cat.allowedVerbs).forEach(function (tense) {
+        allowedTensesVerbs[tense] = cat.allowedVerbs[tense]
       })
     }
     return {
       id: slugify(expr),
       text: expr,
-      preferred: cat.preferred || [],
+      allowedTenses: cat.allowedTenses || [],
       note: cat.note || '',
       context: cat.context || '',
-      verbExamples: cat.verbExamples || {},
+      allowedVerbs: cat.allowedVerbs || {},
       // Negative filter: verbs listed for a tense are hidden for this
       // expression. Use it when fewer verbs need excluding than including.
       excludedVerbs: cat.excludedVerbs || {},
-      preferredVerbs: preferredVerbs,
+      allowedTensesVerbs: allowedTensesVerbs,
       categoryId: cat.id,
       // Mid-position adverbs (e.g. "currently") go after the auxiliary and
       // before the main verb, never at the end of the sentence.
@@ -53,13 +53,13 @@ export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
   })
 })
 
-// Verbs offered for a time expression: the positive list (verbExamples) acts
+// Verbs offered for a time expression: the positive list (allowedVerbs) acts
 // as a whitelist, the negative list (excludedVerbs) removes verbs from it.
 export function verbsForTime(time, tenseId) {
   var allowed = null
-  if (time && time.verbExamples) {
-    var g = time.verbExamples.global
-    var t = time.verbExamples[tenseId]
+  if (time && time.allowedVerbs) {
+    var g = time.allowedVerbs.global
+    var t = time.allowedVerbs[tenseId]
     if (Array.isArray(g) || Array.isArray(t)) {
       var merged = []
       if (Array.isArray(g)) merged = merged.concat(g)
@@ -85,18 +85,18 @@ export function verbsForTime(time, tenseId) {
   return pool.length ? pool : (base.length ? base : verbs)
 }
 
-// Time expressions offered for a verb and tense. verbExamples is a whitelist,
+// Time expressions offered for a verb and tense. allowedVerbs is a whitelist,
 // excludedVerbs removes expressions for that verb.
 export function timesForVerb(verbId, tenseId) {
-  var preferred = timeExpressions.filter(function (item) {
-    return (item.preferred || []).indexOf(tenseId) !== -1
+  var allowedTenses = timeExpressions.filter(function (item) {
+    return (item.allowedTenses || []).indexOf(tenseId) !== -1
   })
-  var pool = preferred.length ? preferred : timeExpressions
+  var pool = allowedTenses.length ? allowedTenses : timeExpressions
   var filtered = pool.filter(function (item) {
     var allowed = null
-    if (item.verbExamples) {
-      var g2 = item.verbExamples.global
-      var t2 = item.verbExamples[tenseId]
+    if (item.allowedVerbs) {
+      var g2 = item.allowedVerbs.global
+      var t2 = item.allowedVerbs[tenseId]
       if (Array.isArray(g2) || Array.isArray(t2)) {
         var merged2 = []
         if (Array.isArray(g2)) merged2 = merged2.concat(g2)
@@ -117,26 +117,26 @@ export function timesForVerb(verbId, tenseId) {
 }
 
 export function durationsForVerb(verbId, tenseId) {
-  var preferred = durationsList.filter(function (item) {
-    return (item.preferred || []).indexOf(tenseId) !== -1
+  var allowedTenses = durationsList.filter(function (item) {
+    return (item.allowedTenses || []).indexOf(tenseId) !== -1
   })
-  var pool = preferred.length ? preferred : durationsList
-  // If a duration category declares a verbExamples whitelist for this tense,
+  var pool = allowedTenses.length ? allowedTenses : durationsList
+  // If a duration category declares a allowedVerbs whitelist for this tense,
   // a verb not listed there has no durations at all (no fallback).
   var hasWhitelist = pool.some(function (item) {
-    return item.verbExamples && (Array.isArray(item.verbExamples.global) || Array.isArray(item.verbExamples[tenseId]))
+    return item.allowedVerbs && (Array.isArray(item.allowedVerbs.global) || Array.isArray(item.allowedVerbs[tenseId]))
   })
   if (hasWhitelist) {
     var whitelisted = pool.some(function (item) {
-      return item.verbExamples && Array.isArray(item.verbExamples[tenseId]) && (item.verbExamples.global || []).concat(item.verbExamples[tenseId] || []).indexOf(verbId) !== -1
+      return item.allowedVerbs && Array.isArray(item.allowedVerbs[tenseId]) && (item.allowedVerbs.global || []).concat(item.allowedVerbs[tenseId] || []).indexOf(verbId) !== -1
     })
     if (!whitelisted) return []
   }
   var filtered = pool.filter(function (item) {
     var allowed = null
-    if (item.verbExamples) {
-      var g2 = item.verbExamples.global
-      var t2 = item.verbExamples[tenseId]
+    if (item.allowedVerbs) {
+      var g2 = item.allowedVerbs.global
+      var t2 = item.allowedVerbs[tenseId]
       if (Array.isArray(g2) || Array.isArray(t2)) {
         var merged2 = []
         if (Array.isArray(g2)) merged2 = merged2.concat(g2)
@@ -893,17 +893,17 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
   var natural = true
   var naturalMessage = 'This combination sounds natural in English.'
   if (time) {
-    var isPreferred = (time.preferred || []).indexOf(tenseId) !== -1
-    if (!isPreferred) {
+    var isallowedTenses = (time.allowedTenses || []).indexOf(tenseId) !== -1
+    if (!isallowedTenses) {
       natural = false
       naturalMessage = 'This is understandable, but not the most natural pairing. ' + (time.note || '')
     }
-    // Allowed combination check: verb must be in time's verbExamples (if any)
+    // Allowed combination check: verb must be in time's allowedVerbs (if any)
     // and not in excludedVerbs for this tense.
     var allowedList = null
-    if (time.verbExamples) {
-      var g = time.verbExamples.global
-      var t = time.verbExamples[tenseId]
+    if (time.allowedVerbs) {
+      var g = time.allowedVerbs.global
+      var t = time.allowedVerbs[tenseId]
       if (Array.isArray(g) || Array.isArray(t)) {
         var merged = []
         if (Array.isArray(g)) merged = merged.concat(g)
@@ -929,10 +929,10 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
   }
 
   // Duration naturalness: the selected tense must be in the duration's
-  // preferred list for the combination to sound natural.
+  // allowedTenses list for the combination to sound natural.
   var durationObj = duration ? getDurationByText(duration) : null
-  if (durationObj && Array.isArray(durationObj.preferred) && durationObj.preferred.length) {
-    if (durationObj.preferred.indexOf(tenseId) === -1) {
+  if (durationObj && Array.isArray(durationObj.allowedTenses) && durationObj.allowedTenses.length) {
+    if (durationObj.allowedTenses.indexOf(tenseId) === -1) {
       natural = false
       naturalMessage = 'This is understandable, but not the most natural pairing. ' + (durationObj.note || '')
     }
@@ -990,13 +990,13 @@ function buildAiPrompt(tense, built, userSentence, grammatical, natural, natural
 
 export function randomCombination(tenseId) {
   var tense = getTense(tenseId) || tenses[0]
-  var preferredTimes = timeExpressions.filter(function (item) {
-    return item.preferred.indexOf(tense.id) !== -1
+  var allowedTensesTimes = timeExpressions.filter(function (item) {
+    return item.allowedTenses.indexOf(tense.id) !== -1
   })
   var usableTimes = timeExpressions.filter(function (item) {
-    return (item.preferred || []).indexOf(tense.id) !== -1
+    return (item.allowedTenses || []).indexOf(tense.id) !== -1
   })
-  var times = preferredTimes.length ? preferredTimes : (usableTimes.length ? usableTimes : timeExpressions)
+  var times = allowedTensesTimes.length ? allowedTensesTimes : (usableTimes.length ? usableTimes : timeExpressions)
   var verbsWithoutRead = verbs.filter(function (item) {
     return item.id !== 'read'
   })

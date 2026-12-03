@@ -121,7 +121,7 @@ check('ai prompt asks for grammar and naturalness separately', function () {
   assert.match(result.aiPrompt, /Offline naturalness check: possibly unnatural/)
 })
 
-check('verbExamples acts as a whitelist for a time expression', function () {
+check('allowedVerbs acts as a whitelist for a time expression', function () {
   var result = verbsForTime(getTime('right_now'), 'present_simple')
   assert.ok(result.length > 0)
   result.forEach(function (item) {
@@ -138,7 +138,7 @@ check('excludedVerbs removes verbs without listing the rest', function () {
   assert.ok(ids.indexOf('study') !== -1)
 })
 
-check('timesForVerb drops expressions whose verbExamples whitelist does not match', function () {
+check('timesForVerb drops expressions whose allowedVerbs whitelist does not match', function () {
   var forStudy = timesForVerb('study', 'present_perfect')
   var forFinish = timesForVerb('finish', 'present_perfect')
   assert.equal(forStudy.some(function (item) { return item.id === 'as_of_now' }), false)
@@ -172,11 +172,11 @@ check('time expression data references only known ids and has no duplicates', fu
       assert.ok(cat.expressions.indexOf(expr) !== -1, cat.id + '.midExpressions lists unknown expression: ' + expr)
     })
 
-    ;(cat.preferred || []).forEach(function (tenseId) {
+    ;(cat.allowedTenses || []).forEach(function (tenseId) {
       assert.ok(tenseIds.indexOf(tenseId) !== -1, cat.id + ' prefers unknown tense: ' + tenseId)
     })
 
-    ;['verbExamples', 'excludedVerbs'].forEach(function (field) {
+    ;['allowedVerbs', 'excludedVerbs'].forEach(function (field) {
       Object.keys(cat[field] || {}).forEach(function (tenseId) {
         assert.ok(tenseIds.indexOf(tenseId) !== -1, cat.id + '.' + field + ' uses unknown tense: ' + tenseId)
         ;(cat[field][tenseId] || []).forEach(function (verbId) {

@@ -21,17 +21,18 @@ import {
   timesForVerb,
   durationsForVerb,
 } from '../data/sentenceBuilder.js'
+import { VERB_CAP, TIME_CAP, COMPLEMENT_CAP, DURATION_CAP } from '../data/pickerCaps.js'
 
-function keepSelectedVisible(arr, selectedId) {
+function keepSelectedVisible(arr, selectedId, cap) {
   if (!selectedId || selectedId === 'none') return
-  var limit = Math.min(arr.length, 9)
+  var limit = Math.min(arr.length, cap)
   for (var i = 0; i < limit; i++) {
     if (arr[i] && arr[i].id === selectedId) return
   }
-  if (arr.length < 9) return
+  if (arr.length < cap) return
   for (var u = 0; u < arr.length; u++) {
     if (arr[u].id === selectedId) {
-      arr[8] = arr[u]
+      arr[cap - 1] = arr[u]
       return
     }
   }
@@ -48,10 +49,10 @@ function shuffleVerbs(list, selectedId) {
     var j = Math.floor(Math.random() * (i + 1))
     var t = arr[i]; arr[i] = arr[j]; arr[j] = t
   }
-  keepSelectedVisible(arr, selectedId)
+  keepSelectedVisible(arr, selectedId, VERB_CAP)
   var finalSeen = {}
   var final = []
-  for (var f = 0; f < arr.length && final.length < 9; f++) {
+  for (var f = 0; f < arr.length && final.length < VERB_CAP; f++) {
     if (!finalSeen[arr[f].id]) { finalSeen[arr[f].id] = true; final.push(arr[f]) }
   }
   return final
@@ -70,15 +71,15 @@ function shuffleTimes(list, selectedId, selectedText) {
     var t = arr[i]; arr[i] = arr[j]; arr[j] = t
   }
   if (selectedId) {
-    var selInArr = arr.slice(0, 14).some(function (x) { return x.id === selectedId })
+    var selInArr = arr.slice(0, TIME_CAP).some(function (x) { return x.id === selectedId })
     if (!selInArr) {
       var sel = unique.filter(function (x) { return x.id === selectedId })[0]
-      if (sel) arr[13] = sel
+      if (sel) arr[TIME_CAP - 1] = sel
     }
   }
   var final = []
   var finalSeen = {}
-  for (var f = 0; f < arr.length && final.length < 14; f++) {
+  for (var f = 0; f < arr.length && final.length < TIME_CAP; f++) {
     var k = arr[f].id + '|' + (Array.isArray(arr[f].text) ? arr[f].text.join(',') : arr[f].text)
     if (!finalSeen[k]) { finalSeen[k] = true; final.push(arr[f]) }
   }
@@ -102,11 +103,11 @@ function shuffleComplements(list, selectedId) {
     var j = Math.floor(Math.random() * (i + 1))
     var t = arr[i]; arr[i] = arr[j]; arr[j] = t
   }
-  keepSelectedVisible(arr, selectedId)
+  keepSelectedVisible(arr, selectedId, COMPLEMENT_CAP - 1)
   var final = []
   if (noneItem) final.push(noneItem)
   var finalSeen = {}
-  for (var f = 0; f < arr.length && final.length < 10; f++) {
+  for (var f = 0; f < arr.length && final.length < COMPLEMENT_CAP; f++) {
     if (arr[f] && !finalSeen[arr[f].id]) { finalSeen[arr[f].id] = true; final.push(arr[f]) }
   }
   return final
@@ -129,11 +130,11 @@ function shuffleDurations(list, selectedId) {
     var j = Math.floor(Math.random() * (i + 1))
     var t = arr[i]; arr[i] = arr[j]; arr[j] = t
   }
-  keepSelectedVisible(arr, selectedId)
+  keepSelectedVisible(arr, selectedId, DURATION_CAP - 1)
   var final = []
   if (noneItem) final.push(noneItem)
   var finalSeen = {}
-  for (var f = 0; f < arr.length && final.length < 10; f++) {
+  for (var f = 0; f < arr.length && final.length < DURATION_CAP; f++) {
     if (!finalSeen[arr[f].id]) { finalSeen[arr[f].id] = true; final.push(arr[f]) }
   }
   return final
@@ -282,10 +283,10 @@ export function useBuilder(onExit, recordAnswer) {
     var family = availableComplements.filter(function (item) {
       return item.id !== 'none' && item.id.indexOf(familyPrefix + '__') === 0
     })
-    var preferred = family.filter(function (item) { return item.article === '' })[0] || family[0]
-    if (preferred) {
-      combination.complementId = preferred.id
-      complement = getComplement(preferred.id)
+    var allowedTenses = family.filter(function (item) { return item.article === '' })[0] || family[0]
+    if (allowedTenses) {
+      combination.complementId = allowedTenses.id
+      complement = getComplement(allowedTenses.id)
     } else if (availableComplements.length && availableComplements[0].id !== 'none') {
       combination.complementId = availableComplements[0].id
       complement = getComplement(availableComplements[0].id)
@@ -307,9 +308,9 @@ export function useBuilder(onExit, recordAnswer) {
   }
   var filterVerbId = infinitiveVerb ? infinitiveVerb.id : verb.id
   var allowedVerbsForTime = null
-  if (time && time.verbExamples) {
-    var g = time.verbExamples.global
-    var t = time.verbExamples[tenseId]
+  if (time && time.allowedVerbs) {
+    var g = time.allowedVerbs.global
+    var t = time.allowedVerbs[tenseId]
     if (Array.isArray(g) || Array.isArray(t)) {
       var merged = []
       if (Array.isArray(g)) merged = merged.concat(g)
@@ -442,6 +443,8 @@ export function useBuilder(onExit, recordAnswer) {
   }
 
   function setPart(part, id) {
+
+    
     var next = {
       subjectId: combination.subjectId,
       verbId: combination.verbId,
@@ -459,6 +462,7 @@ export function useBuilder(onExit, recordAnswer) {
     if (part === 'verbId') {
       next.complementId = 'none'
       next.durationId = 'none'
+      next.timeId = 'none'
       var sel = verbs.filter(function (v) { return v.id === id })[0]
       if (sel && displayedVerbs.indexOf(sel) === -1) {
         var deduped = displayedVerbs.slice()
