@@ -99,6 +99,9 @@ export const timeExpressionCategories = [
     allowedTenses: ["present_continuous", "present_simple"],
     expressionRules: {
       currently: {
+        global:{
+          notCompatibleWithDuration: true,
+        },
         present_simple: {
           requiresComplement: true
         }
@@ -220,7 +223,7 @@ export const timeExpressionCategories = [
     label: "Past Reference",
     expressions: ["previously"],
     midExpressions: ["previously"],
-    allowedTenses: ["past_simple", "past_continuous"],
+    allowedTenses: ["simple_past", "past_continuous"],
     context: "past_action_reference",
     note: "Used to refer to an action or situation that occurred in the past.",
   },
@@ -255,7 +258,7 @@ export const timeExpressionCategories = [
     id: "current_period",
     label: "Current Period",
     expressions: ["today", "this week", "this month", "this year"],
-    allowedTenses: ["present_continuous", "present_perfect", "present_perfect_continuous", "past_simple"],
+    allowedTenses: ["present_continuous", "present_perfect", "present_perfect_continuous", "simple_past"],
     context: "current_time_reference",
     note: "Used to refer to a time period that includes the present moment, allowing actions that are ongoing, completed or repeated within that period.",
   },
