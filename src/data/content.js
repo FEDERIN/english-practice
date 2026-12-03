@@ -99,7 +99,7 @@ export var topics = [
     tip: 'It emphasises how long something will have lasted.',
   },
   {
-    id: 'presente_continuo',
+    id: 'present_continuous',
     title: 'Present continuous',
     group: 'Tenses',
     summary: 'Actions happening right now.',
@@ -180,14 +180,14 @@ export var exercises = [
   { id: 'ex-14', topic: 'adjetivos', prompt: 'The cat’s teeth ____ so shiny.', answer: 'are', sentence: 'The cat’s teeth are so shiny.' },
   { id: 'ex-15', topic: 'adjetivos', prompt: 'The teacher Tatiana ____ intelligent.', answer: 'is', sentence: 'The teacher Tatiana is intelligent.' },
   { id: 'ex-16', topic: 'adjetivos', prompt: 'Today ____ a beautiful day.', answer: 'is', sentence: 'Today is a beautiful day.' },
-  { id: 'ex-17', topic: 'presente_continuo', prompt: 'When ____ we reading and listening to English.', answer: 'are', sentence: 'When are we reading and listening to English.' },
-  { id: 'ex-18', topic: 'presente_continuo', prompt: 'How ____ they living these days.', answer: 'are', sentence: 'How are they living these days.' },
-  { id: 'ex-19', topic: 'presente_continuo', prompt: 'I ____ not swimming.', answer: 'am', sentence: 'I am not swimming.' },
-  { id: 'ex-20', topic: 'presente_continuo', prompt: 'He ____ eating breakfast.', answer: 'is', sentence: 'He is eating breakfast.' },
-  { id: 'ex-21', topic: 'presente_continuo', prompt: '____ she drinking water.', answer: 'is', sentence: 'Is she drinking water.' },
-  { id: 'ex-22', topic: 'presente_continuo', prompt: '____ I studying English.', answer: 'am', sentence: 'Am I studying English.' },
-  { id: 'ex-23', topic: 'presente_continuo', prompt: 'Why ____ you cooking dinner.', answer: 'are', sentence: 'Why are you cooking dinner.' },
-  { id: 'ex-24', topic: 'presente_continuo', prompt: 'What ____ he watching on TV.', answer: 'is', sentence: 'What is he watching on TV.' },
+  { id: 'ex-17', topic: 'present_continuous', prompt: 'When ____ we reading and listening to English.', answer: 'are', sentence: 'When are we reading and listening to English.' },
+  { id: 'ex-18', topic: 'present_continuous', prompt: 'How ____ they living these days.', answer: 'are', sentence: 'How are they living these days.' },
+  { id: 'ex-19', topic: 'present_continuous', prompt: 'I ____ not swimming.', answer: 'am', sentence: 'I am not swimming.' },
+  { id: 'ex-20', topic: 'present_continuous', prompt: 'He ____ eating breakfast.', answer: 'is', sentence: 'He is eating breakfast.' },
+  { id: 'ex-21', topic: 'present_continuous', prompt: '____ she drinking water.', answer: 'is', sentence: 'Is she drinking water.' },
+  { id: 'ex-22', topic: 'present_continuous', prompt: '____ I studying English.', answer: 'am', sentence: 'Am I studying English.' },
+  { id: 'ex-23', topic: 'present_continuous', prompt: 'Why ____ you cooking dinner.', answer: 'are', sentence: 'Why are you cooking dinner.' },
+  { id: 'ex-24', topic: 'present_continuous', prompt: 'What ____ he watching on TV.', answer: 'is', sentence: 'What is he watching on TV.' },
 ]
 
 export var flashcards = [
