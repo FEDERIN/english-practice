@@ -3,6 +3,8 @@ import SearchInput from '../SearchInput.jsx'
 export default function TimeExpressionSection({ b }) {
   var q = String(b.timeSearch || '').trim().toLowerCase()
   var filteredTimes = b.displayedTimes.filter(function (item) {
+    return b.availableTimes.some(function (a) { return a.id === item.id })
+  }).filter(function (item) {
     if (!q) return true
     var texts = Array.isArray(item.text) ? item.text : [item.text]
     return texts.some(function (t) { return String(t).toLowerCase().indexOf(q) !== -1 }) || String(item.id).toLowerCase().indexOf(q) !== -1
