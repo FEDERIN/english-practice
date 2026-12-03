@@ -28,6 +28,14 @@ export default function DurationSection({ b }) {
         </button>
       </div>
       <div className="option-list">
+        <button
+          type="button"
+          className={'option-button' + ((b.combination.durationId || 'none') === 'none' ? ' is-active' : '')}
+          aria-pressed={(b.combination.durationId || 'none') === 'none'}
+          onClick={function () { b.setPart('durationId', 'none') }}
+        >
+          none
+        </button>
         {showNoResults ? (
           <div className="no-results">No results for &ldquo;{b.durationSearch}&rdquo;</div>
         ) : (
