@@ -20,6 +20,7 @@ export default function DurationSection({ b }) {
           value={b.durationSearch}
           placeholder="Search"
           ariaLabel="Search durations"
+          id="duration-search"
           onChange={function (event) { b.setDurationSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh durations" title="Refresh durations" onClick={function () { b.setDisplayedDurations(b.shuffleDurations(b.availableDurations, b.combination.durationId || 'none')); b.setDurationSearch('') }}>

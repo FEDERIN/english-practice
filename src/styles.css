@@ -935,7 +935,7 @@ h3 {
     width: 100%;
   }
 
-  .verb-search {
+  .search-input {
     flex: 1 1 60px;
     max-width: 120px;
   }
@@ -988,7 +988,7 @@ h3 {
   flex-shrink: 0;
 }
 
-.verb-search {
+.search-input {
   flex: 1 1 80px;
   max-width: 140px;
   min-width: 0;

@@ -10,6 +10,7 @@ export default function VerbSection({ b }) {
           value={b.verbSearch}
           placeholder="Search"
           ariaLabel="Search verbs"
+          id="verb-search"
           onChange={function (event) { b.handleVerbSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh verbs" title="Refresh verbs" onClick={function () { b.setDisplayedVerbs(b.shuffleVerbs(b.verbs, b.combination.verbId)) }}>

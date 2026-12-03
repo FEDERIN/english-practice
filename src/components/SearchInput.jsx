@@ -1,8 +1,9 @@
-export default function SearchInput({ value, onChange, placeholder, ariaLabel }) {
+export default function SearchInput({ value, onChange, placeholder, ariaLabel, id }) {
   return (
     <input
       type="search"
-      className="verb-search"
+      className="search-input"
+      id={id}
       placeholder={placeholder || 'Search...'}
       aria-label={ariaLabel || placeholder || 'Search'}
       value={value}

@@ -30,6 +30,7 @@ export default function ComplementSection({ b }) {
           value={b.complementSearch}
           placeholder="Search"
           ariaLabel="Search complements"
+          id="complement-search"
           onChange={function (event) { b.setComplementSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh complements" title="Refresh complements" onClick={function () { b.setDisplayedComplements(b.shuffleComplements(b.availableComplements, b.combination.complementId || 'none')); b.setComplementSearch('') }}>

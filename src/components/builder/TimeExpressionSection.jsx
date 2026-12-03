@@ -28,6 +28,7 @@ export default function TimeExpressionSection({ b }) {
             value={b.timeSearch}
             placeholder="Search"
             ariaLabel="Search time expressions"
+            id="time-search"
             onChange={function (event) { b.setTimeSearch(event.target.value) }}
           />
         </div>
