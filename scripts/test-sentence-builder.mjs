@@ -130,7 +130,7 @@ check('verbExamples acts as a whitelist for a time expression', function () {
 })
 
 check('excludedVerbs removes verbs without listing the rest', function () {
-  var result = verbsForTime(getTime('right_now'), 'presente_continuo')
+  var result = verbsForTime(getTime('right_now'), 'present_continuous')
   var ids = result.map(function (item) { return item.id })
   assert.equal(ids.indexOf('know'), -1)
   assert.equal(ids.indexOf('have'), -1)
@@ -146,14 +146,14 @@ check('timesForVerb drops expressions whose verbExamples whitelist does not matc
 })
 
 check('timesForVerb falls back instead of returning an empty list', function () {
-  var result = timesForVerb('know', 'presente_continuo')
+  var result = timesForVerb('know', 'present_continuous')
   assert.ok(result.length > 0)
 })
 
 check('time expressions expose excludedVerbs for the selected tense', function () {
   var rightNow = getTime('right_now')
-  assert.ok(Array.isArray(rightNow.excludedVerbs.presente_continuo))
-  assert.equal(rightNow.excludedVerbs.presente_continuo.indexOf('know') !== -1, true)
+  assert.ok(Array.isArray(rightNow.excludedVerbs.present_continuous))
+  assert.equal(rightNow.excludedVerbs.present_continuous.indexOf('know') !== -1, true)
 })
 
 check('time expression data references only known ids and has no duplicates', function () {
@@ -166,6 +166,10 @@ check('time expression data references only known ids and has no duplicates', fu
     cat.expressions.forEach(function (expr) {
       assert.equal(seenText[expr], undefined, 'duplicate expression: ' + expr)
       seenText[expr] = cat.id
+    })
+
+    ;(cat.midExpressions || []).forEach(function (expr) {
+      assert.ok(cat.expressions.indexOf(expr) !== -1, cat.id + '.midExpressions lists unknown expression: ' + expr)
     })
 
     ;(cat.preferred || []).forEach(function (tenseId) {
@@ -286,6 +290,73 @@ check('builds a sentence with duration and no time expression', function () {
     'for two hours'
   )
   assert.equal(result.text, 'I read a book for two hours.')
+})
+
+check('puts "currently" in mid position (affirmative)', function () {
+  var result = buildSentence(
+    'present_continuous',
+    getSubject('i'),
+    getVerb('study'),
+    getTime('currently'),
+    'affirmative',
+    null,
+    'currently'
+  )
+  assert.equal(result.text, 'I am currently studying.')
+  assert.deepEqual(result.parts, ['I', 'am', 'currently', 'studying'])
+  assert.equal(getTime('currently').position, 'mid')
+  assert.equal(getTime('right_now').position, 'end')
+})
+
+check('puts "currently" in mid position (negative)', function () {
+  var result = buildSentence(
+    'present_continuous',
+    getSubject('i'),
+    getVerb('study'),
+    getTime('currently'),
+    'negative',
+    null,
+    'currently'
+  )
+  assert.equal(result.text, 'I am not currently studying.')
+  assert.deepEqual(result.parts, ['I', 'am not', 'currently', 'studying'])
+})
+
+check('puts "currently" in mid position (question)', function () {
+  var result = buildSentence(
+    'present_continuous',
+    getSubject('i'),
+    getVerb('study'),
+    getTime('currently'),
+    'question',
+    null,
+    'currently'
+  )
+  assert.equal(result.text, 'Am I currently studying?')
+  assert.deepEqual(result.parts, ['Am', 'I', 'currently', 'studying'])
+})
+
+check('evaluation accepts the mid-position sentence', function () {
+  var result = evaluate('present_continuous', 'i', 'study', 'currently', 'I am currently studying')
+  assert.equal(result.grammatical, true)
+  var wrong = evaluate('present_continuous', 'i', 'study', 'currently', 'I am studying currently')
+  assert.equal(wrong.grammatical, false)
+})
+
+check('end-position time expressions still close the sentence', function () {
+  var result = buildSentence(
+    'present_continuous',
+    getSubject('i'),
+    getVerb('study'),
+    getTime('right_now'),
+    'affirmative',
+    null,
+    'right now'
+  )
+  assert.equal(result.text, 'I am studying right now.')
+  assert.deepEqual(result.parts, ['I', 'am studying', 'right now'])
+  var accepted = evaluate('present_continuous', 'i', 'study', 'right_now', 'I am studying right now')
+  assert.equal(accepted.grammatical, true)
 })
 
 check('duration naturalness: general duration with present simple is unnatural', function () {

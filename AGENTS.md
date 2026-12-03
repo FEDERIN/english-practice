@@ -10,7 +10,7 @@ React 18 + Vite 8 PWA, `build.target: safari12` (iOS 12 / Safari 12). Only the B
 - `npm.cmd run dev` — Vite dev server
 - `npm.cmd run build` — production build to `dist/`
 - `npm.cmd run preview`
-- `npm.cmd test` — `node scripts/test-sentence-builder.mjs` (25 tests)
+- `npm.cmd test` — `node scripts/test-sentence-builder.mjs` (30 tests)
 - `npm.cmd run icons` — regenerate PWA icons
 
 ## Environment
@@ -31,7 +31,7 @@ Personal notes stay uncommitted: `present_simple.md`, `vocabulario.md`, `reglas_
 
 ## Key Constraints
 
-- Tense id for present continuous is `presente_continuo` (not `present_continuous`).
+- Tense id for present continuous is `present_continuous` (not `presente_continuo`).
 - Stative verbs (`stative: true`) hidden from continuous tenses; `infinitiveOnly` verbs (e.g. `be`) hidden from main Verb picker.
 - Complement `none` always first and not shuffled; section hidden when only `none` available. Complements apply to infinitive verb when present, else main verb.
 - Complement articles modeled via `articles` array with derived ids; plural via optional `plural` field.

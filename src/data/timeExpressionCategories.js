@@ -104,7 +104,7 @@ export const timeExpressionCategories = [
       "next Monday",
       "next weekend",
     ],
-    preferred: ["simple_future", "presente_continuo", "present_simple"],
+    preferred: ["simple_future", "present_continuous", "present_simple"],
     verbExamples: {
       present_simple: [
         "leave",
@@ -115,10 +115,11 @@ export const timeExpressionCategories = [
         "begin",
         "close",
         "finish",
-      ],
+      ]
     },
     excludedVerbs: {
       present_simple: ["sleep"],
+      present_continuous: ["study"]
     },
     context: "planned_future_event",
     note: "Used for future events, predictions, arrangements and fixed schedules.",
@@ -157,7 +158,8 @@ export const timeExpressionCategories = [
     id: "present_moment",
     label: "Present Moment",
     expressions: ["right now", "at the moment", "currently", "at present"],
-    preferred: ["presente_continuo", "present_simple"],
+    midExpressions: ["currently"],
+    preferred: ["present_continuous", "present_simple"],
     context: "current_situation",
     verbExamples: {
       present_simple: [
@@ -178,7 +180,7 @@ export const timeExpressionCategories = [
       ],
     },
     excludedVerbs: {
-      presente_continuo: [
+      present_continuous: [
         "know",
         "want",
         "need",
@@ -240,7 +242,11 @@ export const timeExpressionCategories = [
       "in a month",
       "in a year",
     ],
-    preferred: ["simple_future", "future_continuous", "presente_continuo"],
+    preferred: ["simple_future", "future_continuous", "present_continuous"],
+    excludedVerbs: {
+      present_continuous: ["study"],
+      
+    },
     context: "future_time_reference",
     note: "Used to locate an event or action at a particular point in the future.",
   },
