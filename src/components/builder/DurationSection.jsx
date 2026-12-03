@@ -19,6 +19,7 @@ export default function DurationSection({ b }) {
         <SearchInput
           value={b.durationSearch}
           placeholder="Search"
+          ariaLabel="Search durations"
           onChange={function (event) { b.setDurationSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh durations" title="Refresh durations" onClick={function () { b.setDisplayedDurations(b.shuffleDurations(b.availableDurations, b.combination.durationId || 'none')); b.setDurationSearch('') }}>
@@ -30,11 +31,13 @@ export default function DurationSection({ b }) {
           <div className="no-results">No results for &ldquo;{b.durationSearch}&rdquo;</div>
         ) : (
           items.map(function (item) {
+            var isActive = (b.combination.durationId || 'none') === item.id
             return (
               <button
                 key={item.id}
                 type="button"
-                className={'option-button' + ((b.combination.durationId || 'none') === item.id ? ' is-active' : '')}
+                className={'option-button' + (isActive ? ' is-active' : '')}
+                aria-pressed={isActive}
                 onClick={function () { b.setPart('durationId', item.id) }}
               >
                 {item.id === 'none' ? 'none' : item.text}

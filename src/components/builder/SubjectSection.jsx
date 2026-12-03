@@ -7,11 +7,13 @@ export default function SubjectSection({ b }) {
       </div>
       <div className="option-list">
         {b.subjects.map(function (item) {
+          var isActive = item.id === b.subject.id
           return (
             <button
               key={item.id}
               type="button"
-              className={'option-button' + (item.id === b.subject.id ? ' is-active' : '')}
+              className={'option-button' + (isActive ? ' is-active' : '')}
+              aria-pressed={isActive}
               onClick={function () { b.setPart('subjectId', item.id) }}
             >
               {item.text}
