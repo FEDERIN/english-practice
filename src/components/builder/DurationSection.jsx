@@ -2,6 +2,15 @@ import SearchInput from '../SearchInput.jsx'
 
 export default function DurationSection({ b }) {
   if (b.availableDurations.length <= 1) return null
+  var q = String(b.durationSearch || '').trim().toLowerCase()
+  var items = b.displayedDurations.filter(function (item) {
+    return b.availableDurations.some(function (a) { return a.id === item.id })
+  }).filter(function (item) {
+    if (!q) return true
+    return String(item.text).toLowerCase().indexOf(q) !== -1 || String(item.id).toLowerCase().indexOf(q) !== -1
+  })
+  var showNoResults = q && items.length === 0
+
   return (
     <fieldset className="builder-panel">
       <legend className="legend-empty"></legend>
@@ -17,24 +26,22 @@ export default function DurationSection({ b }) {
         </button>
       </div>
       <div className="option-list">
-        {b.displayedDurations.filter(function (item) {
-          return b.availableDurations.some(function (a) { return a.id === item.id })
-        }).filter(function (item) {
-          var q = String(b.durationSearch || '').trim().toLowerCase()
-          if (!q) return true
-          return String(item.text).toLowerCase().indexOf(q) !== -1 || String(item.id).toLowerCase().indexOf(q) !== -1
-        }).map(function (item) {
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className={'option-button' + ((b.combination.durationId || 'none') === item.id ? ' is-active' : '')}
-              onClick={function () { b.setPart('durationId', item.id) }}
-            >
-              {item.id === 'none' ? 'none' : item.text}
-            </button>
-          )
-        })}
+        {showNoResults ? (
+          <div className="no-results">No results for &ldquo;{b.durationSearch}&rdquo;</div>
+        ) : (
+          items.map(function (item) {
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={'option-button' + ((b.combination.durationId || 'none') === item.id ? ' is-active' : '')}
+                onClick={function () { b.setPart('durationId', item.id) }}
+              >
+                {item.id === 'none' ? 'none' : item.text}
+              </button>
+            )
+          })
+        )}
       </div>
     </fieldset>
   )

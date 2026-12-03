@@ -359,6 +359,7 @@ export function useBuilder(onExit, recordAnswer) {
     setTimeSearch('')
     setComplementSearch('')
     setDurationSearch('')
+    setInfinitiveVerbSearch('')
   }, [tenseId, (combination && combination.verbId), (combination && combination.infinitiveVerbId)])
 
   useEffect(function () {

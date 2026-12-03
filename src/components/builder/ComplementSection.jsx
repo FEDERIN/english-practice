@@ -18,6 +18,8 @@ export default function ComplementSection({ b }) {
     return item.text
   }
 
+  var showNoResults = query && items.length === 0
+
   return (
     <fieldset className="builder-panel">
       <legend className="legend-empty"></legend>
@@ -33,18 +35,22 @@ export default function ComplementSection({ b }) {
         </button>
       </div>
       <div className="option-list">
-        {items.map(function (item) {
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className={'option-button' + ((b.combination.complementId || 'none') === item.id ? ' is-active' : '')}
-              onClick={function () { b.setPart('complementId', item.id) }}
-            >
-              {displayText(item)}
-            </button>
-          )
-        })}
+        {showNoResults ? (
+          <div className="no-results">No results for &ldquo;{b.complementSearch}&rdquo;</div>
+        ) : (
+          items.map(function (item) {
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={'option-button' + ((b.combination.complementId || 'none') === item.id ? ' is-active' : '')}
+                onClick={function () { b.setPart('complementId', item.id) }}
+              >
+                {displayText(item)}
+              </button>
+            )
+          })
+        )}
       </div>
     </fieldset>
   )
