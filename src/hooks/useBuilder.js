@@ -349,6 +349,17 @@ export function useBuilder(onExit, recordAnswer) {
     setDisplayedDurations(shuffleDurations(availableDurations, combination && (combination.durationId || 'none')))
   }, [tenseId, (combination && combination.verbId)])
 
+  // The search boxes filter options that depend on the tense and the selected
+  // verb. When those options change, a filter typed for the previous verb
+  // usually matches nothing and the panel looks broken with an empty list, so
+  // drop the filters instead. The verb search is left alone: it is where the
+  // verb change comes from.
+  useEffect(function () {
+    setTimeSearch('')
+    setComplementSearch('')
+    setDurationSearch('')
+  }, [tenseId, (combination && combination.verbId), (combination && combination.infinitiveVerbId)])
+
   useEffect(function () {
     var v = verbs.filter(function (item) { return item.id === combination.verbId })[0]
     if (v && v.takesInfinitive) {
@@ -418,6 +429,11 @@ export function useBuilder(onExit, recordAnswer) {
     }
     setCombination(combo)
     setDisplayedTimes(shuffleTimes(timeExpressions, null, ''))
+    setVerbSearch('')
+    setInfinitiveVerbSearch('')
+    setTimeSearch('')
+    setComplementSearch('')
+    setDurationSearch('')
     setSentence('')
     setResult(null)
     setLastKey('')
