@@ -29,6 +29,7 @@ export default function ComplementSection({ b }) {
         <SearchInput
           value={b.complementSearch}
           placeholder="Search"
+          ariaLabel="Search complements"
           onChange={function (event) { b.setComplementSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh complements" title="Refresh complements" onClick={function () { b.setDisplayedComplements(b.shuffleComplements(b.availableComplements, b.combination.complementId || 'none')); b.setComplementSearch('') }}>
@@ -40,11 +41,13 @@ export default function ComplementSection({ b }) {
           <div className="no-results">No results for &ldquo;{b.complementSearch}&rdquo;</div>
         ) : (
           items.map(function (item) {
+            var isActive = (b.combination.complementId || 'none') === item.id
             return (
               <button
                 key={item.id}
                 type="button"
-                className={'option-button' + ((b.combination.complementId || 'none') === item.id ? ' is-active' : '')}
+                className={'option-button' + (isActive ? ' is-active' : '')}
+                aria-pressed={isActive}
                 onClick={function () { b.setPart('complementId', item.id) }}
               >
                 {displayText(item)}

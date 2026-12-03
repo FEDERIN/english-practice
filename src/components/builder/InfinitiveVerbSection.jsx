@@ -10,6 +10,7 @@ export default function InfinitiveVerbSection({ b }) {
         <SearchInput
           value={b.infinitiveVerbSearch}
           placeholder="Search"
+          ariaLabel="Search infinitive verbs"
           onChange={function (event) { b.handleInfinitiveVerbSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh infinitive verbs" title="Refresh infinitive verbs" onClick={function () { b.setDisplayedInfinitiveVerbs(b.shuffleVerbs(b.verbs, b.combination.infinitiveVerbId || null)) }}>
@@ -20,6 +21,7 @@ export default function InfinitiveVerbSection({ b }) {
         <button
           type="button"
           className={'option-button' + (!b.combination.infinitiveVerbId ? ' is-active' : '')}
+          aria-pressed={!b.combination.infinitiveVerbId}
           onClick={function () {
             b.setCombination(function (prev) {
               return {
@@ -44,11 +46,13 @@ export default function InfinitiveVerbSection({ b }) {
             return excluded.indexOf(item.id) === -1
           })
           .map(function (item) {
+            var isActive = item.id === (b.combination.infinitiveVerbId || '')
             return (
               <button
                 key={item.id}
                 type="button"
-                className={'option-button' + (item.id === (b.combination.infinitiveVerbId || '') ? ' is-active' : '')}
+                className={'option-button' + (isActive ? ' is-active' : '')}
+                aria-pressed={isActive}
                 onClick={function () { b.setPart('infinitiveVerbId', item.id) }}
               >
                 {item.base}

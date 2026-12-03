@@ -27,6 +27,7 @@ export default function TimeExpressionSection({ b }) {
           <SearchInput
             value={b.timeSearch}
             placeholder="Search"
+            ariaLabel="Search time expressions"
             onChange={function (event) { b.setTimeSearch(event.target.value) }}
           />
         </div>
@@ -38,6 +39,7 @@ export default function TimeExpressionSection({ b }) {
         <button
           type="button"
           className={'option-button' + ((!b.time || !b.selectedTimeText) ? ' is-active' : '')}
+          aria-pressed={!b.time || !b.selectedTimeText}
           onClick={function () {
             var next = Object.assign({}, b.combination, { timeId: null, timeText: '' })
             b.setCombination(next)
@@ -55,6 +57,7 @@ export default function TimeExpressionSection({ b }) {
                 key={option.id + '-' + option.text}
                 type="button"
                 className={'option-button' + (isActive ? ' is-active' : '')}
+                aria-pressed={isActive}
                 onClick={function () {
                   b.setPart('timeId', option.id)
                   var next = Object.assign({}, b.combination, { timeId: option.id, timeText: option.text })

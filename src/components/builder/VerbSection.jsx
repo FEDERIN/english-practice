@@ -9,6 +9,7 @@ export default function VerbSection({ b }) {
         <SearchInput
           value={b.verbSearch}
           placeholder="Search"
+          ariaLabel="Search verbs"
           onChange={function (event) { b.handleVerbSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh verbs" title="Refresh verbs" onClick={function () { b.setDisplayedVerbs(b.shuffleVerbs(b.verbs, b.combination.verbId)) }}>
@@ -23,11 +24,13 @@ export default function VerbSection({ b }) {
             return !item.stative
           })
           .map(function (item) {
+            var isActive = item.id === b.verb.id
             return (
               <button
                 key={item.id}
                 type="button"
-                className={'option-button' + (item.id === b.verb.id ? ' is-active' : '')}
+                className={'option-button' + (isActive ? ' is-active' : '')}
+                aria-pressed={isActive}
                 onClick={function () { b.setPart('verbId', item.id) }}
               >
                 {item.base}
