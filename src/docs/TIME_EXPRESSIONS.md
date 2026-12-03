@@ -97,6 +97,11 @@ Optional properties should only be included when a category needs them.
 
   `note`                  `string`                Brief explanation of
                                                   the category's usage.
+
+  `expressionRules`       `object`                Per-expression rules
+                                                  that apply during
+                                                  sentence generation
+                                                  and evaluation.
   -----------------------------------------------------------------------
 
 Optional properties should be omitted when they are not needed.
@@ -208,6 +213,49 @@ Expected values in the model:
 Only include this property when an expression has a relevant restriction
 for the exercises. For example, `yet` is commonly taught in negative and
 interrogative sentences.
+
+### `expressionRules`
+
+Defines per-expression rules that apply during sentence generation and
+evaluation. Rules can be global (apply to all tenses) or specific to a
+tense.
+
+``` js
+expressionRules: {
+  currently: {
+    global: {
+      notCompatibleWithDuration: true
+    },
+    present_simple: {
+      requiresComplement: true
+    }
+  }
+}
+```
+
+#### `global`
+
+Rules that apply regardless of the selected tense.
+
+##### `notCompatibleWithDuration`
+
+When set to `true`, the expression cannot be combined with a duration
+in the generated sentence.
+
+Use it when the expression answers "when" or "how" in a way that is
+incompatible with "how long".
+
+#### Per-tense rules
+
+Rules that apply only when a specific tense is selected.
+
+##### `requiresComplement`
+
+When set to `true` for a tense, the sentence must include a complement
+when this expression is used with that tense.
+
+Use it when the expression sounds incomplete without an object in a
+particular tense.
 
 ## 5. Grammar and naturalness
 

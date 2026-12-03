@@ -23,6 +23,37 @@ import {
 } from '../data/sentenceBuilder.js'
 import { VERB_CAP, TIME_CAP, COMPLEMENT_CAP, DURATION_CAP } from '../data/pickerCaps.js'
 
+function getExpressionRules(time) {
+  if (!time || !time.expressionRules) return null
+  var exprId = time.id
+  return time.expressionRules[exprId] || null
+}
+
+function applyExpressionRules(combination, tenseId, time, durationId, complementId) {
+  var rules = getExpressionRules(time)
+  if (!rules) return combination
+
+  var next = Object.assign({}, combination)
+
+  // Global rules
+  if (rules.global && rules.global.notCompatibleWithDuration) {
+    if (durationId && durationId !== 'none') {
+      next.durationId = 'none'
+    }
+  }
+
+  // Tense-specific rules
+  if (rules[tenseId]) {
+    if (rules[tenseId].requiresComplement) {
+      if (!complementId || complementId === 'none') {
+        next.complementId = 'none'
+      }
+    }
+  }
+
+  return next
+}
+
 function keepSelectedVisible(arr, selectedId, cap) {
   if (!selectedId || selectedId === 'none') return
   var limit = Math.min(arr.length, cap)
@@ -329,8 +360,13 @@ export function useBuilder(onExit, recordAnswer) {
   }
 
   if (time && !availableTimes.some(function (item) { return item.id === time.id })) {
-    combination.timeId = availableTimes[Math.floor(Math.random() * availableTimes.length)].id
-    time = getTime(combination.timeId)
+    var newTimeId = availableTimes[Math.floor(Math.random() * availableTimes.length)].id
+    var newTime = getTime(newTimeId)
+    var updatedCombo = applyExpressionRules(combination, tenseId, newTime, combination.durationId, combination.complementId || 'none')
+    combination.timeId = updatedCombo.timeId
+    combination.durationId = updatedCombo.durationId
+    combination.complementId = updatedCombo.complementId
+    time = newTime
     combination.timeText = time && Array.isArray(time.text) ? time.text[0] : (time ? time.text : '')
     selectedTimeText = combination.timeText
     complement = getComplement(combination.complementId || 'none')
@@ -486,7 +522,10 @@ export function useBuilder(onExit, recordAnswer) {
         setDisplayedInfinitiveVerbs(dedupedInf)
       }
     }
-    setCombination(next)
+    setCombination(function (prev) {
+      var updated = applyExpressionRules(next, tenseId, getTime(next.timeId), next.durationId, next.complementId || 'none')
+      return updated
+    })
     setResult(null)
     setLastKey('')
     setCopied(false)
