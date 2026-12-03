@@ -1,4 +1,5 @@
 import SearchInput from '../SearchInput.jsx'
+import { COMPLEMENT_SEARCH_CAP } from '../../data/pickerCaps.js'
 
 export default function ComplementSection({ b }) {
   if (b.availableComplements.length <= 1) return null
@@ -7,8 +8,8 @@ export default function ComplementSection({ b }) {
   var items
   if (query) {
     items = b.availableComplements.filter(function (item) {
-      return String(item.text).toLowerCase().indexOf(query) !== -1 || String(item.id).toLowerCase().indexOf(query) !== -1
-    }).slice(0, 30)
+      return String(item.text).toLowerCase().indexOf(query) !== -1
+    }).slice(0, COMPLEMENT_SEARCH_CAP)
   } else {
     items = b.displayedComplements
   }
