@@ -27,6 +27,7 @@ Personal notes stay uncommitted: `present_simple.md`, `vocabulario.md`, `reglas_
 - `src/components/Builder.jsx` orchestrates; `src/hooks/useBuilder.js` holds all state/effects/handlers/shuffles.
 - Section components in `src/components/builder/`: SubjectSection, VerbSection, InfinitiveVerbSection, ComplementSection, DurationSection, TimeExpressionSection.
 - Data: `src/data/timeExpressionCategories.js`, `complementsNew.js`, `verbs.js`, `durations.js`; `sentenceBuilder.js` derives flat arrays + re-exports (`buildSentence`, `evaluateSentence`, `randomCombination`, `verbsForTime`, `timesForVerb`, `durationsForVerb`, `getDurationByText`).
+- Time-expression data contract and maintenance rules are documented in `docs/TIME_EXPRESSIONS.md`. Read this document before adding or changing categories, expressions, or their compatibility/positioning rules; keep the implementation, tests, and related documentation in sync.
 - `buildSentence`/`evaluateSentence` signature: `(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration)`.
 
 ## Key Constraints

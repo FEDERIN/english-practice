@@ -58,8 +58,8 @@ Edit `src/data/sentenceBuilder.js` to extend the Sentence Builder:
 
 - `subjects` — allowed subjects, with their `am/is/are`, `was/were` and `have/has` forms.
 - `verbs` — base, third-person, `-ing`, past and participle forms (`src/data/verbs.js`).
-- `timeExpressions` — each one lists `preferred` tense ids plus a short `note`. This is what drives the offline naturalness check.
-- `verbExamples` (in `src/data/timeExpressionCategories.js`) — per-tense allow-list: when a verb is listed for a tense, that expression only appears for those verbs.
+- `timeExpressions` — each one lists `allowedTenses` tense ids plus a short `note`. This is what drives the offline naturalness check.
+- `allowedVerbs` (in `src/data/timeExpressionCategories.js`) — per-tense allow-list: when a verb is listed for a tense, that expression only appears for those verbs.
 - `excludedVerbs` (same file) — per-tense deny-list: verbs listed here are removed for that expression. Use it when fewer verbs need excluding than including. Both filters can be combined; exclusions are applied after the allow-list.
 - `tenses` — rule, form, use, example and exceptions for each tense.
 - `stative` (in `src/data/verbs.js`) — marks stative verbs (know, like, want, need, have…). The Builder hides those verbs in continuous tenses (present, past, future, perfect continuous) to avoid sentences like *She will be wanting to study*. Does not affect simple or perfect tenses.

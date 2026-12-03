@@ -127,7 +127,7 @@ export var verbs = [
   { id: 'need', base: 'need', third: 'needs', ing: 'needing', past: 'needed', participle: 'needed', takesInfinitive: true, stative: true, infinitiveExcluded: ['want', 'need', 'own', 'belong', 'mean', 'prefer', 'hate'] , requiresComplement: true },
   { id: 'want', base: 'want', third: 'wants', ing: 'wanting', past: 'wanted', participle: 'wanted', takesInfinitive: true, stative: true, infinitiveExcluded: ['want', 'need', 'own', 'belong', 'mean', 'prefer', 'hate'] },
   { id: 'know', base: 'know', third: 'knows', ing: 'knowing', past: 'knew', participle: 'known', stative: true},
-  { id: 'prefer', base: 'prefer', third: 'prefers', ing: 'preferring', past: 'preferred', participle: 'preferred', stative: true},
+  { id: 'prefer', base: 'prefer', third: 'prefers', ing: 'preferring', past: 'allowedTenses', participle: 'allowedTenses', stative: true},
   { id: 'believe', base: 'believe', third: 'believes', ing: 'believing', past: 'believed', participle: 'believed', stative: true},
   { id: 'like', base: 'like', third: 'likes', ing: 'liking', past: 'liked', participle: 'liked', stative: true},
   { id: 'love', base: 'love', third: 'loves', ing: 'loving', past: 'loved', participle: 'loved', stative: true},

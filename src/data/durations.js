@@ -10,13 +10,10 @@ export const durationCategories = [
       "for nine hours",
       "for ten hours",
     ],
-    preferred: ["present_simple", "present_perfect_continuous"],
-    verbExamples: {
-      global: ['sleep'],
-      present_simple: ['study'],
-    },
+    allowedTenses: ["present_simple", "present_perfect_continuous", "past_perfect_continuous"],
     excludedVerbs: {
       present_simple: ['meet'],
+      present_perfect_continuous: ['study'],
     },
     context: "daily_duration",
     note: "Used to express how long an action lasts within a single day or as a daily habit.",
@@ -31,10 +28,7 @@ export const durationCategories = [
       "for 15 minutes",
       "for a few minutes",
     ],
-    preferred: ["present_simple", "present_perfect_continuous"],
-    verbExamples: {
-      global: ['study'],
-    },
+    allowedTenses: ["present_simple", "present_perfect_continuous", "future_simple", "future_perfect_continuous", "future_perfect", "future_continuous"],
     excludedVerbs: {
       present_simple: ['meet','sleep'],
       present_continuous: ['sleep'],
@@ -49,6 +43,12 @@ export const durationCategories = [
       future_perfect: ['sleep'],
       future_perfect_continuous: ['sleep'],
     },
+    requiresTimeReference: {
+      future_simple: true,
+      future_perfect_continuous: true,
+      future_perfect: true,
+      future_continuous: true
+    },
     context: "daily_duration",
     note: "Used to express how long an action lasts within a single day or as a daily habit.",
   },
@@ -56,19 +56,18 @@ export const durationCategories = [
     id: "general_duration",
     label: "General Duration",
     expressions: [
-      "for two hours",
       "for three days",
       "for a week",
       "for several months",
       "for a long time",
     ],
-    preferred: [
+    allowedTenses: [
       "simple_past",
       "present_perfect",
       "present_perfect_continuous",
       "past_continuous",
     ],
-    verbExamples: {
+    allowedVerbs: {
       present_simple: ['sleep'],
       present_continuous: ['sleep'],
       simple_past: ['sleep'],
@@ -88,6 +87,20 @@ export const durationCategories = [
     context: "time_duration",
     note: "Used to express how long an action or situation lasts. The tense depends on whether the period is habitual, completed or ongoing.",
   },
+  {
+    id: "past_duration",
+    label: "Past Duration",
+    expressions: [
+      "all morning",
+      "all afternoon",
+      "all evening",
+      "all night"
+    ],
+    allowedTenses: ["past_perfect_continuous", "past_perfect", "past_continuous", "past_simple"],
+    notCompatibleWithTimeExpressions: true,
+    context: "past_action_duration",
+    note: "Used to describe the duration of an action that occurred in the past.",
+  },
 ]
 
 function slugify(text) {
@@ -99,11 +112,11 @@ export var durations = durationCategories.flatMap(function (cat) {
     return {
       id: slugify(expr),
       text: expr,
-      preferred: cat.preferred || [],
+      allowedTenses: cat.allowedTenses || [],
       note: cat.note || '',
       context: cat.context || '',
       categoryId: cat.id,
-      verbExamples: cat.verbExamples || {},
+      allowedVerbs: cat.allowedVerbs || {},
       excludedVerbs: cat.excludedVerbs || {},
     }
   })
