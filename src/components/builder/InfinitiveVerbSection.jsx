@@ -11,6 +11,7 @@ export default function InfinitiveVerbSection({ b }) {
           value={b.infinitiveVerbSearch}
           placeholder="Search"
           ariaLabel="Search infinitive verbs"
+          id="infinitive-verb-search"
           onChange={function (event) { b.handleInfinitiveVerbSearch(event.target.value) }}
         />
         <button type="button" className="legend-refresh" aria-label="Refresh infinitive verbs" title="Refresh infinitive verbs" onClick={function () { b.setDisplayedInfinitiveVerbs(b.shuffleVerbs(b.verbs, b.combination.infinitiveVerbId || null)) }}>
