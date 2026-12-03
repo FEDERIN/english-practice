@@ -38,6 +38,7 @@ function applyExpressionRules(combination, tenseId, time, durationId, complement
   // Global rules
   if (rules.global && rules.global.notCompatibleWithDuration) {
     if (durationId && durationId !== 'none') {
+      // Duration incompatible with this time expression: clear duration
       next.durationId = 'none'
     }
   }
@@ -52,6 +53,21 @@ function applyExpressionRules(combination, tenseId, time, durationId, complement
   }
 
   return next
+}
+
+function applyDurationRules(combination, tenseId, time, durationId) {
+  // When a duration is selected, check if current time is compatible
+  if (durationId && durationId !== 'none' && time) {
+    var rules = getExpressionRules(time)
+    if (rules && rules.global && rules.global.notCompatibleWithDuration) {
+      // Duration incompatible with this time expression: clear time
+      var next = Object.assign({}, combination)
+      next.timeId = null
+      next.timeText = ''
+      return next
+    }
+  }
+  return combination
 }
 
 function keepSelectedVisible(arr, selectedId, cap) {
@@ -524,6 +540,9 @@ export function useBuilder(onExit, recordAnswer) {
     }
     setCombination(function (prev) {
       var updated = applyExpressionRules(next, tenseId, getTime(next.timeId), next.durationId, next.complementId || 'none')
+      if (part === 'durationId') {
+        updated = applyDurationRules(updated, tenseId, getTime(updated.timeId), updated.durationId)
+      }
       return updated
     })
     setResult(null)
