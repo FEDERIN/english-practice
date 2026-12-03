@@ -34,6 +34,14 @@ export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
         allowedTensesVerbs[tense] = cat.allowedVerbs[tense]
       })
     }
+    var exprRules = {}
+    if (cat.expressionRules) {
+      Object.keys(cat.expressionRules).forEach(function (exprName) {
+        if (exprName === expr) {
+          exprRules = cat.expressionRules[exprName]
+        }
+      })
+    }
     return {
       id: slugify(expr),
       text: expr,
@@ -49,6 +57,7 @@ export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
       // Mid-position adverbs (e.g. "currently") go after the auxiliary and
       // before the main verb, never at the end of the sentence.
       position: (cat.midExpressions && cat.midExpressions.indexOf(expr) !== -1) ? 'mid' : 'end',
+      expressionRules: exprRules,
     }
   })
 })
