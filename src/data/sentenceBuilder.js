@@ -46,6 +46,9 @@ export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
       excludedVerbs: cat.excludedVerbs || {},
       preferredVerbs: preferredVerbs,
       categoryId: cat.id,
+      // Mid-position adverbs (e.g. "currently") go after the auxiliary and
+      // before the main verb, never at the end of the sentence.
+      position: (cat.midExpressions && cat.midExpressions.indexOf(expr) !== -1) ? 'mid' : 'end',
     }
   })
 })
@@ -180,7 +183,7 @@ export var tenses = [
     notes: ['Do not use -s after I / you / we / they.', 'Questions and negatives use do / does.'],
   },
   {
-    id: 'presente_continuo',
+    id: 'present_continuous',
     title: 'Present continuous',
     form: {
       affirmative: 'subject + am / is / are + verb-ing',
@@ -563,7 +566,7 @@ export function verbPhrase(tenseId, subject, verb) {
   switch (tenseId) {
     case 'present_simple':
       return isThirdSingular(subject) ? verb.third : verb.base
-    case 'presente_continuo':
+    case 'present_continuous':
       return subject.bePresent + ' ' + verb.ing
     case 'simple_past':
       return verb.past
@@ -590,6 +593,46 @@ export function verbPhrase(tenseId, subject, verb) {
   }
 }
 
+// Mid-position adverbs (e.g. "currently") sit after the first auxiliary and
+// before the main verb; with no auxiliary they go before the verb. They never
+// close the sentence the way "right now" or "every day" do.
+var MID_POSITION_AUXES = [
+  'am', 'is', 'are', 'was', 'were', 'do', 'does', 'did',
+  'have', 'has', 'had', 'will', 'would', 'can', 'could',
+  'must', 'should', 'may', 'might',
+]
+
+function isAuxWord(word) {
+  var w = String(word || '').toLowerCase()
+  if (!w) return false
+  if (w.slice(-3) === "n't") return true // don't, isn't, won't, couldn't...
+  return MID_POSITION_AUXES.indexOf(w) !== -1
+}
+
+// Pieces of the verb phrase with the mid adverb split out as its own piece,
+// so the chip row shows the time expression the same way end-position ones do.
+function midPieces(phrase, adv) {
+  if (!adv) return [phrase]
+  var words = String(phrase).split(' ')
+  for (var i = 0; i < words.length; i++) {
+    if (isAuxWord(words[i])) {
+      // A lone auxiliary here is the main verb (have / do): adverb goes before it.
+      if (i === words.length - 1) break
+      var at = i + 1
+      // "am not studying" -> "am not currently studying", not "am currently not..."
+      if (words[at] && words[at].toLowerCase() === 'not') at++
+      var out = []
+      var before = words.slice(0, at).join(' ')
+      var after = words.slice(at).join(' ')
+      if (before) out.push(before)
+      out.push(adv)
+      if (after) out.push(after)
+      return out
+    }
+  }
+  return [adv, phrase]
+}
+
 export function buildSentence(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration) {
   polarity = polarity || "affirmative";
   complement = complement && complement.id !== 'none' ? complement.text : '';
@@ -601,6 +644,10 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
     resolvedTimeText = timeText || (Array.isArray(time.text) ? time.text[0] : time.text) || ''
   }
   if (resolvedTimeText === 'none') resolvedTimeText = ''
+  // Mid-position adverbs (position: 'mid') go inside the verb phrase instead
+  // of closing the sentence; everything else stays at the end.
+  var midTime = (time && time.position === 'mid') ? resolvedTimeText : ''
+  var endText = midTime ? '' : resolvedTimeText
   var resolvedDuration = duration ? String(duration).trim() : ''
   if (resolvedDuration === 'none') resolvedDuration = ''
   var text = "";
@@ -615,7 +662,7 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
       middle = "wouldn't like";
     } else if (tenseId === "present_simple") {
       middle = (isThirdSingular(subject) ? "doesn't" : "don't") + " " + verb.base;
-    } else if (tenseId === "presente_continuo") {
+    } else if (tenseId === "present_continuous") {
       middle = subject.bePresent + " not " + verb.ing;
     } else if (tenseId === "simple_past") {
       middle = "didn't " + verb.base;
@@ -632,66 +679,87 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
     } else {
       middle = middle.replace("will", "won't");
     }
-    text = subject.text + " " + withComplement(middle + infSuffix) + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + ".";
-    parts = [subject.text, middle].concat(infPieces);
+    var negMid = midPieces(middle, midTime);
+    middle = negMid.join(' ');
+    text = subject.text + " " + withComplement(middle + infSuffix) + (resolvedDuration ? " " + resolvedDuration : "") + (endText ? " " + endText : "") + ".";
+    parts = [subject.text].concat(negMid).concat(infPieces);
     if (complement) parts.push(complement);
     if (resolvedDuration) parts.push(resolvedDuration);
-    parts.push(resolvedTimeText);
+    if (endText) parts.push(endText);
   } else if (polarity === "question") {
     let qSubject = subject.text != 'I' ? subject.text.toLowerCase() : 'I';
     if (verb && verb.modal) {
-      text = "Would " + qSubject + " like" + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
-      parts = ["Would", subject.text, "like"].concat(infPieces);
+      text = "Would " + qSubject + (midTime ? " " + midTime : "") + " like" + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (endText ? " " + endText : "") + "?";
+      parts = ["Would", subject.text];
+      if (midTime) parts.push(midTime);
+      parts.push("like");
+      parts = parts.concat(infPieces);
       if (complement) parts.push(complement);
       if (resolvedDuration) parts.push(resolvedDuration);
-    parts.push(resolvedTimeText);
+      if (endText) parts.push(endText);
     } else if (tenseId === "present_simple") {
-      text = (isThirdSingular(subject) ? "Does" : "Do") + " " + qSubject + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
-      parts = [isThirdSingular(subject) ? "Does" : "Do", qSubject, verb.base].concat(infPieces);
+      text = (isThirdSingular(subject) ? "Does" : "Do") + " " + qSubject + (midTime ? " " + midTime : "") + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (endText ? " " + endText : "") + "?";
+      parts = [isThirdSingular(subject) ? "Does" : "Do", qSubject];
+      if (midTime) parts.push(midTime);
+      parts.push(verb.base);
+      parts = parts.concat(infPieces);
       if (complement) parts.push(complement);
       if (resolvedDuration) parts.push(resolvedDuration);
-    parts.push(resolvedTimeText);
+      if (endText) parts.push(endText);
     } else if (tenseId === "simple_past") {
-      text = "Did " + qSubject + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
-      parts = ["Did", qSubject, verb.base].concat(infPieces);
+      text = "Did " + qSubject + (midTime ? " " + midTime : "") + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (endText ? " " + endText : "") + "?";
+      parts = ["Did", qSubject];
+      if (midTime) parts.push(midTime);
+      parts.push(verb.base);
+      parts = parts.concat(infPieces);
       if (complement) parts.push(complement);
       if (resolvedDuration) parts.push(resolvedDuration);
-    parts.push(resolvedTimeText);
+      if (endText) parts.push(endText);
     } else {
       // Invert the first auxiliary of the verb phrase for every other tense.
       var qWords = middle.split(" ");
       var qAux = qWords[0];
       var qRest = qWords.slice(1).join(" ");
       var qAuxCap = qAux.charAt(0).toUpperCase() + qAux.slice(1);
-      text = qAuxCap + " " + qSubject + (qRest ? " " + qRest : "") + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
+      text = qAuxCap + " " + qSubject + (midTime ? " " + midTime : "") + (qRest ? " " + qRest : "") + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (endText ? " " + endText : "") + "?";
       parts = [qAuxCap, qSubject];
+      if (midTime) parts.push(midTime);
       if (qRest) parts.push(qRest);
       if (infPieces.length) parts = parts.concat(infPieces);
       if (complement) parts.push(complement);
       if (resolvedDuration) parts.push(resolvedDuration);
-    parts.push(resolvedTimeText);
+      if (endText) parts.push(endText);
     }
     middle = parts.join(" ");
   } else if (polarity === "question_negative") {
     let qSubject = subject.text != 'I' ? subject.text.toLowerCase() : 'I';
     if (verb && verb.modal) {
-      text = "Wouldn't " + qSubject + " like" + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
-      parts = ["Wouldn't", subject.text, "like"].concat(infPieces);
+      text = "Wouldn't " + qSubject + (midTime ? " " + midTime : "") + " like" + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (endText ? " " + endText : "") + "?";
+      parts = ["Wouldn't", subject.text];
+      if (midTime) parts.push(midTime);
+      parts.push("like");
+      parts = parts.concat(infPieces);
       if (complement) parts.push(complement);
       if (resolvedDuration) parts.push(resolvedDuration);
-    parts.push(resolvedTimeText);
+      if (endText) parts.push(endText);
     } else if (tenseId === "present_simple") {
-      text = (isThirdSingular(subject) ? "Doesn't" : "Don't") + " " + qSubject + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
-      parts = [isThirdSingular(subject) ? "Doesn't" : "Don't", qSubject, verb.base].concat(infPieces);
+      text = (isThirdSingular(subject) ? "Doesn't" : "Don't") + " " + qSubject + (midTime ? " " + midTime : "") + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (endText ? " " + endText : "") + "?";
+      parts = [isThirdSingular(subject) ? "Doesn't" : "Don't", qSubject];
+      if (midTime) parts.push(midTime);
+      parts.push(verb.base);
+      parts = parts.concat(infPieces);
       if (complement) parts.push(complement);
       if (resolvedDuration) parts.push(resolvedDuration);
-    parts.push(resolvedTimeText);
+      if (endText) parts.push(endText);
     } else if (tenseId === "simple_past") {
-      text = "Didn't " + qSubject + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
-      parts = ["Didn't", qSubject, verb.base].concat(infPieces);
+      text = "Didn't " + qSubject + (midTime ? " " + midTime : "") + " " + verb.base + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (endText ? " " + endText : "") + "?";
+      parts = ["Didn't", qSubject];
+      if (midTime) parts.push(midTime);
+      parts.push(verb.base);
+      parts = parts.concat(infPieces);
       if (complement) parts.push(complement);
       if (resolvedDuration) parts.push(resolvedDuration);
-    parts.push(resolvedTimeText);
+      if (endText) parts.push(endText);
     } else {
       var nWords = middle.split(" ");
       var nAux = nWords[0];
@@ -699,28 +767,31 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
       var nNeg = negateAux(nAux);
       var nNegCap = nNeg.charAt(0).toUpperCase() + nNeg.slice(1);
       var nSubject = subject.text != 'I' ? subject.text.toLowerCase() : 'I';
-      text = nNegCap + " " + nSubject + (nRest ? " " + nRest : "") + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + "?";
+      text = nNegCap + " " + nSubject + (midTime ? " " + midTime : "") + (nRest ? " " + nRest : "") + infSuffix + (complement ? " " + complement : "") + (resolvedDuration ? " " + resolvedDuration : "") + (endText ? " " + endText : "") + "?";
       parts = [nNegCap, nSubject];
+      if (midTime) parts.push(midTime);
       if (nRest) parts.push(nRest);
       if (infPieces.length) parts = parts.concat(infPieces);
       if (complement) parts.push(complement);
       if (resolvedDuration) parts.push(resolvedDuration);
-    parts.push(resolvedTimeText);
+      if (endText) parts.push(endText);
     }
     middle = parts.join(" ");
   } else {
-    text = subject.text + " " + withComplement(middle + infSuffix) + (resolvedDuration ? " " + resolvedDuration : "") + (resolvedTimeText ? " " + resolvedTimeText : "") + ".";
-    parts = [subject.text, middle].concat(infPieces);
+    var posMid = midPieces(middle, midTime);
+    middle = posMid.join(' ');
+    text = subject.text + " " + withComplement(middle + infSuffix) + (resolvedDuration ? " " + resolvedDuration : "") + (endText ? " " + endText : "") + ".";
+    parts = [subject.text].concat(posMid).concat(infPieces);
     if (complement) parts.push(complement);
     if (resolvedDuration) parts.push(resolvedDuration);
-    parts.push(resolvedTimeText);
+    if (endText) parts.push(endText);
   }
 
   return {
     middle: middle,
     complement: complement,
-    parts: parts.length ? parts : [subject.text, middle, resolvedTimeText],
-    text: text || (subject.text + " " + middle + (resolvedDuration ? " " + resolvedDuration : "") + " " + resolvedTimeText + "."),
+    parts: parts.length ? parts : [subject.text, middle, endText],
+    text: text || (subject.text + " " + middle + (resolvedDuration ? " " + resolvedDuration : "") + " " + endText + "."),
   };
 }
 

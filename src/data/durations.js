@@ -37,7 +37,7 @@ export const durationCategories = [
     },
     excludedVerbs: {
       present_simple: ['meet','sleep'],
-      presente_continuo: ['sleep'],
+      present_continuous: ['sleep'],
       simple_past: ['sleep'],
       past_continuous: ['sleep'],
       present_perfect: ['sleep'],
@@ -70,7 +70,7 @@ export const durationCategories = [
     ],
     verbExamples: {
       present_simple: ['sleep'],
-      presente_continuo: ['sleep'],
+      present_continuous: ['sleep'],
       simple_past: ['sleep'],
       past_continuous: ['sleep'],
       present_perfect: ['sleep'],

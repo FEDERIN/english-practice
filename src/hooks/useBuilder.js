@@ -295,7 +295,7 @@ export function useBuilder(onExit, recordAnswer) {
     }
   }
   var availableVerbs = verbsForTime(time, tenseId)
-  var continuousTenses = ['presente_continuo', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
+  var continuousTenses = ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
   if (continuousTenses.indexOf(tenseId) !== -1) {
     var nonStative = availableVerbs.filter(function (item) { return !item.stative })
     if (nonStative.length) availableVerbs = nonStative
@@ -525,7 +525,7 @@ export function useBuilder(onExit, recordAnswer) {
     shuffleVerbs, shuffleTimes, shuffleComplements, shuffleDurations,
     // data
     subjects, verbs, timeExpressions, tenses, complements, durationsList,
-    continuousTenses: ['presente_continuo', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous'],
+    continuousTenses: ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous'],
     // exit
     onExit, recordAnswer,
   }
