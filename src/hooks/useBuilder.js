@@ -25,21 +25,23 @@ import { VERB_CAP, TIME_CAP, COMPLEMENT_CAP, DURATION_CAP } from '../data/picker
 
 function getExpressionRules(time) {
   if (!time || !time.expressionRules) return null
-  var exprId = time.id
-  return time.expressionRules[exprId] || null
+  return time.expressionRules
 }
 
 function applyExpressionRules(combination, tenseId, time, durationId, complementId) {
+  console.log("time", time);
   var rules = getExpressionRules(time)
   if (!rules) return combination
 
   var next = Object.assign({}, combination)
 
+  console.log("next", next, "tenseId", tenseId, "time", time, "durationId", durationId, "complementId", complementId, "rules", rules)
   // Global rules
   if (rules.global && rules.global.notCompatibleWithDuration) {
     if (durationId && durationId !== 'none') {
       // Duration incompatible with this time expression: clear duration
       next.durationId = 'none'
+      console.log("Clearing duration due to incompatibility with time expression", next)
     }
   }
 
