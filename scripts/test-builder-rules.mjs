@@ -120,4 +120,13 @@ check('deriveBuilderState normalizes invalid time with deterministic randomFn', 
   assert.ok(out.availableTimes.some(function (t) { return t.id === out.combination.timeId }))
 })
 
+check('deriveBuilderState clears infinitiveVerbId when main verb does not take infinitive', function () {
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    combination: { subjectId: 'i', verbId: 'work', timeId: 'none', complementId: 'none', timeText: '', infinitiveVerbId: 'study', durationId: 'none' },
+  })
+  assert.equal(out.combination.infinitiveVerbId, null)
+  assert.equal(out.infinitiveVerb, null)
+})
+
 console.log('\n' + passed + ' tests passed.')

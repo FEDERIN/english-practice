@@ -144,6 +144,10 @@ export function deriveBuilderState(input) {
   var verb = getVerb(combination.verbId)
   var time = getTime(combination.timeId)
   var infinitiveVerb = combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : null
+  if (infinitiveVerb && !(verb && verb.takesInfinitive)) {
+    combination.infinitiveVerbId = null
+    infinitiveVerb = null
+  }
   var complementVerb = infinitiveVerb || verb
   var selectedTimeText = combination.timeText || (time && Array.isArray(time.text) ? time.text[0] : (time ? time.text : ''))
 
@@ -179,6 +183,12 @@ export function deriveBuilderState(input) {
   var availableTimes = timesForVerb(filterVerbId, tenseId)
   var availableDurations = durationsForVerb(filterVerbId, tenseId)
 
+  var mainVerb = getVerb(combination.verbId)
+  var infinitiveExcluded = (mainVerb && mainVerb.infinitiveExcluded) || []
+  var availableInfinitiveVerbs = verbs.filter(function (v) {
+    return v.id !== (mainVerb && mainVerb.id) && infinitiveExcluded.indexOf(v.id) === -1
+  })
+
   if (combination.durationId && combination.durationId !== 'none' && !availableDurations.some(function (d) { return d.id === combination.durationId })) {
     combination.durationId = 'none'
   }
@@ -212,6 +222,7 @@ export function deriveBuilderState(input) {
     complementVerb: complementVerb,
     availableComplements: availableComplements,
     availableVerbs: availableVerbs,
+    availableInfinitiveVerbs: availableInfinitiveVerbs,
     availableTimes: availableTimes,
     availableDurations: availableDurations,
     allowedVerbsForTime: allowedVerbsForTime,

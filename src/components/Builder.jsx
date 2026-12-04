@@ -6,9 +6,10 @@ import ComplementSection from './builder/ComplementSection.jsx'
 import DurationSection from './builder/DurationSection.jsx'
 import TimeExpressionSection from './builder/TimeExpressionSection.jsx'
 import { speak } from '../services/tts.js'
+import { copyText } from '../utils/copyText.js'
 
-export default function Builder({ onExit, recordAnswer }) {
-  var b = useBuilder(onExit, recordAnswer)
+export default function Builder({ onExit }) {
+  var b = useBuilder()
 
   return (
     <section className="screen builder-screen">
@@ -39,7 +40,7 @@ export default function Builder({ onExit, recordAnswer }) {
           id="builder-polarity"
           className="select-input"
           value={b.polarity}
-          onChange={function (event) { b.setPolarity(event.target.value); b.setResult(null) }}
+          onChange={function (event) { b.setPolarity(event.target.value) }}
         >
           <option value="affirmative">Affirmative</option>
           <option value="negative">Negative</option>
@@ -80,7 +81,7 @@ export default function Builder({ onExit, recordAnswer }) {
         })}
         <button
           type="button"
-          className="secondary-button piece-copy"
+          className="secondary-button piece-speak"
           disabled={b.isPlaying}
           onClick={function () {
             b.setIsPlaying(true)
@@ -96,24 +97,7 @@ export default function Builder({ onExit, recordAnswer }) {
           type="button"
           className="secondary-button piece-copy"
           onClick={function () {
-            var text = b.piecesText
-            function fallback() {
-              var area = document.createElement('textarea')
-              area.value = text
-              area.setAttribute('readonly', 'readonly')
-              area.style.position = 'fixed'
-              area.style.top = '-1000px'
-              document.body.appendChild(area)
-              area.select()
-              try { document.execCommand('copy') } catch (error) {}
-              document.body.removeChild(area)
-              b.setPiecesCopied(true)
-            }
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(text).then(function () { b.setPiecesCopied(true) }).catch(fallback)
-            } else {
-              fallback()
-            }
+            copyText(b.piecesText, function () { b.setPiecesCopied(true) })
           }}
         >
           {b.piecesCopied ? 'Copied!' : 'Copy pieces'}
@@ -123,75 +107,7 @@ export default function Builder({ onExit, recordAnswer }) {
         <p className="small-note">{b.time.appliesTo}</p>
       ) : null}
 
-      {false && (<form onSubmit={b.check} className="answer-form builder-answer">
-        <label htmlFor="builder-sentence">Your sentence</label>
-        <div className="answer-row">
-          <input
-            id="builder-sentence"
-            type="text"
-            autoComplete="off"
-            spellCheck="false"
-            value={b.sentence}
-            onChange={function (event) {
-              b.setSentence(event.target.value)
-              b.setCopied(false)
-            }}
-            placeholder="Write the full sentence here"
-          />
-          <button type="submit" className="primary-button" disabled={!b.sentence.trim()}>
-            Check
-          </button>
-        </div>
-      </form>)}
 
-      {false && b.result ? (
-        <div className="builder-result">
-          <div className="verdict-row">
-            <span className={'verdict ' + (b.result.grammatical ? 'is-good' : 'is-warn')}>
-              Grammar: {b.result.grammatical ? 'correct' : 'review'}
-            </span>
-            <span className={'verdict ' + (b.result.natural ? 'is-good' : 'is-warn')}>
-              Natural: {b.result.natural ? 'yes' : 'check'}
-            </span>
-          </div>
-
-          <div className="result-block">
-            <strong>Grammar</strong>
-            <p>{b.result.grammarMessage}</p>
-          </div>
-
-          <div className="result-block">
-            <strong>Naturalness</strong>
-            <p>{b.result.naturalMessage}</p>
-          </div>
-
-          <div className="result-block">
-            <strong>Model sentence</strong>
-            <p className="model-sentence">{b.result.expected}</p>
-          </div>
-
-          <details className="notes-details">
-            <summary>Rule notes and exceptions</summary>
-            <ul>
-              {b.result.notes.map(function (note, index) {
-                return <li key={index}>{note}</li>
-              })}
-            </ul>
-          </details>
-
-          <button type="button" className="secondary-button" onClick={b.copyAiPrompt}>
-            {b.copied ? 'AI prompt copied' : 'Copy AI prompt (online)'}
-          </button>
-          <p className="small-note">
-            Open your AI assistant, paste the prompt and ask it to judge grammar and naturalness separately.
-          </p>
-
-          <details className="notes-details">
-            <summary>Show the prompt</summary>
-            <pre className="prompt-box">{b.result.aiPrompt}</pre>
-          </details>
-        </div>
-      ) : null}
     </section>
   )
 }

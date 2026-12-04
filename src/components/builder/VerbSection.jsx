@@ -13,7 +13,7 @@ export default function VerbSection({ b }) {
           id="verb-search"
           onChange={function (event) { b.handleVerbSearch(event.target.value) }}
         />
-        <button type="button" className="legend-refresh" aria-label="Refresh verbs" title="Refresh verbs" onClick={function () { b.setDisplayedVerbs(b.shuffleVerbs(b.verbs, b.combination.verbId)) }}>
+        <button type="button" className="legend-refresh" aria-label="Refresh verbs" title="Refresh verbs" onClick={function () { b.setDisplayedVerbs(b.shuffleVerbs(b.availableVerbs, b.combination.verbId)) }}>
           ↻
         </button>
       </div>

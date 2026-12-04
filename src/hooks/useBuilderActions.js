@@ -1,4 +1,5 @@
-import { verbs, timeExpressions, getTime, evaluateSentence, randomCombination } from '../data/sentenceBuilder.js'
+import { verbs, timeExpressions, getTime, randomCombination } from '../data/sentenceBuilder.js'
+import { VERB_CAP } from '../data/pickerCaps.js'
 import { requiresComplementFor, applyExpressionRules, applyDurationRules } from './builderRules.js'
 import { shuffleVerbs, shuffleTimes } from './builderPickers.js'
 
@@ -8,23 +9,9 @@ export function useBuilderActions(params) {
   var selectedTimeText = params.selectedTimeText
   var availableVerbs = params.availableVerbs
   var availableComplements = params.availableComplements
-  var subject = params.subject
-  var verb = params.verb
-  var time = params.time
-  var complement = params.complement
-  var infinitiveVerb = params.infinitiveVerb
-  var duration = params.duration
-  var polarity = params.polarity
-  var sentence = params.sentence
-  var result = params.result
-  var lastKey = params.lastKey
 
   var setTenseId = params.setTenseId
   var setCombination = params.setCombination
-  var setSentence = params.setSentence
-  var setResult = params.setResult
-  var setLastKey = params.setLastKey
-  var setCopied = params.setCopied
   var setPiecesCopied = params.setPiecesCopied
   var setRuleNotice = params.setRuleNotice
   var setVerbSearch = params.setVerbSearch
@@ -37,7 +24,6 @@ export function useBuilderActions(params) {
   var setDisplayedTimes = params.setDisplayedTimes
   var displayedVerbs = params.displayedVerbs
   var displayedInfinitiveVerbs = params.displayedInfinitiveVerbs
-  var recordAnswer = params.recordAnswer
 
   function findVerb(term) {
     var q = String(term || '').trim().toLowerCase()
@@ -56,16 +42,7 @@ export function useBuilderActions(params) {
     setVerbSearch(term)
     var match = findVerb(term)
     if (!match) return
-    setCombination(function (prev) {
-      var sel = verbs.filter(function (v) { return v.id === match.id })[0]
-      return { subjectId: prev.subjectId, verbId: match.id, timeId: prev.timeId, complementId: 'none', timeText: prev.timeText, infinitiveVerbId: (sel && sel.takesInfinitive) ? (prev.infinitiveVerbId || null) : null, durationId: 'none' }
-    })
-    setDisplayedVerbs(function (prev) {
-      var without = prev.filter(function (v) { return v.id !== match.id })
-      var next = without.slice(0, 8)
-      next.push(match)
-      return next
-    })
+    setPart('verbId', match.id)
   }
 
   function handleInfinitiveVerbSearch(term) {
@@ -100,10 +77,6 @@ export function useBuilderActions(params) {
     setTimeSearch('')
     setComplementSearch('')
     setDurationSearch('')
-    setSentence('')
-    setResult(null)
-    setLastKey('')
-    setCopied(false)
     setPiecesCopied(false)
     setRuleNotice('')
   }
@@ -129,7 +102,7 @@ export function useBuilderActions(params) {
       var sel = verbs.filter(function (v) { return v.id === id })[0]
       if (sel && displayedVerbs.indexOf(sel) === -1) {
         var deduped = displayedVerbs.slice()
-        if (deduped.length >= 9) deduped.pop()
+        if (deduped.length >= VERB_CAP) deduped.pop()
         deduped.push(sel)
         setDisplayedVerbs(deduped)
       }
@@ -143,7 +116,7 @@ export function useBuilderActions(params) {
       var selInf = verbs.filter(function (v) { return v.id === id })[0]
       if (selInf && displayedInfinitiveVerbs.indexOf(selInf) === -1) {
         var dedupedInf = displayedInfinitiveVerbs.slice()
-        if (dedupedInf.length >= 9) dedupedInf.pop()
+        if (dedupedInf.length >= VERB_CAP) dedupedInf.pop()
         dedupedInf.push(selInf)
         setDisplayedInfinitiveVerbs(dedupedInf)
       }
@@ -168,46 +141,8 @@ export function useBuilderActions(params) {
 
     setRuleNotice(notice)
     setCombination(updated)
-
-    setResult(null)
-    setLastKey('')
-    setCopied(false)
     setPiecesCopied(false)
   }
 
-  function check(event) {
-    event.preventDefault()
-    if (!sentence.trim()) return
-    var evaluation = evaluateSentence(tenseId, subject, verb, time, sentence, polarity, complement, selectedTimeText, infinitiveVerb, duration && duration.id !== 'none' ? duration.text : '')
-    setResult(evaluation)
-    var key = [tenseId, activeCombination.subjectId, activeCombination.verbId, activeCombination.timeId, String(sentence || '').trim().toLowerCase()].join('|')
-    if (key !== lastKey) {
-      recordAnswer(tenseId, evaluation.grammatical)
-      setLastKey(key)
-    }
-  }
-
-  function copyAiPrompt() {
-    if (!result) return
-    var text = result.aiPrompt
-    function fallback() {
-      var area = document.createElement('textarea')
-      area.value = text
-      area.setAttribute('readonly', 'readonly')
-      area.style.position = 'fixed'
-      area.style.top = '-1000px'
-      document.body.appendChild(area)
-      area.select()
-      try { document.execCommand('copy') } catch (error) {}
-      document.body.removeChild(area)
-      setCopied(true)
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { setCopied(true) }).catch(fallback)
-    } else {
-      fallback()
-    }
-  }
-
-  return { findVerb, handleVerbSearch, handleInfinitiveVerbSearch, reset, setPart, check, copyAiPrompt }
+  return { findVerb, handleVerbSearch, handleInfinitiveVerbSearch, reset, setPart }
 }
