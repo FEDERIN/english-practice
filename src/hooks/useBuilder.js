@@ -29,29 +29,51 @@ function getExpressionRules(time) {
   return time.expressionRules;
 }
 
-function applyExpressionRules(combination, tenseId, time, durationId, complementId) {
-  console.log("Applying expression rules for time:", time, "tense:", tenseId, "duration:", durationId, "complement:", complementId)
+function requiresComplementFor(time, tenseId) {
+  var rules = getExpressionRules(time)
+  if (!rules) return false
+  return !!((rules.global && rules.global.requiresComplement) || (rules[tenseId] && rules[tenseId].requiresComplement))
+}
+
+function applyExpressionRules(combination, tenseId, time, durationId, complementId, availableComplements, previousComplementId) {
   var rules = getExpressionRules(time)
   if (!rules) return combination
 
   var next = Object.assign({}, combination)
 
+  function pickRequiredComplement() {
+    if (Array.isArray(availableComplements)) {
+      if (previousComplementId && previousComplementId !== 'none') {
+        for (var p = 0; p < availableComplements.length; p++) {
+          if (availableComplements[p] && availableComplements[p].id === previousComplementId) return previousComplementId
+        }
+      }
+      for (var i = 0; i < availableComplements.length; i++) {
+        if (availableComplements[i] && availableComplements[i].id !== 'none') return availableComplements[i].id
+      }
+    }
+    return 'none'
+  }
+
   // Global rules
-  if (rules.global && rules.global.notCompatibleWithDuration) {
-    console.log("durationIddsds", durationId);
-    if (durationId && durationId !== 'none') {
-      // Duration incompatible with this time expression: clear duration
+  if (rules.global) {
+    var globalRules = rules.global
+    if (globalRules.notCompatibleWithDuration && durationId && durationId !== 'none') {
       next.durationId = 'none'
-      console.log("Clearing duration due to incompatibility with time expression", next)
+    }
+    if (globalRules.requiresComplement && (!complementId || complementId === 'none')) {
+      next.complementId = pickRequiredComplement()
     }
   }
 
   // Tense-specific rules
   if (rules[tenseId]) {
-    if (rules[tenseId].requiresComplement) {
-      if (!complementId || complementId === 'none') {
-        next.complementId = 'none'
-      }
+    var tenseRules = rules[tenseId]
+    if (tenseRules.notCompatibleWithDuration && durationId && durationId !== 'none') {
+      next.durationId = 'none'
+    }
+    if (tenseRules.requiresComplement && (!complementId || complementId === 'none')) {
+      next.complementId = pickRequiredComplement()
     }
   }
 
@@ -207,6 +229,7 @@ export function useBuilder(onExit, recordAnswer) {
   var [copied, setCopied] = useState(false)
   var [piecesCopied, setPiecesCopied] = useState(false)
   var [isPlaying, setIsPlaying] = useState(false)
+  var [ruleNotice, setRuleNotice] = useState('')
   var [verbSearch, setVerbSearch] = useState('')
   var [infinitiveVerbSearch, setInfinitiveVerbSearch] = useState('')
   var [timeSearch, setTimeSearch] = useState('')
@@ -382,7 +405,8 @@ export function useBuilder(onExit, recordAnswer) {
   if (time && !availableTimes.some(function (item) { return item.id === time.id })) {
     var newTimeId = availableTimes[Math.floor(Math.random() * availableTimes.length)].id
     var newTime = getTime(newTimeId)
-    var updatedCombo = applyExpressionRules(combination, tenseId, newTime, combination.durationId, combination.complementId || 'none')
+    var updatedCombo = applyExpressionRules(combination, tenseId, newTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none')
+
     combination.timeId = updatedCombo.timeId
     combination.durationId = updatedCombo.durationId
     combination.complementId = updatedCombo.complementId
@@ -401,6 +425,14 @@ export function useBuilder(onExit, recordAnswer) {
   useEffect(function () {
     setDisplayedComplements(shuffleComplements(availableComplements, combination && (combination.complementId || 'none')))
   }, [tenseId, (combination && combination.verbId), (combination && combination.infinitiveVerbId), (combination && combination.subjectId)])
+
+  useEffect(function () {
+    var sel = combination && (combination.complementId || 'none')
+    if (!sel || sel === 'none') return
+    if (displayedComplements.some(function (c) { return c.id === sel })) return
+    if (!availableComplements.some(function (c) { return c.id === sel })) return
+    setDisplayedComplements(shuffleComplements(availableComplements, sel))
+  }, [combination && combination.complementId])
 
   useEffect(function () {
     setDisplayedDurations(shuffleDurations(availableDurations, combination && (combination.durationId || 'none')))
@@ -497,9 +529,10 @@ export function useBuilder(onExit, recordAnswer) {
     setLastKey('')
     setCopied(false)
     setPiecesCopied(false)
+    setRuleNotice('')
   }
 
-  function setPart(part, id) {
+  function setPart(part, id, text) {
 
     
     var next = {
@@ -513,8 +546,8 @@ export function useBuilder(onExit, recordAnswer) {
     }
     next[part] = id
     if (part === 'timeId') {
-      next.complementId = 'none'
-      next.durationId = 'none'
+      next.timeText = text || ''
+      // Don't clear duration/complement here - let applyExpressionRules decide based on rules
     }
     if (part === 'verbId') {
       next.complementId = 'none'
@@ -542,18 +575,29 @@ export function useBuilder(onExit, recordAnswer) {
         setDisplayedInfinitiveVerbs(dedupedInf)
       }
     }
-    setCombination(function (prev) {
-      var updated
-      if (part === 'durationId') {
-        // When selecting duration: first check time compatibility
-        updated = applyDurationRules(next, tenseId, getTime(next.timeId), next.durationId)
-        // Then apply expression rules for other checks (but don't clear duration here)
-        updated = applyExpressionRules(updated, tenseId, getTime(updated.timeId), updated.durationId, updated.complementId || 'none')
-      } else {
-        updated = applyExpressionRules(next, tenseId, getTime(next.timeId), next.durationId, next.complementId || 'none')
-      }
-      return updated
-    })
+    var updated
+    if (part === 'durationId') {
+      // When selecting duration: first check time compatibility
+      updated = applyDurationRules(next, tenseId, getTime(next.timeId), next.durationId)
+      // Then apply expression rules for other checks (but don't clear duration here)
+      updated = applyExpressionRules(updated, tenseId, getTime(updated.timeId), updated.durationId, updated.complementId || 'none', availableComplements, combination.complementId || 'none')
+    } else {
+      updated = applyExpressionRules(next, tenseId, getTime(next.timeId), next.durationId, next.complementId || 'none', availableComplements, combination.complementId || 'none')
+    }
+
+    var prevComplement = combination.complementId || 'none'
+    var updatedTime = getTime(updated.timeId)
+    var notice = ''
+    var requiresComplement = requiresComplementFor(updatedTime, tenseId)
+    var triggeredByTime = part === 'timeId' && prevComplement === 'none'
+    var triggeredByComplementNone = part === 'complementId' && id === 'none'
+    if (requiresComplement && updated.complementId !== 'none' && (triggeredByTime || triggeredByComplementNone)) {
+      notice = 'This time expression requires a complement, so "none" can\'t be selected.'
+    }
+
+    setRuleNotice(notice)
+    setCombination(updated)
+
     setResult(null)
     setLastKey('')
     setCopied(false)
@@ -598,7 +642,7 @@ export function useBuilder(onExit, recordAnswer) {
     // state
     tenseId, setTenseId, polarity, setPolarity, combination, setCombination, sentence, setSentence,
     result, setResult, lastKey, setLastKey, copied, setCopied, piecesCopied, setPiecesCopied,
-    isPlaying, setIsPlaying, verbSearch, setVerbSearch, infinitiveVerbSearch, setInfinitiveVerbSearch,
+    isPlaying, setIsPlaying, ruleNotice, setRuleNotice, verbSearch, setVerbSearch, infinitiveVerbSearch, setInfinitiveVerbSearch,
     timeSearch, setTimeSearch, complementSearch, setComplementSearch, durationSearch, setDurationSearch,
     displayedVerbs, setDisplayedVerbs, displayedInfinitiveVerbs, setDisplayedInfinitiveVerbs,
     displayedTimes, setDisplayedTimes, displayedComplements, setDisplayedComplements,
