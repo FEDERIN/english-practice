@@ -14,7 +14,7 @@ export default function InfinitiveVerbSection({ b }) {
           id="infinitive-verb-search"
           onChange={function (event) { b.handleInfinitiveVerbSearch(event.target.value) }}
         />
-        <button type="button" className="legend-refresh" aria-label="Refresh infinitive verbs" title="Refresh infinitive verbs" onClick={function () { b.setDisplayedInfinitiveVerbs(b.shuffleVerbs(b.verbs, b.combination.infinitiveVerbId || null)) }}>
+        <button type="button" className="legend-refresh" aria-label="Refresh infinitive verbs" title="Refresh infinitive verbs" onClick={function () { b.setDisplayedInfinitiveVerbs(b.shuffleVerbs(b.availableInfinitiveVerbs, b.combination.infinitiveVerbId || null)) }}>
           ↻
         </button>
       </div>
@@ -23,19 +23,7 @@ export default function InfinitiveVerbSection({ b }) {
           type="button"
           className={'option-button' + (!b.combination.infinitiveVerbId ? ' is-active' : '')}
           aria-pressed={!b.combination.infinitiveVerbId}
-          onClick={function () {
-            b.setCombination(function (prev) {
-              return {
-                subjectId: prev.subjectId,
-                verbId: prev.verbId,
-                timeId: prev.timeId,
-                complementId: prev.complementId || 'none',
-                timeText: prev.timeText,
-                infinitiveVerbId: null,
-                durationId: prev.durationId || 'none',
-              }
-            })
-          }}
+          onClick={function () { b.setPart('infinitiveVerbId', null) }}
         >
           none
         </button>

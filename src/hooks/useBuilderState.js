@@ -16,10 +16,6 @@ export function useBuilderState() {
   var [combination, setCombination] = useState(function () {
     return createInitialCombination('future_continuous')
   })
-  var [sentence, setSentence] = useState('')
-  var [result, setResult] = useState(null)
-  var [lastKey, setLastKey] = useState('')
-  var [copied, setCopied] = useState(false)
   var [piecesCopied, setPiecesCopied] = useState(false)
   var [isPlaying, setIsPlaying] = useState(false)
   var [ruleNotice, setRuleNotice] = useState('')
@@ -28,10 +24,6 @@ export function useBuilderState() {
     tenseId, setTenseId,
     polarity, setPolarity,
     combination, setCombination,
-    sentence, setSentence,
-    result, setResult,
-    lastKey, setLastKey,
-    copied, setCopied,
     piecesCopied, setPiecesCopied,
     isPlaying, setIsPlaying,
     ruleNotice, setRuleNotice,

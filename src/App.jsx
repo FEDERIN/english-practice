@@ -66,7 +66,6 @@ export default function App() {
         {view === 'builder' ? (
           <Builder
             onExit={function () { setView('home') }}
-            recordAnswer={progressApi.recordAnswer}
           />
         ) : null}
 
