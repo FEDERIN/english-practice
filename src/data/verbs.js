@@ -35,7 +35,6 @@ export var verbs = [
   { id: 'move', base: 'move', third: 'moves', ing: 'moving', past: 'moved', participle: 'moved' },
   { id: 'return', base: 'return', third: 'returns', ing: 'returning', past: 'returned', participle: 'returned' },
   { id: 'explore', base: 'explore', third: 'explores', ing: 'exploring', past: 'explored', participle: 'explored' },
-  { id: 'go to', base: 'go to', third: 'goes to', ing: 'going to', past: 'went to', participle: 'gone to' },
 
   // Work and communication
   { id: 'send', base: 'send', third: 'sends', ing: 'sending', past: 'sent', participle: 'sent' },
@@ -92,7 +91,6 @@ export var verbs = [
   { id: 'enjoy', base: 'enjoy', third: 'enjoys', ing: 'enjoying', past: 'enjoyed', participle: 'enjoyed' },
   { id: 'rent', base: 'rent', third: 'rents', ing: 'renting', past: 'rented', participle: 'rented' },
   { id: 'listen', base: 'listen', third: 'listens', ing: 'listening', past: 'listened', participle: 'listened' },
-  { id: 'listen to', base: 'listen to', third: 'listens to', ing: 'listening to', past: 'listened to', participle: 'listened to' },
   { id: 'play', base: 'play', third: 'plays', ing: 'playing', past: 'played', participle: 'played' },
   { id: 'compose', base: 'compose', third: 'composes', ing: 'composing', past: 'composed', participle: 'composed' },
   { id: 'sing', base: 'sing', third: 'sings', ing: 'singing', past: 'sang', participle: 'sung' },
