@@ -43,9 +43,9 @@ export function generateSentenceBatch(options) {
     }
   }
 
-  var durationChoices = [{ id: 'none', text: '' }]
+  var durationChoices = [{ id: 'none', text: '', categoryId: null }]
   for (var d = 0; d < availableDurations.length; d++) {
-    durationChoices.push({ id: availableDurations[d].id, text: availableDurations[d].text || '' })
+    durationChoices.push({ id: availableDurations[d].id, text: availableDurations[d].text || '', categoryId: availableDurations[d].categoryId || null })
   }
 
   var complementChoices = availableComplements.length ? availableComplements : [{ id: 'none', text: '' }]
@@ -58,7 +58,7 @@ export function generateSentenceBatch(options) {
 
     for (var di = 0; di < durationChoices.length; di++) {
       var durationChoice = durationChoices[di]
-      if (durationChoice.id !== 'none' && timeObj && !isDurationCompatibleWithTime(timeObj, tenseId)) {
+      if (durationChoice.id !== 'none' && timeObj && !isDurationCompatibleWithTime(timeObj, tenseId, durationChoice.id, durationChoice.categoryId)) {
         continue
       }
 
@@ -113,3 +113,4 @@ export function sentenceBatchToTxt(items) {
 export function sentenceBatchToJson(items) {
   return JSON.stringify(items, null, 2)
 }
+

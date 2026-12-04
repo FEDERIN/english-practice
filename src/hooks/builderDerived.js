@@ -195,7 +195,8 @@ export function deriveBuilderState(input) {
   if (time && !availableTimes.some(function (item) { return item.id === time.id })) {
     var newTimeId = availableTimes[Math.floor(randomFn() * availableTimes.length)].id
     var newTime = getTime(newTimeId)
-    var updatedCombo = applyExpressionRules(combination, tenseId, newTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none')
+    var durationObjForRules = (combination.durationId && combination.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null) : null
+    var updatedCombo = applyExpressionRules(combination, tenseId, newTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none', durationObjForRules ? durationObjForRules.categoryId : null)
     combination.timeId = newTimeId
     combination.durationId = updatedCombo.durationId
     combination.complementId = updatedCombo.complementId
