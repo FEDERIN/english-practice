@@ -56,6 +56,7 @@ export default function Builder({ onExit, recordAnswer }) {
         <span>{b.tense.form[b.polarity] || b.tense.form.affirmative}</span>
         <span>{b.tense.use}</span>
       </div>
+      {b.ruleNotice ? <p className="small-note" role="status">{b.ruleNotice}</p> : null}
 
       <div className="builder-grid">
         <SubjectSection b={b} />

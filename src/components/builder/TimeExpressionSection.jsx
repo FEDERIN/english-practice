@@ -41,10 +41,7 @@ export default function TimeExpressionSection({ b }) {
           type="button"
           className={'option-button' + ((!b.time || !b.selectedTimeText) ? ' is-active' : '')}
           aria-pressed={!b.time || !b.selectedTimeText}
-          onClick={function () {
-            var next = Object.assign({}, b.combination, { timeId: null, timeText: '' })
-            b.setCombination(next)
-          }}
+          onClick={function () { b.setPart('timeId', null, '') }}
         >
           none
         </button>
@@ -59,11 +56,7 @@ export default function TimeExpressionSection({ b }) {
                 type="button"
                 className={'option-button' + (isActive ? ' is-active' : '')}
                 aria-pressed={isActive}
-                onClick={function () {
-                  b.setPart('timeId', option.id)
-                  var next = Object.assign({}, b.combination, { timeId: option.id, timeText: option.text })
-                  b.setCombination(next)
-                }}
+                onClick={function () { b.setPart('timeId', option.id, option.text) }}
               >
                 {option.text}
               </button>
