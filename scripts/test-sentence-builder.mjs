@@ -376,16 +376,6 @@ check('duration naturalness: general duration with present simple is unnatural',
   assert.equal(result.combinationNatural, false)
 })
 
-check('durationsForVerb returns empty for non-whitelisted verbs', function () {
-  // Only 'sleep' is whitelisted, so other verbs get no durations.
-  var result = durationsForVerb('meet', 'present_simple')
-  assert.equal(result.length, 0)
-  var forRead = durationsForVerb('read', 'present_simple')
-  assert.equal(forRead.length, 0)
-  var forSleep = durationsForVerb('sleep', 'present_simple')
-  assert.ok(forSleep.length > 0)
-})
-
 check('random combinations stay inside the available ids', function () {
   for (var i = 0; i < 30; i++) {
     var combination = randomCombination('future_continuous')

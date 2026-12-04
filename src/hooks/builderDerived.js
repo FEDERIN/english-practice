@@ -1,0 +1,232 @@
+import { durations as durationsList } from '../data/durations.js'
+import {
+  subjects,
+  verbs,
+  timeExpressions,
+  tenses,
+  complements,
+  getSubject,
+  getVerb,
+  getTime,
+  getComplement,
+  complementValueId,
+  articleFor,
+  pluralize,
+  verbsForTime,
+  timesForVerb,
+  durationsForVerb,
+} from '../data/sentenceBuilder.js'
+import { applyExpressionRules } from './builderRules.js'
+
+var CONTINUOUS_TENSES = ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
+
+export function expandComplement(item) {
+  if (Array.isArray(item.value)) {
+    var out = []
+    var articles = Array.isArray(item.articles) ? item.articles : null
+    item.value.forEach(function (value) {
+      if (item.applyArticle) {
+        var computed = articleFor(value)
+        var prefix = complementValueId(item.id, value)
+        var variants = [computed, '']
+        variants.forEach(function (art) {
+          var text = art ? (art + ' ' + value) : pluralize(value)
+          out.push({
+            id: prefix + '__' + (art ? art : 'plural'),
+            text: text,
+            verbs: item.verbs,
+            countable: item.countable,
+            plural_subjects: item.plural_subjects,
+            baseId: item.id,
+            article: art,
+            label: item.label,
+            context: item.context,
+            note: item.note,
+          })
+        })
+      } else if (articles && articles.length) {
+        articles.forEach(function (art) {
+          var text = art ? (art + ' ' + value) : pluralize(value)
+          var baseId = item.value.length === 1 ? item.id : complementValueId(item.id, value)
+          out.push({
+            id: baseId + '__' + (art ? art : 'plural'),
+            text: text,
+            verbs: item.verbs,
+            countable: item.countable,
+            plural_subjects: item.plural_subjects,
+            baseId: item.id,
+            article: art,
+            label: item.label,
+            context: item.context,
+            note: item.note,
+          })
+        })
+      } else {
+        out.push({
+          id: complementValueId(item.id, value),
+          text: value,
+          verbs: item.verbs,
+          countable: item.countable,
+          plural_subjects: item.plural_subjects,
+          baseId: item.id,
+          label: item.label,
+          context: item.context,
+          note: item.note,
+        })
+      }
+    })
+    return out
+  }
+  if (item.id === 'none' || !item.articles || !item.articles.length) return [item]
+  var out2 = []
+  item.articles.forEach(function (art) {
+    var text = art ? (art + ' ' + item.text) : pluralize(item.text)
+    var id = item.id + '__' + (art ? art : 'plural')
+    out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects })
+  })
+  return out2
+}
+
+export function getAvailableComplements(subject, complementVerb) {
+  var available = complements
+    .filter(function (item) {
+      if (item.id === 'none' && complementVerb && complementVerb.requiresComplement) return false
+      if (item.id === 'none') return true
+      return item.verbs.indexOf(complementVerb.id) !== -1
+    })
+    .reduce(function (acc, item) { return acc.concat(expandComplement(item)) }, [])
+
+  var pluralSubject = subject && (subject.id === 'we' || subject.id === 'they')
+  var ambiguousSubject = subject && subject.id === 'you'
+  if (!ambiguousSubject) {
+    available = available.filter(function (item) {
+      if (!item.plural_subjects) return true
+      var isPluralVariant = item.article === ''
+      return pluralSubject ? isPluralVariant : !isPluralVariant
+    })
+  }
+  return available
+}
+
+export function getAvailableVerbs(time, tenseId) {
+  var available = verbsForTime(time, tenseId)
+  if (CONTINUOUS_TENSES.indexOf(tenseId) !== -1) {
+    var nonStative = available.filter(function (item) { return !item.stative })
+    if (nonStative.length) available = nonStative
+  }
+  available = available.filter(function (item) { return !item.infinitiveOnly })
+  return available
+}
+
+export function getAllowedVerbsForTime(time, tenseId) {
+  if (!time || !time.allowedVerbs) return null
+  var g = time.allowedVerbs.global
+  var t = time.allowedVerbs[tenseId]
+  if (!Array.isArray(g) && !Array.isArray(t)) return null
+  var merged = []
+  if (Array.isArray(g)) merged = merged.concat(g)
+  if (Array.isArray(t)) merged = merged.concat(t)
+  var seen = {}
+  var out = []
+  for (var i = 0; i < merged.length; i++) {
+    if (!seen[merged[i]]) { seen[merged[i]] = true; out.push(merged[i]) }
+  }
+  return out
+}
+
+export function deriveBuilderState(input) {
+  var tenseId = input.tenseId
+  var combination = Object.assign({}, input.combination)
+  var randomFn = typeof input.randomFn === 'function' ? input.randomFn : Math.random
+
+  var tense = tenses.filter(function (item) { return item.id === tenseId })[0]
+  var subject = getSubject(combination.subjectId)
+  var verb = getVerb(combination.verbId)
+  var time = getTime(combination.timeId)
+  var infinitiveVerb = combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : null
+  var complementVerb = infinitiveVerb || verb
+  var selectedTimeText = combination.timeText || (time && Array.isArray(time.text) ? time.text[0] : (time ? time.text : ''))
+
+  var availableComplements = getAvailableComplements(subject, complementVerb)
+
+  // Normalize complement if invalid (same order as original render logic)
+  var complementId = combination.complementId || 'none'
+  if (!availableComplements.some(function (item) { return item.id === complementId })) {
+    var familyPrefix = complementId.replace(/__(plural|a|an|the)$/, '')
+    var family = availableComplements.filter(function (item) {
+      return item.id !== 'none' && item.id.indexOf(familyPrefix + '__') === 0
+    })
+    var familyMatch = family.filter(function (item) { return item.article === '' })[0] || family[0]
+    if (familyMatch) {
+      combination.complementId = familyMatch.id
+    } else if (availableComplements.length && availableComplements[0].id !== 'none') {
+      combination.complementId = availableComplements[0].id
+    } else {
+      combination.complementId = 'none'
+    }
+  } else {
+    combination.complementId = complementId
+  }
+
+  var availableVerbs = getAvailableVerbs(time, tenseId)
+  if (availableVerbs.length && !availableVerbs.some(function (item) { return item.id === combination.verbId })) {
+    combination.verbId = availableVerbs[0].id
+    verb = getVerb(combination.verbId)
+  }
+
+  var filterVerbId = infinitiveVerb ? infinitiveVerb.id : verb.id
+  var allowedVerbsForTime = getAllowedVerbsForTime(time, tenseId)
+  var availableTimes = timesForVerb(filterVerbId, tenseId)
+  var availableDurations = durationsForVerb(filterVerbId, tenseId)
+
+  if (combination.durationId && combination.durationId !== 'none' && !availableDurations.some(function (d) { return d.id === combination.durationId })) {
+    combination.durationId = 'none'
+  }
+
+  time = getTime(combination.timeId)
+  if (time && !availableTimes.some(function (item) { return item.id === time.id })) {
+    var newTimeId = availableTimes[Math.floor(randomFn() * availableTimes.length)].id
+    var newTime = getTime(newTimeId)
+    var updatedCombo = applyExpressionRules(combination, tenseId, newTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none')
+    combination.timeId = newTimeId
+    combination.durationId = updatedCombo.durationId
+    combination.complementId = updatedCombo.complementId
+    combination.timeText = newTime && Array.isArray(newTime.text) ? newTime.text[0] : (newTime ? newTime.text : '')
+    time = newTime
+    selectedTimeText = combination.timeText
+  }
+
+  var complement = getComplement(combination.complementId || 'none')
+  var duration = (combination.durationId && combination.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null) : null
+
+  return {
+    combination: combination,
+    tense: tense,
+    subject: subject,
+    verb: getVerb(combination.verbId),
+    time: time,
+    complement: complement,
+    duration: duration,
+    infinitiveVerb: combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : null,
+    selectedTimeText: selectedTimeText,
+    complementVerb: complementVerb,
+    availableComplements: availableComplements,
+    availableVerbs: availableVerbs,
+    availableTimes: availableTimes,
+    availableDurations: availableDurations,
+    allowedVerbsForTime: allowedVerbsForTime,
+    continuousTenses: CONTINUOUS_TENSES,
+  }
+}
+
+export function sameCombination(a, b) {
+  if (a === b) return true
+  if (!a || !b) return false
+  return a.subjectId === b.subjectId &&
+    a.verbId === b.verbId &&
+    a.timeId === b.timeId &&
+    a.complementId === b.complementId &&
+    a.timeText === b.timeText &&
+    a.infinitiveVerbId === b.infinitiveVerbId &&
+    a.durationId === b.durationId
+}

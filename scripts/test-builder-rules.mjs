@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict'
+import {
+  getExpressionRules,
+  requiresComplementFor,
+  applyExpressionRules,
+  applyDurationRules,
+} from '../src/hooks/builderRules.js'
+import { deriveBuilderState, sameCombination } from '../src/hooks/builderDerived.js'
+
+var passed = 0
+function check(name, fn) {
+  fn()
+  passed++
+  console.log('  ok - ' + name)
+}
+
+console.log('Builder rules')
+
+check('requiresComplementFor detects global and tense-specific rules', function () {
+  var globalTime = { expressionRules: { global: { requiresComplement: true } } }
+  var tenseTime = { expressionRules: { present_simple: { requiresComplement: true } } }
+  assert.equal(requiresComplementFor(globalTime, 'present_simple'), true)
+  assert.equal(requiresComplementFor(tenseTime, 'present_simple'), true)
+  assert.equal(requiresComplementFor(tenseTime, 'past_simple'), false)
+  assert.equal(requiresComplementFor({ id: 'none' }, 'present_simple'), false)
+})
+
+check('applyExpressionRules clears duration when not compatible (global)', function () {
+  var time = { expressionRules: { global: { notCompatibleWithDuration: true } } }
+  var combo = { timeId: 'currently', durationId: 'for_2_hours', complementId: 'book__a' }
+  var next = applyExpressionRules(combo, 'present_continuous', time, 'for_2_hours', 'book__a', [])
+  assert.equal(next.durationId, 'none')
+  assert.equal(next.complementId, 'book__a')
+})
+
+check('applyExpressionRules restores previous complement when requiresComplement applies', function () {
+  var time = { expressionRules: { present_simple: { requiresComplement: true } } }
+  var combo = { timeId: 'currently', durationId: 'none', complementId: 'none' }
+  var available = [{ id: 'none' }, { id: 'book__a' }, { id: 'work__none' }]
+  var next = applyExpressionRules(combo, 'present_simple', time, 'none', 'none', available, 'work__none')
+  assert.equal(next.complementId, 'work__none')
+})
+
+check('applyExpressionRules picks first available complement when previous is unavailable', function () {
+  var time = { expressionRules: { present_simple: { requiresComplement: true } } }
+  var combo = { timeId: 'currently', durationId: 'none', complementId: 'none' }
+  var available = [{ id: 'none' }, { id: 'book__a' }, { id: 'work__none' }]
+  var next = applyExpressionRules(combo, 'present_simple', time, 'none', 'none', available, 'missing__none')
+  assert.equal(next.complementId, 'book__a')
+})
+
+check('applyExpressionRules falls back to none when no complement is available', function () {
+  var time = { expressionRules: { present_simple: { requiresComplement: true } } }
+  var combo = { timeId: 'currently', durationId: 'none', complementId: 'none' }
+  var next = applyExpressionRules(combo, 'present_simple', time, 'none', 'none', [{ id: 'none' }], 'none')
+  assert.equal(next.complementId, 'none')
+})
+
+check('applyDurationRules clears incompatible time when duration is selected', function () {
+  var time = { id: 'currently', expressionRules: { global: { notCompatibleWithDuration: true } } }
+  var combo = { timeId: 'currently', timeText: 'currently', durationId: 'for_2_hours', complementId: 'none' }
+  var next = applyDurationRules(combo, 'present_continuous', time, 'for_2_hours')
+  assert.equal(next.timeId, null)
+  assert.equal(next.timeText, '')
+  assert.equal(next.durationId, 'for_2_hours')
+})
+
+check('applyDurationRules keeps time when compatible', function () {
+  var time = { id: 'today', expressionRules: { global: {} } }
+  var combo = { timeId: 'today', timeText: 'today', durationId: 'for_2_hours', complementId: 'none' }
+  var next = applyDurationRules(combo, 'present_continuous', time, 'for_2_hours')
+  assert.equal(next, combo)
+})
+
+check('sameCombination compares relevant fields', function () {
+  var a = { subjectId: 'i', verbId: 'work', timeId: 'now', complementId: 'none', timeText: 'now', infinitiveVerbId: null, durationId: 'none' }
+  var b = Object.assign({}, a)
+  assert.equal(sameCombination(a, b), true)
+  b.durationId = 'for_2_hours'
+  assert.equal(sameCombination(a, b), false)
+})
+
+check('deriveBuilderState does not mutate input combination', function () {
+  var input = {
+    tenseId: 'present_simple',
+    combination: { subjectId: 'i', verbId: 'work', timeId: 'none', complementId: 'none', timeText: '', infinitiveVerbId: null, durationId: 'none' },
+  }
+  var copy = Object.assign({}, input.combination)
+  deriveBuilderState(input)
+  assert.deepEqual(input.combination, copy)
+})
+
+check('deriveBuilderState normalizes invalid duration to none', function () {
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    combination: { subjectId: 'i', verbId: 'work', timeId: 'none', complementId: 'none', timeText: '', infinitiveVerbId: null, durationId: 'for_2_hours' },
+  })
+  assert.equal(out.combination.durationId, 'none')
+})
+
+check('deriveBuilderState normalizes invalid time with deterministic randomFn', function () {
+  var base = deriveBuilderState({
+    tenseId: 'present_simple',
+    combination: { subjectId: 'i', verbId: 'work', timeId: 'none', complementId: 'none', timeText: '', infinitiveVerbId: null, durationId: 'none' },
+  })
+  var invalid = null
+  for (var i = 0; i < base.availableTimes.length; i++) { /* just to be sure */ }
+  // pick a time expression that exists but is not in availableTimes for this case
+  var candidates = ['yesterday', 'last_week', 'two_days_ago', 'tomorrow', 'next_week']
+  for (var c = 0; c < candidates.length; c++) {
+    if (!base.availableTimes.some(function (t) { return t.id === candidates[c] })) { invalid = candidates[c]; break }
+  }
+  assert.ok(invalid, 'expected at least one invalid candidate')
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    combination: { subjectId: 'i', verbId: 'work', timeId: invalid, complementId: 'none', timeText: invalid, infinitiveVerbId: null, durationId: 'none' },
+    randomFn: function () { return 0 },
+  })
+  assert.notEqual(out.combination.timeId, invalid)
+  assert.ok(out.availableTimes.some(function (t) { return t.id === out.combination.timeId }))
+})
+
+console.log('\n' + passed + ' tests passed.')
