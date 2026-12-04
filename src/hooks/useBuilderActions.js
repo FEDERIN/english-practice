@@ -2,6 +2,19 @@ import { verbs, timeExpressions, getTime, randomCombination, timesForVerb } from
 import { VERB_CAP } from '../data/pickerCaps.js'
 import { requiresComplementFor, applyExpressionRules, applyDurationRules } from './builderRules.js'
 import { shuffleVerbs, shuffleTimes } from './builderPickers.js'
+import { generateSentenceBatch, sentenceBatchToTxt, sentenceBatchToJson } from '../utils/generateSentenceBatch.js'
+
+function downloadTextFile(filename, content, mimeType) {
+  var blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' })
+  var url = URL.createObjectURL(blob)
+  var link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
 
 export function useBuilderActions(params) {
   var tenseId = params.tenseId
@@ -9,6 +22,8 @@ export function useBuilderActions(params) {
   var selectedTimeText = params.selectedTimeText
   var availableVerbs = params.availableVerbs
   var availableComplements = params.availableComplements
+  var polarity = params.polarity
+  var generatedBatch = params.generatedBatch
 
   var setTenseId = params.setTenseId
   var setCombination = params.setCombination
@@ -22,6 +37,7 @@ export function useBuilderActions(params) {
   var setDisplayedVerbs = params.setDisplayedVerbs
   var setDisplayedInfinitiveVerbs = params.setDisplayedInfinitiveVerbs
   var setDisplayedTimes = params.setDisplayedTimes
+  var setGeneratedBatch = params.setGeneratedBatch
   var displayedVerbs = params.displayedVerbs
   var displayedInfinitiveVerbs = params.displayedInfinitiveVerbs
 
@@ -80,6 +96,7 @@ export function useBuilderActions(params) {
     setDurationSearch('')
     setPiecesCopied(false)
     setRuleNotice('')
+    if (typeof setGeneratedBatch === 'function') setGeneratedBatch(null)
   }
 
   function setPart(part, id, text) {
@@ -140,10 +157,38 @@ export function useBuilderActions(params) {
       notice = 'This time expression requires a complement, so "none" can\'t be selected.'
     }
 
+    if ((part === 'subjectId' || part === 'verbId' || part === 'infinitiveVerbId') && typeof setGeneratedBatch === 'function') {
+      setGeneratedBatch(null)
+    }
     setRuleNotice(notice)
     setCombination(updated)
     setPiecesCopied(false)
   }
 
-  return { findVerb, handleVerbSearch, handleInfinitiveVerbSearch, reset, setPart }
+  function generateBatch() {
+    var result = generateSentenceBatch({
+      tenseId: tenseId,
+      polarity: polarity,
+      subjectId: activeCombination.subjectId,
+      verbId: activeCombination.verbId,
+      infinitiveVerbId: activeCombination.infinitiveVerbId || null,
+      count: 100,
+    })
+    if (typeof setGeneratedBatch === 'function') setGeneratedBatch(result)
+    return result
+  }
+
+  function downloadGeneratedTxt() {
+    if (!generatedBatch || !generatedBatch.items || !generatedBatch.items.length) return
+    var name = 'sentences_' + tenseId + '_' + activeCombination.verbId + '_' + polarity + '.txt'
+    downloadTextFile(name, sentenceBatchToTxt(generatedBatch.items), 'text/plain;charset=utf-8')
+  }
+
+  function downloadGeneratedJson() {
+    if (!generatedBatch || !generatedBatch.items || !generatedBatch.items.length) return
+    var name = 'sentences_' + tenseId + '_' + activeCombination.verbId + '_' + polarity + '.json'
+    downloadTextFile(name, sentenceBatchToJson(generatedBatch.items), 'application/json;charset=utf-8')
+  }
+
+  return { findVerb, handleVerbSearch, handleInfinitiveVerbSearch, reset, setPart, generateBatch, downloadGeneratedTxt, downloadGeneratedJson }
 }

@@ -777,6 +777,22 @@ h3 {
   font-size: 13px;
 }
 
+.batch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.batch-row .secondary-button {
+  min-height: 40px;
+}
+
+.batch-row .small-note {
+  margin: 0;
+}
+
 .time-categories {
   display: flex;
   flex-direction: column;

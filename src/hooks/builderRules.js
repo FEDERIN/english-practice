@@ -9,6 +9,14 @@ export function requiresComplementFor(time, tenseId) {
   return !!((rules.global && rules.global.requiresComplement) || (rules[tenseId] && rules[tenseId].requiresComplement))
 }
 
+export function isDurationCompatibleWithTime(time, tenseId) {
+  var rules = getExpressionRules(time)
+  if (!rules) return true
+  if (rules.global && rules.global.notCompatibleWithDuration) return false
+  if (rules[tenseId] && rules[tenseId].notCompatibleWithDuration) return false
+  return true
+}
+
 export function applyExpressionRules(combination, tenseId, time, durationId, complementId, availableComplements, previousComplementId) {
   var rules = getExpressionRules(time)
   if (!rules) return combination
