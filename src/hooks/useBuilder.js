@@ -25,19 +25,20 @@ import { VERB_CAP, TIME_CAP, COMPLEMENT_CAP, DURATION_CAP } from '../data/picker
 
 function getExpressionRules(time) {
   if (!time || !time.expressionRules) return null
-  return time.expressionRules
+
+  return time.expressionRules;
 }
 
 function applyExpressionRules(combination, tenseId, time, durationId, complementId) {
-  console.log("time", time);
+  console.log("Applying expression rules for time:", time, "tense:", tenseId, "duration:", durationId, "complement:", complementId)
   var rules = getExpressionRules(time)
   if (!rules) return combination
 
   var next = Object.assign({}, combination)
 
-  console.log("next", next, "tenseId", tenseId, "time", time, "durationId", durationId, "complementId", complementId, "rules", rules)
   // Global rules
   if (rules.global && rules.global.notCompatibleWithDuration) {
+    console.log("durationIddsds", durationId);
     if (durationId && durationId !== 'none') {
       // Duration incompatible with this time expression: clear duration
       next.durationId = 'none'
@@ -373,6 +374,7 @@ export function useBuilder(onExit, recordAnswer) {
   }
   var availableTimes = timesForVerb(filterVerbId, tenseId)
   var availableDurations = durationsForVerb(filterVerbId, tenseId)
+  
   if (combination.durationId && combination.durationId !== 'none' && !availableDurations.some(function (d) { return d.id === combination.durationId })) {
     combination.durationId = 'none'
   }
@@ -541,9 +543,14 @@ export function useBuilder(onExit, recordAnswer) {
       }
     }
     setCombination(function (prev) {
-      var updated = applyExpressionRules(next, tenseId, getTime(next.timeId), next.durationId, next.complementId || 'none')
+      var updated
       if (part === 'durationId') {
-        updated = applyDurationRules(updated, tenseId, getTime(updated.timeId), updated.durationId)
+        // When selecting duration: first check time compatibility
+        updated = applyDurationRules(next, tenseId, getTime(next.timeId), next.durationId)
+        // Then apply expression rules for other checks (but don't clear duration here)
+        updated = applyExpressionRules(updated, tenseId, getTime(updated.timeId), updated.durationId, updated.complementId || 'none')
+      } else {
+        updated = applyExpressionRules(next, tenseId, getTime(next.timeId), next.durationId, next.complementId || 'none')
       }
       return updated
     })
