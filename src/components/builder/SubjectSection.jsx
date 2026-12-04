@@ -1,10 +1,7 @@
 export default function SubjectSection({ b }) {
   return (
     <fieldset className="builder-panel">
-      <legend className="legend-empty"></legend>
-      <div className="divider">
-        <span className="divider-title">Subject</span>
-      </div>
+      <legend>Subject</legend>
       <div className="option-list">
         {b.subjects.map(function (item) {
           var isActive = item.id === b.subject.id
