@@ -1,8 +1,6 @@
 import { durations as durationsList } from '../data/durations.js'
 import {
-  subjects,
   verbs,
-  timeExpressions,
   tenses,
   complements,
   getSubject,
