@@ -27,6 +27,5 @@ export function useBuilderState() {
     piecesCopied, setPiecesCopied,
     isPlaying, setIsPlaying,
     ruleNotice, setRuleNotice,
-    createInitialCombination,
   }
 }

@@ -1,4 +1,4 @@
-import { verbs, timeExpressions, getTime, randomCombination } from '../data/sentenceBuilder.js'
+import { verbs, timeExpressions, getTime, randomCombination, timesForVerb } from '../data/sentenceBuilder.js'
 import { VERB_CAP } from '../data/pickerCaps.js'
 import { requiresComplementFor, applyExpressionRules, applyDurationRules } from './builderRules.js'
 import { shuffleVerbs, shuffleTimes } from './builderPickers.js'
@@ -71,7 +71,8 @@ export function useBuilderActions(params) {
       combo.verbId = activeCombination.verbId
     }
     setCombination(combo)
-    setDisplayedTimes(shuffleTimes(timeExpressions, null, ''))
+    var resetTimes = timesForVerb(combo.verbId, tenseToUse)
+    setDisplayedTimes(shuffleTimes(resetTimes && resetTimes.length ? resetTimes : timeExpressions, null, ''))
     setVerbSearch('')
     setInfinitiveVerbSearch('')
     setTimeSearch('')
