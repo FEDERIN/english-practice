@@ -3,9 +3,8 @@ import SearchInput from '../SearchInput.jsx'
 export default function VerbSection({ b }) {
   return (
     <fieldset className="builder-panel">
-      <legend className="legend-empty"></legend>
+      <legend>Verb</legend>
       <div className="divider">
-        <span className="divider-title">Verb</span>
         <SearchInput
           value={b.verbSearch}
           placeholder="Search"

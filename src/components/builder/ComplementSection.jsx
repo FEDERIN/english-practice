@@ -23,9 +23,8 @@ export default function ComplementSection({ b }) {
 
   return (
     <fieldset className="builder-panel">
-      <legend className="legend-empty"></legend>
+      <legend>Complement</legend>
       <div className="divider">
-        <span className="divider-title">Complement</span>
         <SearchInput
           value={b.complementSearch}
           placeholder="Search"

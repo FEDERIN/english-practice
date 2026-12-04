@@ -4,9 +4,8 @@ export default function InfinitiveVerbSection({ b }) {
   if (!b.verb || !b.verb.takesInfinitive) return null
   return (
     <fieldset className="builder-panel">
-      <legend className="legend-empty"></legend>
+      <legend>Inf verb</legend>
       <div className="divider">
-        <span className="divider-title">Inf verb</span>
         <SearchInput
           value={b.infinitiveVerbSearch}
           placeholder="Search"

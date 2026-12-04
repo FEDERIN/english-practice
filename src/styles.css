@@ -940,13 +940,14 @@ h3 {
     max-width: 120px;
   }
 
+  .divider .search-input {
+    flex: 1 1 100px;
+    max-width: none;
+  }
+
   .option-list {
     gap: 5px;
   }
-}
-
-.legend-empty {
-  display: none;
 }
 
 .legend-refresh {
@@ -974,18 +975,9 @@ h3 {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
-  margin: 4px 0 12px;
+  margin: 0 0 10px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
-}
-
-.divider-title {
-  color: var(--navy);
-  font-size: 14px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  flex-shrink: 0;
 }
 
 .search-input {
@@ -999,6 +991,13 @@ h3 {
   background: #fff;
   color: var(--ink);
   font-size: 14px;
+}
+
+.divider .search-input {
+  flex: 1 1 120px;
+  max-width: none;
+  margin: 0;
+  width: auto;
 }
 
 .no-results {

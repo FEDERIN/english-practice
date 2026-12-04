@@ -13,9 +13,8 @@ export default function DurationSection({ b }) {
 
   return (
     <fieldset className="builder-panel">
-      <legend className="legend-empty"></legend>
+      <legend>Duration</legend>
       <div className="divider">
-        <span className="divider-title">Duration</span>
         <SearchInput
           value={b.durationSearch}
           placeholder="Search"

@@ -20,18 +20,15 @@ export default function TimeExpressionSection({ b }) {
 
   return (
     <fieldset className="builder-panel">
-      <legend className="legend-empty"></legend>
+      <legend>Time expression</legend>
       <div className="divider">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 auto', minWidth: 0 }}>
-          <span className="divider-title">Time expression</span>
-          <SearchInput
-            value={b.timeSearch}
-            placeholder="Search"
-            ariaLabel="Search time expressions"
-            id="time-search"
-            onChange={function (event) { b.setTimeSearch(event.target.value) }}
-          />
-        </div>
+        <SearchInput
+          value={b.timeSearch}
+          placeholder="Search"
+          ariaLabel="Search time expressions"
+          id="time-search"
+          onChange={function (event) { b.setTimeSearch(event.target.value) }}
+        />
         <button type="button" className="legend-refresh" aria-label="Refresh times" title="Refresh times" onClick={function () { b.setDisplayedTimes(b.shuffleTimes(b.availableTimes, b.combination.timeId, b.combination.timeText)); b.setTimeSearch('') }}>
           ↻
         </button>
