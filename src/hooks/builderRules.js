@@ -1,4 +1,4 @@
-export function getExpressionRules(time) {
+﻿export function getExpressionRules(time) {
   if (!time || !time.expressionRules) return null
   return time.expressionRules
 }
@@ -9,15 +9,29 @@ export function requiresComplementFor(time, tenseId) {
   return !!((rules.global && rules.global.requiresComplement) || (rules[tenseId] && rules[tenseId].requiresComplement))
 }
 
-export function isDurationCompatibleWithTime(time, tenseId) {
+function isDurationBlockedByRule(rulesBlock, durationId, durationCategoryId) {
+  if (!rulesBlock) return false
+  var hasSpecificDuration = !!(durationId && durationId !== 'none')
+  if (rulesBlock.notCompatibleWithDuration) {
+    // Blanket rule: incompatible with any duration. If no specific duration
+    // was provided, treat as blocked (general incompatibility question).
+    return hasSpecificDuration || durationId === undefined || durationId === null
+  }
+  if (Array.isArray(rulesBlock.notCompatibleWithDurationCategories) && durationCategoryId && hasSpecificDuration) {
+    return rulesBlock.notCompatibleWithDurationCategories.indexOf(durationCategoryId) !== -1
+  }
+  return false
+}
+
+export function isDurationCompatibleWithTime(time, tenseId, durationId, durationCategoryId) {
   var rules = getExpressionRules(time)
   if (!rules) return true
-  if (rules.global && rules.global.notCompatibleWithDuration) return false
-  if (rules[tenseId] && rules[tenseId].notCompatibleWithDuration) return false
+  if (isDurationBlockedByRule(rules.global, durationId, durationCategoryId)) return false
+  if (isDurationBlockedByRule(rules[tenseId], durationId, durationCategoryId)) return false
   return true
 }
 
-export function applyExpressionRules(combination, tenseId, time, durationId, complementId, availableComplements, previousComplementId) {
+export function applyExpressionRules(combination, tenseId, time, durationId, complementId, availableComplements, previousComplementId, durationCategoryId) {
   var rules = getExpressionRules(time)
   if (!rules) return combination
 
@@ -40,7 +54,7 @@ export function applyExpressionRules(combination, tenseId, time, durationId, com
   // Global rules
   if (rules.global) {
     var globalRules = rules.global
-    if (globalRules.notCompatibleWithDuration && durationId && durationId !== 'none') {
+    if (isDurationBlockedByRule(globalRules, durationId, durationCategoryId)) {
       next.durationId = 'none'
     }
     if (globalRules.requiresComplement && (!complementId || complementId === 'none')) {
@@ -51,7 +65,7 @@ export function applyExpressionRules(combination, tenseId, time, durationId, com
   // Tense-specific rules
   if (rules[tenseId]) {
     var tenseRules = rules[tenseId]
-    if (tenseRules.notCompatibleWithDuration && durationId && durationId !== 'none') {
+    if (isDurationBlockedByRule(tenseRules, durationId, durationCategoryId)) {
       next.durationId = 'none'
     }
     if (tenseRules.requiresComplement && (!complementId || complementId === 'none')) {
@@ -62,11 +76,10 @@ export function applyExpressionRules(combination, tenseId, time, durationId, com
   return next
 }
 
-export function applyDurationRules(combination, tenseId, time, durationId) {
+export function applyDurationRules(combination, tenseId, time, durationId, durationCategoryId) {
   // When a duration is selected, check if current time is compatible
   if (durationId && durationId !== 'none' && time) {
-    var rules = getExpressionRules(time)
-    if (rules && rules.global && rules.global.notCompatibleWithDuration) {
+    if (!isDurationCompatibleWithTime(time, tenseId, durationId, durationCategoryId)) {
       // Duration incompatible with this time expression: clear time
       var next = Object.assign({}, combination)
       next.timeId = null

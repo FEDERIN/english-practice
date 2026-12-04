@@ -38,6 +38,11 @@ export const timeExpressionCategories = [
     excludedVerbs: {
       present_simple: ["sleep"],
     },
+    expressionRules: {
+      "every year": {
+        global: { notCompatibleWithDurationCategories: ["daily_duration"] }
+      }
+    },
     context: "recurring_action",
     note: "Used to describe actions that repeat at regular intervals.",
   },

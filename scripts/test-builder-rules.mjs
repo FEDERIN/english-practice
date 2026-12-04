@@ -1,7 +1,8 @@
-import assert from 'node:assert/strict'
+﻿import assert from 'node:assert/strict'
 import {
   getExpressionRules,
   requiresComplementFor,
+  isDurationCompatibleWithTime,
   applyExpressionRules,
   applyDurationRules,
 } from '../src/hooks/builderRules.js'
@@ -129,4 +130,25 @@ check('deriveBuilderState clears infinitiveVerbId when main verb does not take i
   assert.equal(out.infinitiveVerb, null)
 })
 
+check('duration category incompatibility blocks only matching duration categories', function () {
+  var time = { expressionRules: { global: { notCompatibleWithDurationCategories: ['daily_duration'] } } }
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_nine_hours', 'daily_duration'), false)
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_two_weeks', 'general_duration'), true)
+  // Category-specific rule: without a duration category, only blanket rules block.
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple'), true)
+
+  var combo = { timeId: 'every_year', durationId: 'for_nine_hours', complementId: 'none' }
+  var next = applyExpressionRules(combo, 'present_simple', time, 'for_nine_hours', 'none', [{ id: 'none' }], 'none', 'daily_duration')
+  assert.equal(next.durationId, 'none')
+
+  var combo2 = { timeId: 'every_year', durationId: 'for_two_weeks', complementId: 'none' }
+  var next2 = applyExpressionRules(combo2, 'present_simple', time, 'for_two_weeks', 'none', [{ id: 'none' }], 'none', 'general_duration')
+  assert.equal(next2.durationId, 'for_two_weeks')
+
+  var combo3 = { timeId: 'every_year', durationId: 'for_nine_hours', complementId: 'none' }
+  var next3 = applyDurationRules(combo3, 'present_simple', time, 'for_nine_hours', 'daily_duration')
+  assert.equal(next3.timeId, null)
+})
+
 console.log('\n' + passed + ' tests passed.')
+

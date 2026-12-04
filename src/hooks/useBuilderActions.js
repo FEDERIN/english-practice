@@ -1,8 +1,17 @@
 import { verbs, timeExpressions, getTime, randomCombination, timesForVerb } from '../data/sentenceBuilder.js'
+import { durations as durationsList } from '../data/durations.js'
 import { VERB_CAP } from '../data/pickerCaps.js'
 import { requiresComplementFor, applyExpressionRules, applyDurationRules } from './builderRules.js'
 import { shuffleVerbs, shuffleTimes } from './builderPickers.js'
 import { generateSentenceBatch, sentenceBatchToTxt, sentenceBatchToJson } from '../utils/generateSentenceBatch.js'
+
+function durationCategoryIdOf(id) {
+  if (!id || id === 'none') return null
+  for (var i = 0; i < durationsList.length; i++) {
+    if (durationsList[i].id === id) return durationsList[i].categoryId || null
+  }
+  return null
+}
 
 function downloadTextFile(filename, content, mimeType) {
   var blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' })
@@ -140,11 +149,13 @@ export function useBuilderActions(params) {
       }
     }
     var updated
+    var nextDurationCategoryId = durationCategoryIdOf(next.durationId)
     if (part === 'durationId') {
-      updated = applyDurationRules(next, tenseId, getTime(next.timeId), next.durationId)
-      updated = applyExpressionRules(updated, tenseId, getTime(updated.timeId), updated.durationId, updated.complementId || 'none', availableComplements, activeCombination.complementId || 'none')
+      updated = applyDurationRules(next, tenseId, getTime(next.timeId), next.durationId, nextDurationCategoryId)
+      var updatedDurationCategoryId = durationCategoryIdOf(updated.durationId)
+      updated = applyExpressionRules(updated, tenseId, getTime(updated.timeId), updated.durationId, updated.complementId || 'none', availableComplements, activeCombination.complementId || 'none', updatedDurationCategoryId)
     } else {
-      updated = applyExpressionRules(next, tenseId, getTime(next.timeId), next.durationId, next.complementId || 'none', availableComplements, activeCombination.complementId || 'none')
+      updated = applyExpressionRules(next, tenseId, getTime(next.timeId), next.durationId, next.complementId || 'none', availableComplements, activeCombination.complementId || 'none', nextDurationCategoryId)
     }
 
     var prevComplement = activeCombination.complementId || 'none'
