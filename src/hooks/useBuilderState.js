@@ -19,6 +19,7 @@ export function useBuilderState() {
   var [piecesCopied, setPiecesCopied] = useState(false)
   var [isPlaying, setIsPlaying] = useState(false)
   var [ruleNotice, setRuleNotice] = useState('')
+  var [generatedBatch, setGeneratedBatch] = useState(null)
 
   return {
     tenseId, setTenseId,
@@ -27,5 +28,6 @@ export function useBuilderState() {
     piecesCopied, setPiecesCopied,
     isPlaying, setIsPlaying,
     ruleNotice, setRuleNotice,
+    generatedBatch, setGeneratedBatch,
   }
 }

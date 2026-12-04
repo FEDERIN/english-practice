@@ -42,6 +42,8 @@ export function useBuilder() {
     selectedTimeText: derived.selectedTimeText,
     availableVerbs: derived.availableVerbs,
     availableComplements: derived.availableComplements,
+    polarity: state.polarity,
+    generatedBatch: state.generatedBatch,
     setTenseId: state.setTenseId,
     setCombination: state.setCombination,
     setPiecesCopied: state.setPiecesCopied,
@@ -54,9 +56,15 @@ export function useBuilder() {
     setDisplayedVerbs: pickers.setDisplayedVerbs,
     setDisplayedInfinitiveVerbs: pickers.setDisplayedInfinitiveVerbs,
     setDisplayedTimes: pickers.setDisplayedTimes,
+    setGeneratedBatch: state.setGeneratedBatch,
     displayedVerbs: pickers.displayedVerbs,
     displayedInfinitiveVerbs: pickers.displayedInfinitiveVerbs,
   })
+
+  function setPolarity(next) {
+    state.setPolarity(next)
+    state.setGeneratedBatch(null)
+  }
 
   var built = buildSentence(state.tenseId, derived.subject, derived.verb, derived.time, state.polarity, derived.complement, derived.selectedTimeText, derived.infinitiveVerb, derived.duration && derived.duration.id !== 'none' ? derived.duration.text : '')
   var isQuestion = state.polarity === 'question' || state.polarity === 'question_negative'
@@ -64,11 +72,12 @@ export function useBuilder() {
 
   var stateApi = {
     tenseId: state.tenseId, setTenseId: state.setTenseId,
-    polarity: state.polarity, setPolarity: state.setPolarity,
+    polarity: state.polarity, setPolarity: setPolarity,
     combination: activeCombination, setCombination: state.setCombination,
     piecesCopied: state.piecesCopied, setPiecesCopied: state.setPiecesCopied,
     isPlaying: state.isPlaying, setIsPlaying: state.setIsPlaying,
     ruleNotice: state.ruleNotice, setRuleNotice: state.setRuleNotice,
+    generatedBatch: state.generatedBatch, setGeneratedBatch: state.setGeneratedBatch,
   }
 
   var pickersApi = {
@@ -112,6 +121,9 @@ export function useBuilder() {
     handleInfinitiveVerbSearch: actions.handleInfinitiveVerbSearch,
     reset: actions.reset,
     setPart: actions.setPart,
+    generateBatch: actions.generateBatch,
+    downloadGeneratedTxt: actions.downloadGeneratedTxt,
+    downloadGeneratedJson: actions.downloadGeneratedJson,
   }
 
   return {
@@ -122,11 +134,12 @@ export function useBuilder() {
     actions: actionsApi,
     // flat aliases (compatibility)
     tenseId: state.tenseId, setTenseId: state.setTenseId,
-    polarity: state.polarity, setPolarity: state.setPolarity,
+    polarity: state.polarity, setPolarity: setPolarity,
     combination: activeCombination, setCombination: state.setCombination,
     piecesCopied: state.piecesCopied, setPiecesCopied: state.setPiecesCopied,
     isPlaying: state.isPlaying, setIsPlaying: state.setIsPlaying,
     ruleNotice: state.ruleNotice, setRuleNotice: state.setRuleNotice,
+    generatedBatch: state.generatedBatch, setGeneratedBatch: state.setGeneratedBatch,
     verbSearch: pickers.verbSearch, setVerbSearch: pickers.setVerbSearch,
     infinitiveVerbSearch: pickers.infinitiveVerbSearch, setInfinitiveVerbSearch: pickers.setInfinitiveVerbSearch,
     timeSearch: pickers.timeSearch, setTimeSearch: pickers.setTimeSearch,
@@ -160,6 +173,9 @@ export function useBuilder() {
     handleInfinitiveVerbSearch: actions.handleInfinitiveVerbSearch,
     reset: actions.reset,
     setPart: actions.setPart,
+    generateBatch: actions.generateBatch,
+    downloadGeneratedTxt: actions.downloadGeneratedTxt,
+    downloadGeneratedJson: actions.downloadGeneratedJson,
     // shuffles
     shuffleVerbs, shuffleTimes, shuffleComplements, shuffleDurations,
     // data

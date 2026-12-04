@@ -103,6 +103,18 @@ export default function Builder({ onExit }) {
           {b.piecesCopied ? 'Copied!' : 'Copy pieces'}
         </button>
       </div>
+      <div className="batch-row">
+        <button type="button" className="secondary-button" onClick={function () { b.generateBatch() }}>
+          Generate 100
+        </button>
+        <button type="button" className="secondary-button" disabled={!b.generatedBatch || !b.generatedBatch.items || !b.generatedBatch.items.length} onClick={function () { b.downloadGeneratedTxt() }}>
+          Download TXT
+        </button>
+        <button type="button" className="secondary-button" disabled={!b.generatedBatch || !b.generatedBatch.items || !b.generatedBatch.items.length} onClick={function () { b.downloadGeneratedJson() }}>
+          Download JSON
+        </button>
+        {b.generatedBatch ? <span className="small-note">Generated {b.generatedBatch.items.length} sentences (fixed: tense, polarity, subject, verb, infinitive).</span> : null}
+      </div>
       {b.time && b.time.appliesTo ? (
         <p className="small-note">{b.time.appliesTo}</p>
       ) : null}
