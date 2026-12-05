@@ -26,28 +26,6 @@ function slugify(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 }
 
-function mergeExpressionRules(base, override) {
-  if (!override) return base || {}
-  if (!base) return override
-  var out = {}
-  var key
-  for (key in base) {
-    out[key] = base[key] && typeof base[key] === 'object' && !Array.isArray(base[key])
-      ? Object.assign({}, base[key])
-      : base[key]
-  }
-  for (key in override) {
-    var baseVal = out[key]
-    var overVal = override[key]
-    if (baseVal && overVal && typeof baseVal === 'object' && !Array.isArray(baseVal) && typeof overVal === 'object' && !Array.isArray(overVal)) {
-      out[key] = Object.assign({}, baseVal, overVal)
-    } else {
-      out[key] = overVal
-    }
-  }
-  return out
-}
-
 export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
   return cat.expressions.map(function (expr) {
     var exprId = slugify(expr)
@@ -69,7 +47,8 @@ export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
           specificRules = cat.expressionRules[key]
         }
       })
-      exprRules = mergeExpressionRules(defaultRules, specificRules)
+      // Specific rule replaces the default entirely; default applies only when no specific rule exists.
+      exprRules = specificRules || defaultRules || {}
     }
     return {
       id: exprId,

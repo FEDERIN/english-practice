@@ -4,6 +4,14 @@ export const timeExpressionCategories = [
     label: "Daily Frequency",
     expressions: ["every night", "every day"],
     allowedTenses: ["present_simple", "past_continuous"],
+    expressionRules: {
+      every_night: {
+        global: {
+          excludedVerbs: ['sleep'],
+          notCompatibleWithDurationCategories: ["daily_duration_short", "daily_duration_long"],
+        },
+      }
+    },
     context: "habitual_action",
     note: "Used to describe habits and daily routines.",
   },
@@ -21,11 +29,16 @@ export const timeExpressionCategories = [
       present_simple: ["sleep"],
     },
     expressionRules: {
-      expressions: {
+      twice_a_day:{
         global: {
           notCompatibleWithDurationCategories: ["daily_duration_short"],
-        },
-      }
+        }
+      },
+      expressions:{
+        global: {
+          notCompatibleWithDurationCategories: ["daily_duration_long"]
+        }
+      },
     },
     context: "daily_repetition",
     note: "Used to describe habits and actions that occur regularly or multiple times within a single day.",
