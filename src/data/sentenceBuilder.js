@@ -26,28 +26,6 @@ function slugify(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 }
 
-function mergeExpressionRules(base, override) {
-  if (!override) return base || {}
-  if (!base) return override
-  var out = {}
-  var key
-  for (key in base) {
-    out[key] = base[key] && typeof base[key] === 'object' && !Array.isArray(base[key])
-      ? Object.assign({}, base[key])
-      : base[key]
-  }
-  for (key in override) {
-    var baseVal = out[key]
-    var overVal = override[key]
-    if (baseVal && overVal && typeof baseVal === 'object' && !Array.isArray(baseVal) && typeof overVal === 'object' && !Array.isArray(overVal)) {
-      out[key] = Object.assign({}, baseVal, overVal)
-    } else {
-      out[key] = overVal
-    }
-  }
-  return out
-}
-
 export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
   return cat.expressions.map(function (expr) {
     var exprId = slugify(expr)
@@ -69,7 +47,8 @@ export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
           specificRules = cat.expressionRules[key]
         }
       })
-      exprRules = mergeExpressionRules(defaultRules, specificRules)
+      // Specific rule replaces the default entirely; default applies only when no specific rule exists.
+      exprRules = specificRules || defaultRules || {}
     }
     return {
       id: exprId,
@@ -414,6 +393,11 @@ export function articleFor(text) {
   return /^[aeiou]/.test(first) ? 'an' : 'a'
 }
 
+export function possessiveForSubject(subject) {
+  var map = { i: 'my', you: 'your', we: 'our', they: 'their', he: 'his', she: 'her', it: 'its' }
+  return (subject && map[subject.id]) || 'their'
+}
+
 var PLURAL_EXCEPTIONS = {
   child: 'children',
   person: 'people',
@@ -481,9 +465,14 @@ function findCategoryValue(values, slug) {
   return null
 }
 
-function makeArticleComplement(base, value, article, id) {
+function makeArticleComplement(base, value, article, id, subject) {
   var pluralText = pluralize(value)
-  var text = article === 'plural' ? pluralText : (article ? (article + ' ' + value) : pluralText)
+  var text
+  if (article === 'possessive') {
+    text = possessiveForSubject(subject) + ' ' + value
+  } else {
+    text = article === 'plural' ? pluralText : (article ? (article + ' ' + value) : pluralText)
+  }
   return {
     id: id,
     text: text,
@@ -492,13 +481,15 @@ function makeArticleComplement(base, value, article, id) {
     plural_subjects: base.plural_subjects,
     baseId: base.id,
     article: article === 'plural' ? '' : article,
+    possessive: article === 'possessive',
+    value: value,
     label: base.label,
     context: base.context,
     note: base.note,
   }
 }
 
-export function getComplement(id) {
+export function getComplement(id, subject) {
   if (!id || id === 'none') return findById(complements, 'none') || NONE_COMPLEMENT
   var parts = String(id).split('__')
   if (parts.length === 2) {
@@ -510,20 +501,26 @@ export function getComplement(id) {
           var autoToken = parts[1] === 'plural' ? '' : parts[1]
           if (autoToken === 'a' || autoToken === 'an' || autoToken === 'the' || parts[1] === 'plural') {
             var resolved = (autoToken === 'a' || autoToken === 'an') ? articleFor(base.value[0]) : autoToken
-            return makeArticleComplement(base, base.value[0], resolved, id)
+            return makeArticleComplement(base, base.value[0], resolved, id, subject)
           }
         }
         if (articles && articles.length && base.value.length === 1) {
           var art = parts[1] === 'plural' ? '' : parts[1]
           if (articles.indexOf(art) !== -1) {
-            return makeArticleComplement(base, base.value[0], art, id)
+            return makeArticleComplement(base, base.value[0], art, id, subject)
           }
+        }
+        if (parts[1] === 'possessive' && base.possessive && base.value.length === 1) {
+          return makeArticleComplement(base, base.value[0], 'possessive', id, subject)
         }
         var value = findCategoryValue(base.value, parts[1])
         if (value != null) return makeComplementFromValue(base, value, id)
         return null
       }
       var flatArt = parts[1]
+      if (flatArt === 'possessive' && base.possessive) {
+        return makeArticleComplement(base, base.text || base.value, 'possessive', id, subject)
+      }
       var pluralText = pluralize(base.text)
       var text = flatArt === 'plural' ? pluralText : (flatArt + ' ' + base.text)
       return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : flatArt, plural_subjects: base.plural_subjects }
@@ -538,7 +535,7 @@ export function getComplement(id) {
         if (base3.applyArticle && (art3 === 'a' || art3 === 'an')) {
           art3 = articleFor(value3)
         }
-        return makeArticleComplement(base3, value3, art3, id)
+        return makeArticleComplement(base3, value3, art3, id, subject)
       }
     }
     return null
@@ -551,11 +548,11 @@ export function getComplement(id) {
       if (Array.isArray(direct.articles) && direct.articles.length) {
         var firstArt = direct.articles[0]
         var baseId = direct.value.length === 1 ? direct.id : complementValueId(direct.id, first)
-        return makeArticleComplement(direct, first, firstArt, baseId + '__' + (firstArt ? firstArt : 'plural'))
+        return makeArticleComplement(direct, first, firstArt, baseId + '__' + (firstArt ? firstArt : 'plural'), subject)
       }
       if (direct.applyArticle) {
         var autoArt = articleFor(first)
-        return makeArticleComplement(direct, first, autoArt, complementValueId(direct.id, first) + '__' + autoArt)
+        return makeArticleComplement(direct, first, autoArt, complementValueId(direct.id, first) + '__' + autoArt, subject)
       }
       return makeComplementFromValue(direct, first, complementValueId(direct.id, first))
     }
@@ -1052,8 +1049,10 @@ export function randomCombination(tenseId) {
         var autoArt = articleFor(value)
         return complementValueId(category.id, value) + '__' + autoArt
       }
-      if (Array.isArray(category.articles) && category.articles.length) {
-        var art = category.articles[Math.floor(Math.random() * category.articles.length)]
+      var articleOptions = Array.isArray(category.articles) ? category.articles.slice() : []
+      if (category.possessive) articleOptions.push('possessive')
+      if (articleOptions.length) {
+        var art = articleOptions[Math.floor(Math.random() * articleOptions.length)]
         var baseId = category.value.length === 1 ? category.id : complementValueId(category.id, value)
         return baseId + '__' + (art ? art : 'plural')
       }

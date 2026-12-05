@@ -4,6 +4,14 @@ export const timeExpressionCategories = [
     label: "Daily Frequency",
     expressions: ["every night", "every day"],
     allowedTenses: ["present_simple", "past_continuous"],
+    expressionRules: {
+      every_night: {
+        global: {
+          excludedVerbs: ['sleep'],
+          notCompatibleWithDurationCategories: ["daily_duration_long"],
+        },
+      }
+    },
     context: "habitual_action",
     note: "Used to describe habits and daily routines.",
   },
@@ -21,11 +29,11 @@ export const timeExpressionCategories = [
       present_simple: ["sleep"],
     },
     expressionRules: {
-      expressions: {
+      expressions:{
         global: {
-          notCompatibleWithDurationCategories: ["daily_duration_short"],
-        },
-      }
+          notCompatibleWithDurationCategories: ["daily_duration_long"]
+        }
+      },
     },
     context: "daily_repetition",
     note: "Used to describe habits and actions that occur regularly or multiple times within a single day.",
@@ -40,13 +48,14 @@ export const timeExpressionCategories = [
       "every two days",
       "every Monday",
       "every weekend",
+      "every week"
     ],
     allowedTenses: ["present_simple", "past_continuous"],
     excludedVerbs: {
       present_simple: ["sleep"],
     },
     expressionRules: {
-      "every year": {
+      every_year: {
         global: {
           notCompatibleWithDurationCategories: [
             "daily_duration_long",
@@ -54,7 +63,7 @@ export const timeExpressionCategories = [
           ],
         },
       },
-      "every month": {
+      every_month: {
         global: {
           notCompatibleWithDurationCategories: [
             "daily_duration_long",
@@ -62,6 +71,28 @@ export const timeExpressionCategories = [
           ],
         },
       },
+      every_two_days:
+      {
+        global:{
+          notCompatibleWithDuration : [
+            "daily_duration_long"
+          ]
+        }
+      },
+      every_monday:{
+        global:{
+          notCompatibleWithDuration : [
+            "daily_duration_long"
+          ]
+        }
+      },
+      every_week:{
+        global:{
+          notCompatibleWithDuration : [
+            "daily_duration_short"
+          ]
+        }
+      }
     },
     context: "recurring_action",
     note: "Used to describe actions that repeat at regular intervals.",
@@ -89,6 +120,13 @@ export const timeExpressionCategories = [
     allowedTenses: ["present_simple"],
     excludedVerbs: {
       present_simple: ["sleep"],
+    },
+    expressionRules: {
+      expressions:{
+        global: {
+          notCompatibleWithDurationCategories: ["daily_duration_short"]
+        }
+      },
     },
     context: "repeated_action",
     note: "Used to specify how often an action is repeated.",
