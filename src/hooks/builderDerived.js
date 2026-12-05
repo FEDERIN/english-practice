@@ -10,6 +10,7 @@ import {
   complementValueId,
   articleFor,
   pluralize,
+  possessiveForSubject,
   verbsForTime,
   timesForVerb,
   durationsForVerb,
@@ -18,7 +19,7 @@ import { applyExpressionRules } from './builderRules.js'
 
 var CONTINUOUS_TENSES = ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
 
-export function expandComplement(item) {
+export function expandComplement(item, subject) {
   if (Array.isArray(item.value)) {
     var out = []
     var articles = Array.isArray(item.articles) ? item.articles : null
@@ -72,17 +73,48 @@ export function expandComplement(item) {
           note: item.note,
         })
       }
+      if (item.possessive) {
+        var possBaseId = item.value.length === 1 ? item.id : complementValueId(item.id, value)
+        out.push({
+          id: possBaseId + '__possessive',
+          text: possessiveForSubject(subject) + ' ' + value,
+          verbs: item.verbs,
+          countable: item.countable,
+          plural_subjects: item.plural_subjects,
+          baseId: item.id,
+          article: 'possessive',
+          possessive: true,
+          value: value,
+          label: item.label,
+          context: item.context,
+          note: item.note,
+        })
+      }
     })
     return out
   }
-  if (item.id === 'none' || !item.articles || !item.articles.length) return [item]
+  if (item.id === 'none' || (!item.articles || !item.articles.length) && !item.possessive) return [item]
   var out2 = []
-  item.articles.forEach(function (art) {
-    var text = art ? (art + ' ' + item.text) : pluralize(item.text)
-    var id = item.id + '__' + (art ? art : 'plural')
-    out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects })
-  })
-  return out2
+  if (Array.isArray(item.articles)) {
+    item.articles.forEach(function (art) {
+      var text = art ? (art + ' ' + item.text) : pluralize(item.text)
+      var id = item.id + '__' + (art ? art : 'plural')
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects })
+    })
+  }
+  if (item.possessive) {
+    out2.push({
+      id: item.id + '__possessive',
+      text: possessiveForSubject(subject) + ' ' + item.text,
+      verbs: item.verbs,
+      baseId: item.id,
+      article: 'possessive',
+      possessive: true,
+      value: item.text,
+      plural_subjects: item.plural_subjects,
+    })
+  }
+  return out2.length ? out2 : [item]
 }
 
 export function getAvailableComplements(subject, complementVerb) {
@@ -92,7 +124,7 @@ export function getAvailableComplements(subject, complementVerb) {
       if (item.id === 'none') return true
       return item.verbs.indexOf(complementVerb.id) !== -1
     })
-    .reduce(function (acc, item) { return acc.concat(expandComplement(item)) }, [])
+    .reduce(function (acc, item) { return acc.concat(expandComplement(item, subject)) }, [])
 
   var pluralSubject = subject && (subject.id === 'we' || subject.id === 'they')
   var ambiguousSubject = subject && subject.id === 'you'
@@ -154,7 +186,7 @@ export function deriveBuilderState(input) {
   // Normalize complement if invalid (same order as original render logic)
   var complementId = combination.complementId || 'none'
   if (!availableComplements.some(function (item) { return item.id === complementId })) {
-    var familyPrefix = complementId.replace(/__(plural|a|an|the)$/, '')
+    var familyPrefix = complementId.replace(/__(plural|a|an|the|possessive)$/, '')
     var family = availableComplements.filter(function (item) {
       return item.id !== 'none' && item.id.indexOf(familyPrefix + '__') === 0
     })
@@ -217,7 +249,14 @@ export function deriveBuilderState(input) {
     }
   }
 
-  var complement = getComplement(combination.complementId || 'none')
+  var complement = null
+  for (var ac = 0; ac < availableComplements.length; ac++) {
+    if (availableComplements[ac].id === (combination.complementId || 'none')) { complement = availableComplements[ac]; break }
+  }
+  if (!complement) complement = getComplement(combination.complementId || 'none', subject)
+  if (complement && complement.possessive) {
+    complement = Object.assign({}, complement, { text: possessiveForSubject(subject) + ' ' + (complement.value || complement.text) })
+  }
   var duration = (combination.durationId && combination.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null) : null
 
   return {
