@@ -3,14 +3,25 @@
   return time.expressionRules
 }
 
-export function requiresComplementFor(time, tenseId) {
-  var rules = getExpressionRules(time)
-  if (!rules) return false
-  return !!((rules.global && rules.global.requiresComplement) || (rules[tenseId] && rules[tenseId].requiresComplement))
+function ruleAppliesToVerb(ruleBlock, verbId) {
+  if (!ruleBlock) return false
+  if (!verbId) return true
+  if (Array.isArray(ruleBlock.excludedVerbs) && ruleBlock.excludedVerbs.indexOf(verbId) !== -1) return false
+  if (Array.isArray(ruleBlock.allowedVerbs) && ruleBlock.allowedVerbs.length && ruleBlock.allowedVerbs.indexOf(verbId) === -1) return false
+  return true
 }
 
-function isDurationBlockedByRule(rulesBlock, durationId, durationCategoryId) {
+export function requiresComplementFor(time, tenseId, verbId) {
+  var rules = getExpressionRules(time)
+  if (!rules) return false
+  if (rules.global && ruleAppliesToVerb(rules.global, verbId) && rules.global.requiresComplement) return true
+  if (rules[tenseId] && ruleAppliesToVerb(rules[tenseId], verbId) && rules[tenseId].requiresComplement) return true
+  return false
+}
+
+function isDurationBlockedByRule(rulesBlock, durationId, durationCategoryId, verbId) {
   if (!rulesBlock) return false
+  if (!ruleAppliesToVerb(rulesBlock, verbId)) return false
   var hasSpecificDuration = !!(durationId && durationId !== 'none')
   if (rulesBlock.notCompatibleWithDuration) {
     // Blanket rule: incompatible with any duration. If no specific duration
@@ -23,15 +34,15 @@ function isDurationBlockedByRule(rulesBlock, durationId, durationCategoryId) {
   return false
 }
 
-export function isDurationCompatibleWithTime(time, tenseId, durationId, durationCategoryId) {
+export function isDurationCompatibleWithTime(time, tenseId, durationId, durationCategoryId, verbId) {
   var rules = getExpressionRules(time)
   if (!rules) return true
-  if (isDurationBlockedByRule(rules.global, durationId, durationCategoryId)) return false
-  if (isDurationBlockedByRule(rules[tenseId], durationId, durationCategoryId)) return false
+  if (isDurationBlockedByRule(rules.global, durationId, durationCategoryId, verbId)) return false
+  if (isDurationBlockedByRule(rules[tenseId], durationId, durationCategoryId, verbId)) return false
   return true
 }
 
-export function applyExpressionRules(combination, tenseId, time, durationId, complementId, availableComplements, previousComplementId, durationCategoryId) {
+export function applyExpressionRules(combination, tenseId, time, durationId, complementId, availableComplements, previousComplementId, durationCategoryId, verbId) {
   var rules = getExpressionRules(time)
   if (!rules) return combination
 
@@ -52,9 +63,9 @@ export function applyExpressionRules(combination, tenseId, time, durationId, com
   }
 
   // Global rules
-  if (rules.global) {
+  if (rules.global && ruleAppliesToVerb(rules.global, verbId)) {
     var globalRules = rules.global
-    if (isDurationBlockedByRule(globalRules, durationId, durationCategoryId)) {
+    if (isDurationBlockedByRule(globalRules, durationId, durationCategoryId, verbId)) {
       next.durationId = 'none'
     }
     if (globalRules.requiresComplement && (!complementId || complementId === 'none')) {
@@ -63,9 +74,9 @@ export function applyExpressionRules(combination, tenseId, time, durationId, com
   }
 
   // Tense-specific rules
-  if (rules[tenseId]) {
+  if (rules[tenseId] && ruleAppliesToVerb(rules[tenseId], verbId)) {
     var tenseRules = rules[tenseId]
-    if (isDurationBlockedByRule(tenseRules, durationId, durationCategoryId)) {
+    if (isDurationBlockedByRule(tenseRules, durationId, durationCategoryId, verbId)) {
       next.durationId = 'none'
     }
     if (tenseRules.requiresComplement && (!complementId || complementId === 'none')) {
@@ -76,10 +87,10 @@ export function applyExpressionRules(combination, tenseId, time, durationId, com
   return next
 }
 
-export function applyDurationRules(combination, tenseId, time, durationId, durationCategoryId) {
+export function applyDurationRules(combination, tenseId, time, durationId, durationCategoryId, verbId) {
   // When a duration is selected, check if current time is compatible
   if (durationId && durationId !== 'none' && time) {
-    if (!isDurationCompatibleWithTime(time, tenseId, durationId, durationCategoryId)) {
+    if (!isDurationCompatibleWithTime(time, tenseId, durationId, durationCategoryId, verbId)) {
       // Duration incompatible with this time expression: clear time
       var next = Object.assign({}, combination)
       next.timeId = null

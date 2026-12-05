@@ -14,11 +14,18 @@ export const timeExpressionCategories = [
       "every morning",
       "every afternoon",
       "every evening",
-      "twice a day"
+      "twice a day",
     ],
     allowedTenses: ["present_simple"],
     excludedVerbs: {
       present_simple: ["sleep"],
+    },
+    expressionRules: {
+      expressions: {
+        global: {
+          notCompatibleWithDurationCategories: ["daily_duration_short"],
+        },
+      }
     },
     context: "daily_repetition",
     note: "Used to describe habits and actions that occur regularly or multiple times within a single day.",
@@ -40,8 +47,21 @@ export const timeExpressionCategories = [
     },
     expressionRules: {
       "every year": {
-        global: { notCompatibleWithDurationCategories: ["daily_duration"] }
-      }
+        global: {
+          notCompatibleWithDurationCategories: [
+            "daily_duration_long",
+            "daily_duration_short",
+          ],
+        },
+      },
+      "every month": {
+        global: {
+          notCompatibleWithDurationCategories: [
+            "daily_duration_long",
+            "daily_duration_short",
+          ],
+        },
+      },
     },
     context: "recurring_action",
     note: "Used to describe actions that repeat at regular intervals.",
@@ -51,6 +71,14 @@ export const timeExpressionCategories = [
     label: "Once Daily",
     expressions: ["once a day"],
     allowedTenses: ["present_simple"],
+    expressionRules: {
+      expressions: {
+        global: {
+          excludedVerbs: ['sleep'],
+          notCompatibleWithDurationCategories: ["daily_duration_long"],
+        },
+      }
+    },
     context: "repeated_action",
     note: "Used to describe actions that occur once per day.",
   },
@@ -87,11 +115,11 @@ export const timeExpressionCategories = [
         "begin",
         "close",
         "finish",
-      ]
+      ],
     },
     excludedVerbs: {
       present_simple: ["sleep"],
-      present_continuous: ["study"]
+      present_continuous: ["study"],
     },
     context: "planned_future_event",
     note: "Used for future events, predictions, arrangements and fixed schedules.",
@@ -104,13 +132,13 @@ export const timeExpressionCategories = [
     allowedTenses: ["present_continuous", "present_simple"],
     expressionRules: {
       currently: {
-        global:{
+        global: {
           notCompatibleWithDuration: true,
         },
         present_simple: {
-          requiresComplement: true
-        }
-      }
+          requiresComplement: true,
+        },
+      },
     },
     context: "current_situation",
     excludedVerbs: {
@@ -181,10 +209,7 @@ export const timeExpressionCategories = [
     id: "current_reference",
     label: "Current Reference",
     expressions: ["as of now", "as of today", "as of this moment"],
-    allowedTenses: [
-      "present_simple",
-      "present_perfect"
-    ],
+    allowedTenses: ["present_simple", "present_perfect"],
     context: "current_status",
     allowedVerbs: {
       present_simple: ["know", "have", "own", "believe", "need", "want"],
@@ -217,7 +242,7 @@ export const timeExpressionCategories = [
       "by last weekend",
       "by last week",
       "by last month",
-      "by last year"
+      "by last year",
     ],
     allowedTenses: ["past_perfect"],
     context: "past_action_completion",
@@ -237,7 +262,11 @@ export const timeExpressionCategories = [
     label: "Completion Status",
     expressions: ["already"],
     midExpressions: ["already"],
-    allowedTenses: ["present_perfect", "present_perfect_continuous", "past_perfect"],
+    allowedTenses: [
+      "present_perfect",
+      "present_perfect_continuous",
+      "past_perfect",
+    ],
     context: "completed_action",
     note: "Used to indicate that an action has been completed before now or before a specific point in the past.",
   },
@@ -263,7 +292,12 @@ export const timeExpressionCategories = [
     id: "current_period",
     label: "Current Period",
     expressions: ["today", "this week", "this month", "this year"],
-    allowedTenses: ["present_continuous", "present_perfect", "present_perfect_continuous", "simple_past"],
+    allowedTenses: [
+      "present_continuous",
+      "present_perfect",
+      "present_perfect_continuous",
+      "simple_past",
+    ],
     context: "current_time_reference",
     note: "Used to refer to a time period that includes the present moment, allowing actions that are ongoing, completed or repeated within that period.",
   },
@@ -303,7 +337,11 @@ export const timeExpressionCategories = [
       "since last year",
       "since the beginning of the month",
     ],
-    allowedTenses: ["present_perfect_continuous", "present_perfect"],
+    allowedTenses: [
+      "present_perfect_continuous",
+      "present_perfect",
+      "past_perfect_continuous",
+    ],
     context: "continuing_from_past",
     note: "Used to indicate when an action or situation began and continues up to a reference point.",
   },
@@ -315,10 +353,22 @@ export const timeExpressionCategories = [
       "by the end of the month",
       "by the end of the year",
     ],
-    allowedTenses: ["simple_future", "future_perfect"],
+    allowedTenses: [
+      "simple_future",
+      "future_perfect",
+      "future_perfect_continuous",
+    ],
     excludedVerbs: {
       simple_future: ["sleep"],
       future_perfect: ["sleep"],
+      future_perfect_continuous: ["sleep"],
+    },
+    expressionRules: {
+      expressions: {
+        global: {
+          notCompatibleWithDurationCategories: ["daily_duration_short"],
+        },
+      }
     },
     context: "future_action_completion",
     note: "Used to indicate that an action should be completed before a specific point in the future.",
@@ -335,10 +385,9 @@ export const timeExpressionCategories = [
       "in a month",
       "in a year",
     ],
-    allowedTenses: ["simple_future", "future_continuous", "present_continuous"],
+    allowedTenses: ["simple_future", "future_continuous", "present_continuous", "future_perfect_continuous"],
     excludedVerbs: {
       present_continuous: ["study"],
-      
     },
     context: "future_time_reference",
     note: "Used to locate an event or action at a particular point in the future.",

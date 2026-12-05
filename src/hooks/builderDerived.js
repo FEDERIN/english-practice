@@ -192,17 +192,29 @@ export function deriveBuilderState(input) {
   }
 
   time = getTime(combination.timeId)
+  if (combination.timeId && !time) {
+    combination.timeId = null
+    combination.timeText = ''
+    selectedTimeText = ''
+  }
   if (time && !availableTimes.some(function (item) { return item.id === time.id })) {
-    var newTimeId = availableTimes[Math.floor(randomFn() * availableTimes.length)].id
-    var newTime = getTime(newTimeId)
-    var durationObjForRules = (combination.durationId && combination.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null) : null
-    var updatedCombo = applyExpressionRules(combination, tenseId, newTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none', durationObjForRules ? durationObjForRules.categoryId : null)
-    combination.timeId = newTimeId
-    combination.durationId = updatedCombo.durationId
-    combination.complementId = updatedCombo.complementId
-    combination.timeText = newTime && Array.isArray(newTime.text) ? newTime.text[0] : (newTime ? newTime.text : '')
-    time = newTime
-    selectedTimeText = combination.timeText
+    if (availableTimes.length) {
+      var newTimeId = availableTimes[Math.floor(randomFn() * availableTimes.length)].id
+      var newTime = getTime(newTimeId)
+      var durationObjForRules = (combination.durationId && combination.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null) : null
+      var updatedCombo = applyExpressionRules(combination, tenseId, newTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none', durationObjForRules ? durationObjForRules.categoryId : null, combination.verbId)
+      combination.timeId = newTimeId
+      combination.durationId = updatedCombo.durationId
+      combination.complementId = updatedCombo.complementId
+      combination.timeText = newTime && Array.isArray(newTime.text) ? newTime.text[0] : (newTime ? newTime.text : '')
+      time = newTime
+      selectedTimeText = combination.timeText
+    } else {
+      combination.timeId = null
+      combination.timeText = ''
+      time = null
+      selectedTimeText = ''
+    }
   }
 
   var complement = getComplement(combination.complementId || 'none')

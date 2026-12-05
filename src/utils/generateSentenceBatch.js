@@ -54,11 +54,11 @@ export function generateSentenceBatch(options) {
   for (var ti = 0; ti < timeChoices.length; ti++) {
     var timeChoice = timeChoices[ti]
     var timeObj = timeChoice.time
-    var needsComplement = requiresComplementFor(timeObj, tenseId) || !!(complementVerb && complementVerb.requiresComplement)
+    var needsComplement = requiresComplementFor(timeObj, tenseId, verb.id) || !!(complementVerb && complementVerb.requiresComplement)
 
     for (var di = 0; di < durationChoices.length; di++) {
       var durationChoice = durationChoices[di]
-      if (durationChoice.id !== 'none' && timeObj && !isDurationCompatibleWithTime(timeObj, tenseId, durationChoice.id, durationChoice.categoryId)) {
+      if (durationChoice.id !== 'none' && timeObj && !isDurationCompatibleWithTime(timeObj, tenseId, durationChoice.id, durationChoice.categoryId, verb.id)) {
         continue
       }
 
@@ -113,4 +113,5 @@ export function sentenceBatchToTxt(items) {
 export function sentenceBatchToJson(items) {
   return JSON.stringify(items, null, 2)
 }
+
 

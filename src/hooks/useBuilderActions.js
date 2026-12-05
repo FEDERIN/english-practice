@@ -150,18 +150,19 @@ export function useBuilderActions(params) {
     }
     var updated
     var nextDurationCategoryId = durationCategoryIdOf(next.durationId)
+    var nextVerbId = next.verbId
     if (part === 'durationId') {
-      updated = applyDurationRules(next, tenseId, getTime(next.timeId), next.durationId, nextDurationCategoryId)
+      updated = applyDurationRules(next, tenseId, getTime(next.timeId), next.durationId, nextDurationCategoryId, nextVerbId)
       var updatedDurationCategoryId = durationCategoryIdOf(updated.durationId)
-      updated = applyExpressionRules(updated, tenseId, getTime(updated.timeId), updated.durationId, updated.complementId || 'none', availableComplements, activeCombination.complementId || 'none', updatedDurationCategoryId)
+      updated = applyExpressionRules(updated, tenseId, getTime(updated.timeId), updated.durationId, updated.complementId || 'none', availableComplements, activeCombination.complementId || 'none', updatedDurationCategoryId, nextVerbId)
     } else {
-      updated = applyExpressionRules(next, tenseId, getTime(next.timeId), next.durationId, next.complementId || 'none', availableComplements, activeCombination.complementId || 'none', nextDurationCategoryId)
+      updated = applyExpressionRules(next, tenseId, getTime(next.timeId), next.durationId, next.complementId || 'none', availableComplements, activeCombination.complementId || 'none', nextDurationCategoryId, nextVerbId)
     }
 
     var prevComplement = activeCombination.complementId || 'none'
     var updatedTime = getTime(updated.timeId)
     var notice = ''
-    var requiresComplement = requiresComplementFor(updatedTime, tenseId)
+    var requiresComplement = requiresComplementFor(updatedTime, tenseId, nextVerbId)
     var triggeredByTime = part === 'timeId' && prevComplement === 'none'
     var triggeredByComplementNone = part === 'complementId' && id === 'none'
     if (requiresComplement && updated.complementId !== 'none' && (triggeredByTime || triggeredByComplementNone)) {
