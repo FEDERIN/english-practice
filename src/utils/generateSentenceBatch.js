@@ -1,6 +1,6 @@
 ﻿import { getSubject, getVerb, getTime, buildSentence, timesForVerb, durationsForVerb } from '../data/sentenceBuilder.js'
 import { getAvailableComplements } from '../hooks/builderDerived.js'
-import { requiresComplementFor, isDurationCompatibleWithTime } from '../hooks/builderRules.js'
+import { requiresComplementFor, isDurationCompatibleWithTime, isTimeCompatibleWithComplement, isDurationCompatibleWithComplement } from '../hooks/builderRules.js'
 
 function shuffle(list) {
   var arr = list.slice()
@@ -65,6 +65,8 @@ export function generateSentenceBatch(options) {
       for (var ci = 0; ci < complementChoices.length; ci++) {
         var complement = complementChoices[ci]
         if (needsComplement && complement.id === 'none') continue
+        if (timeObj && !isTimeCompatibleWithComplement(complement, timeObj)) continue
+        if (durationChoice.id !== 'none' && !isDurationCompatibleWithComplement(complement, { id: durationChoice.id, categoryId: durationChoice.categoryId })) continue
 
         var built = buildSentence(tenseId, subject, verb, timeObj, polarity, complement, timeChoice.timeText, infinitiveVerb, durationChoice.id === 'none' ? '' : durationChoice.text)
         combos.push({

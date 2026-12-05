@@ -52,12 +52,40 @@ export const durationCategories = [
     context: "daily_duration",
     note: "Used to express how long an action lasts within a single day or as a daily habit.",
   },
-  {
-    id: "general_duration",
-    label: "General Duration",
+    {
+    id: "general_duration_short",
+    label: "General Duration Short",
     expressions: [
       "for three days",
-      "for a week",
+      "for a week"
+    ],
+    allowedTenses: [
+      "simple_past",
+      "present_perfect",
+      "present_perfect_continuous",
+      "past_continuous",
+    ],
+    excludedVerbs: {
+      present_simple: ['sleep', 'meet'],
+      present_continuous: ['sleep', 'meet'],
+      simple_past: ['sleep', 'meet'],
+      past_continuous: ['sleep', 'meet'],
+      present_perfect: ['sleep', 'meet'],
+      present_perfect_continuous: ['sleep', 'meet'],
+      past_perfect: ['sleep', 'meet'],
+      past_perfect_continuous: ['sleep', 'meet'],
+      simple_future: ['sleep', 'meet'],
+      future_continuous: ['sleep', 'meet'],
+      future_perfect: ['sleep', 'meet'],
+      future_perfect_continuous: ['sleep', 'meet'],
+    },
+    context: "time_duration",
+    note: "Used to express how long an action or situation lasts. The tense depends on whether the period is habitual, completed or ongoing.",
+  },
+  {
+    id: "general_duration_long",
+    label: "General Duration",
+    expressions: [
       "for several months",
       "for a long time",
     ],
@@ -83,6 +111,20 @@ export const durationCategories = [
     },
     context: "time_duration",
     note: "Used to express how long an action or situation lasts. The tense depends on whether the period is habitual, completed or ongoing.",
+  },
+  {
+    id: "past_duration",
+    label: "Past Duration",
+    expressions: [
+      "all morning",
+      "all afternoon",
+      "all evening",
+      "all night"
+    ],
+    allowedTenses: ["past_perfect_continuous", "past_perfect", "past_continuous", "simple_past"],
+    notCompatibleWithTimeExpressions: true,
+    context: "past_action_duration",
+    note: "Used to describe the duration of an action that occurred in the past.",
   },
   {
     id: "past_duration",

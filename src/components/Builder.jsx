@@ -65,7 +65,7 @@ export default function Builder({ onExit }) {
         <InfinitiveVerbSection b={b} />
         <ComplementSection b={b} />
         <DurationSection b={b} />
-        <TimeExpressionSection b={b} />
+        {b.availableTimes && b.availableTimes.length > 0 ? <TimeExpressionSection b={b} /> : null}
       </div>
 
       <div className="piece-row" aria-label="Selected pieces">

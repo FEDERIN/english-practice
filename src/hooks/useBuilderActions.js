@@ -1,7 +1,7 @@
 import { verbs, timeExpressions, getTime, randomCombination, timesForVerb } from '../data/sentenceBuilder.js'
 import { durations as durationsList } from '../data/durations.js'
 import { VERB_CAP } from '../data/pickerCaps.js'
-import { requiresComplementFor, applyExpressionRules, applyDurationRules } from './builderRules.js'
+import { requiresComplementFor, applyExpressionRules, applyDurationRules, applyComplementTimeRules, isTimeCompatibleWithComplement, applyComplementDurationRules, isDurationCompatibleWithComplement } from './builderRules.js'
 import { shuffleVerbs, shuffleTimes } from './builderPickers.js'
 import { generateSentenceBatch, sentenceBatchToTxt, sentenceBatchToJson } from '../utils/generateSentenceBatch.js'
 
@@ -160,6 +160,16 @@ export function useBuilderActions(params) {
     }
 
     var prevComplement = activeCombination.complementId || 'none'
+    var updatedComplementObj = null
+    for (var ac = 0; ac < (availableComplements || []).length; ac++) {
+      if (availableComplements[ac].id === (updated.complementId || 'none')) { updatedComplementObj = availableComplements[ac]; break }
+    }
+    var beforeComplementTimeRule = updated.timeId
+    var blockedTimeObj = getTime(updated.timeId)
+    updated = applyComplementTimeRules(updated, updatedComplementObj, blockedTimeObj)
+    var beforeComplementDurationRule = updated.durationId
+    var blockedDurationObj = (updated.durationId && updated.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === updated.durationId })[0] || null) : null
+    updated = applyComplementDurationRules(updated, updatedComplementObj, blockedDurationObj)
     var updatedTime = getTime(updated.timeId)
     var notice = ''
     var requiresComplement = requiresComplementFor(updatedTime, tenseId, nextVerbId)
@@ -167,6 +177,12 @@ export function useBuilderActions(params) {
     var triggeredByComplementNone = part === 'complementId' && id === 'none'
     if (requiresComplement && updated.complementId !== 'none' && (triggeredByTime || triggeredByComplementNone)) {
       notice = 'This time expression requires a complement, so "none" can\'t be selected.'
+    }
+    if (beforeComplementTimeRule && !updated.timeId && !isTimeCompatibleWithComplement(updatedComplementObj, blockedTimeObj)) {
+      notice = 'This complement does not allow that time expression, so the time was cleared.'
+    }
+    if (beforeComplementDurationRule && beforeComplementDurationRule !== 'none' && updated.durationId === 'none' && !isDurationCompatibleWithComplement(updatedComplementObj, blockedDurationObj)) {
+      notice = 'This complement does not allow that duration, so the duration was cleared.'
     }
 
     if ((part === 'subjectId' || part === 'verbId' || part === 'infinitiveVerbId') && typeof setGeneratedBatch === 'function') {

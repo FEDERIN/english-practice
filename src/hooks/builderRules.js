@@ -29,7 +29,13 @@ function isDurationBlockedByRule(rulesBlock, durationId, durationCategoryId, ver
     return hasSpecificDuration || durationId === undefined || durationId === null
   }
   if (Array.isArray(rulesBlock.notCompatibleWithDurationCategories) && durationCategoryId && hasSpecificDuration) {
-    return rulesBlock.notCompatibleWithDurationCategories.indexOf(durationCategoryId) !== -1
+    if (rulesBlock.notCompatibleWithDurationCategories.indexOf(durationCategoryId) !== -1) return true
+  }
+  var blockedDurationIds = rulesBlock.notCompatibleWithDurationIds
+    || rulesBlock.notCompatibleWithDurationExpressionIds
+    || rulesBlock.notCompatibleWithDurationExpresionId
+  if (Array.isArray(blockedDurationIds) && durationId && hasSpecificDuration) {
+    if (blockedDurationIds.indexOf(durationId) !== -1) return true
   }
   return false
 }
@@ -99,4 +105,82 @@ export function applyDurationRules(combination, tenseId, time, durationId, durat
     }
   }
   return combination
+}
+
+function getComplementArticleRule(complement) {
+  if (!complement) return null
+  var rule = complement.noTimeWithArticles
+  if (!rule) return null
+  var art = complement.article || ''
+  var isPluralVariant = art === '' && complement.id && String(complement.id).indexOf('__plural') !== -1
+  if (Array.isArray(rule)) {
+    for (var i = 0; i < rule.length; i++) {
+      if (rule[i] === art || (rule[i] === 'plural' && isPluralVariant)) return true
+    }
+    return null
+  }
+  if (typeof rule !== 'object') return null
+  var specific = rule[art]
+  if (specific === undefined && isPluralVariant) specific = rule.plural
+  return specific || null
+}
+
+export function isTimeCompatibleWithComplement(complement, time) {
+  var specific = getComplementArticleRule(complement)
+  if (!specific) return true
+  if (specific === true) return false
+  if (typeof specific !== 'object') return false
+
+  var hasTimeRule = (Array.isArray(specific.timeExpressionIds) && specific.timeExpressionIds.length)
+    || (Array.isArray(specific.timeCategoryIds) && specific.timeCategoryIds.length)
+  if (!hasTimeRule) return true
+  if (!time) return true
+  if (Array.isArray(specific.timeExpressionIds) && specific.timeExpressionIds.length) {
+    if (time.id && specific.timeExpressionIds.indexOf(time.id) !== -1) return false
+  }
+  if (Array.isArray(specific.timeCategoryIds) && specific.timeCategoryIds.length) {
+    if (time.categoryId && specific.timeCategoryIds.indexOf(time.categoryId) !== -1) return false
+  }
+  return true
+}
+
+export function applyComplementTimeRules(combination, complement, time) {
+  if (!combination) return combination
+  if (isTimeCompatibleWithComplement(complement, time)) return combination
+  if (!combination.timeId && !combination.timeText) return combination
+  var next = Object.assign({}, combination)
+  next.timeId = null
+  next.timeText = ''
+  return next
+}
+
+export function isDurationCompatibleWithComplement(complement, duration) {
+  var specific = getComplementArticleRule(complement)
+  if (!specific) return true
+  // `true` is the legacy blanket "no time expressions" marker; it does not block durations.
+  if (specific === true) return true
+  if (typeof specific !== 'object') return false
+
+  var hasDurationRule = (Array.isArray(specific.durationIds) && specific.durationIds.length)
+    || (Array.isArray(specific.durationCategoryIds) && specific.durationCategoryIds.length)
+    || specific.allDurations === true
+  if (!hasDurationRule) return true
+  if (specific.allDurations === true) return false
+  if (!duration) return true
+  if (Array.isArray(specific.durationIds) && specific.durationIds.length) {
+    if (duration.id && specific.durationIds.indexOf(duration.id) !== -1) return false
+  }
+  if (Array.isArray(specific.durationCategoryIds) && specific.durationCategoryIds.length) {
+    if (duration.categoryId && specific.durationCategoryIds.indexOf(duration.categoryId) !== -1) return false
+  }
+  return true
+}
+
+export function applyComplementDurationRules(combination, complement, duration) {
+  if (!combination) return combination
+  if (isDurationCompatibleWithComplement(complement, duration)) return combination
+  if (!combination.durationId || combination.durationId === 'none') return combination
+  var next = Object.assign({}, combination)
+  next.durationId = 'none'
+  return next
 }

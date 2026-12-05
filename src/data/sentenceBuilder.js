@@ -455,6 +455,7 @@ function makeComplementFromValue(base, value, id) {
     label: base.label,
     context: base.context,
     note: base.note,
+    noTimeWithArticles: base.noTimeWithArticles,
   }
 }
 
@@ -486,6 +487,7 @@ function makeArticleComplement(base, value, article, id, subject) {
     label: base.label,
     context: base.context,
     note: base.note,
+    noTimeWithArticles: base.noTimeWithArticles,
   }
 }
 
@@ -523,7 +525,7 @@ export function getComplement(id, subject) {
       }
       var pluralText = pluralize(base.text)
       var text = flatArt === 'plural' ? pluralText : (flatArt + ' ' + base.text)
-      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : flatArt, plural_subjects: base.plural_subjects }
+      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : flatArt, plural_subjects: base.plural_subjects, noTimeWithArticles: base.noTimeWithArticles }
     }
   }
   if (parts.length === 3) {

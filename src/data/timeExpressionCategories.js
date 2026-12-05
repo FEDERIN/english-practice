@@ -5,7 +5,7 @@ export const timeExpressionCategories = [
     expressions: ["every night", "every day"],
     allowedTenses: ["present_simple", "past_continuous"],
     expressionRules: {
-      every_night: {
+      expressions: {
         global: {
           excludedVerbs: ['sleep'],
           notCompatibleWithDurationCategories: ["daily_duration_long"],
@@ -44,25 +44,15 @@ export const timeExpressionCategories = [
     expressions: [
       "every week",
       "every month",
-      "every year",
       "every two days",
       "every Monday",
       "every weekend",
-      "every week"
     ],
     allowedTenses: ["present_simple", "past_continuous"],
     excludedVerbs: {
       present_simple: ["sleep"],
     },
     expressionRules: {
-      every_year: {
-        global: {
-          notCompatibleWithDurationCategories: [
-            "daily_duration_long",
-            "daily_duration_short",
-          ],
-        },
-      },
       every_month: {
         global: {
           notCompatibleWithDurationCategories: [
@@ -71,24 +61,30 @@ export const timeExpressionCategories = [
           ],
         },
       },
-      every_two_days:
-      {
-        global:{
-          notCompatibleWithDuration : [
+      every_two_days: {
+        global: {
+          notCompatibleWithDuration: [
             "daily_duration_long"
           ]
         }
       },
-      every_monday:{
-        global:{
-          notCompatibleWithDuration : [
+      every_monday: {
+        global: {
+          notCompatibleWithDuration: [
             "daily_duration_long"
           ]
         }
       },
-      every_week:{
-        global:{
-          notCompatibleWithDuration : [
+      every_week: {
+        global: {
+          notCompatibleWithDuration: [
+            "daily_duration_short"
+          ]
+        }
+      },
+      every_weekend: {
+        global: {
+          notCompatibleWithDuration: [
             "daily_duration_short"
           ]
         }
@@ -96,6 +92,19 @@ export const timeExpressionCategories = [
     },
     context: "recurring_action",
     note: "Used to describe actions that repeat at regular intervals.",
+  },
+  {
+    id: "yearly_frequency",
+    label: "Yearly Frequency",
+    expressions: [
+      "every year"
+    ],
+    allowedTenses: ["present_simple", "past_continuous"],
+    excludedVerbs: {
+      present_simple: ["study"],
+    },
+    context: "yearly_repetition",
+    note: "Used to describe actions that repeat once a year.",
   },
   {
     id: "once_daily",
@@ -167,7 +176,7 @@ export const timeExpressionCategories = [
     label: "Currently",
     expressions: ["currently"],
     midExpressions: ["currently"],
-    allowedTenses: ["present_continuous", "present_simple"],
+    allowedTenses: ["present_continuous"],
     expressionRules: {
       currently: {
         global: {
@@ -195,7 +204,7 @@ export const timeExpressionCategories = [
         "own",
         "belong",
         "have",
-      ],
+      ]
     },
     note: "Used to describe actions happening at the present moment and states or situations that are currently true.",
   },
@@ -336,6 +345,23 @@ export const timeExpressionCategories = [
       "present_perfect_continuous",
       "simple_past",
     ],
+    expressionRules: {
+      today: {
+        global: {
+          notCompatibleWithDurationCategories: ["general_duration_long", "general_duration_short"],
+        }
+      },
+      this_month:{
+        global: {
+          notCompatibleWithDurationCategories: ["general_duration_long"]
+        }
+      },
+      this_week:{
+        global: {
+          notCompatibleWithDurationIds: ["for_a_week"]
+        }
+      }
+    },
     context: "current_time_reference",
     note: "Used to refer to a time period that includes the present moment, allowing actions that are ongoing, completed or repeated within that period.",
   },
@@ -355,6 +381,39 @@ export const timeExpressionCategories = [
       "in the 20th century",
     ],
     allowedTenses: ["simple_past", "past_continuous"],
+    expressionRules: {
+      last_night: {
+        global: {
+          notCompatibleWithDurationCategories: ["general_duration_long", "general_duration_short"],
+          notCompatibleWithDurationIds: ["all_afternoon"]
+        },
+      },
+      yesterday: {
+        global: {
+          notCompatibleWithDurationCategories: ["general_duration_long", "general_duration_short"],
+        }
+      },
+      last_week: {
+        global: {
+          notCompatibleWithDurationCategories: ["general_duration_long", "general_duration_short"],
+        }
+      },
+      last_weekend: {
+        global: {
+          notCompatibleWithDurationCategories: ["general_duration_long", "general_duration_short"],
+        }
+      },
+      last_monday:{
+        global: {
+          notCompatibleWithDurationCategories: ["general_duration_long", "general_duration_short"],
+        }
+      },
+      last_month:{
+        global: {
+          notCompatibleWithDurationCategories: ["general_duration_long"],
+        }
+      }
+    },
     context: "completed_past_event",
     note: "Used to refer to a specific time or completed period in the past.",
   },
@@ -412,12 +471,31 @@ export const timeExpressionCategories = [
     note: "Used to indicate that an action should be completed before a specific point in the future.",
   },
   {
-    id: "future_reference",
+    id: "future_reference_short",
     label: "Future Reference",
     expressions: [
       "tomorrow at eight",
       "this time next week",
       "in two hours",
+    ],
+    allowedTenses: ["simple_future", "future_continuous", "present_continuous", "future_perfect_continuous"],
+    excludedVerbs: {
+      present_continuous: ["study"],
+    },
+    expressionRules: {
+      expressions: {
+        global: {
+          notCompatibleWithDurationCategories: ["daily_duration_long"],
+        },
+      }
+    },
+    context: "future_time_reference",
+    note: "Used to locate an event or action at a particular point in the future.",
+  },
+  {
+    id: "future_reference_long",
+    label: "Future Reference",
+    expressions: [
       "in three days",
       "in a week",
       "in a month",
@@ -426,6 +504,13 @@ export const timeExpressionCategories = [
     allowedTenses: ["simple_future", "future_continuous", "present_continuous", "future_perfect_continuous"],
     excludedVerbs: {
       present_continuous: ["study"],
+    },
+    expressionRules: {
+      expressions: {
+        global: {
+          notCompatibleWithDurationCategories: ["daily_duration_short"],
+        },
+      }
     },
     context: "future_time_reference",
     note: "Used to locate an event or action at a particular point in the future.",

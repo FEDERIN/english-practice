@@ -1,4 +1,4 @@
-import { durations as durationsList } from '../data/durations.js'
+﻿import { durations as durationsList } from '../data/durations.js'
 import {
   verbs,
   tenses,
@@ -15,7 +15,7 @@ import {
   timesForVerb,
   durationsForVerb,
 } from '../data/sentenceBuilder.js'
-import { applyExpressionRules } from './builderRules.js'
+import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules } from './builderRules.js'
 
 var CONTINUOUS_TENSES = ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
 
@@ -41,6 +41,7 @@ export function expandComplement(item, subject) {
             label: item.label,
             context: item.context,
             note: item.note,
+            noTimeWithArticles: item.noTimeWithArticles,
           })
         })
       } else if (articles && articles.length) {
@@ -58,6 +59,7 @@ export function expandComplement(item, subject) {
             label: item.label,
             context: item.context,
             note: item.note,
+            noTimeWithArticles: item.noTimeWithArticles,
           })
         })
       } else {
@@ -71,6 +73,7 @@ export function expandComplement(item, subject) {
           label: item.label,
           context: item.context,
           note: item.note,
+          noTimeWithArticles: item.noTimeWithArticles,
         })
       }
       if (item.possessive) {
@@ -88,6 +91,7 @@ export function expandComplement(item, subject) {
           label: item.label,
           context: item.context,
           note: item.note,
+          noTimeWithArticles: item.noTimeWithArticles,
         })
       }
     })
@@ -99,7 +103,7 @@ export function expandComplement(item, subject) {
     item.articles.forEach(function (art) {
       var text = art ? (art + ' ' + item.text) : pluralize(item.text)
       var id = item.id + '__' + (art ? art : 'plural')
-      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects })
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles })
     })
   }
   if (item.possessive) {
@@ -112,6 +116,7 @@ export function expandComplement(item, subject) {
       possessive: true,
       value: item.text,
       plural_subjects: item.plural_subjects,
+      noTimeWithArticles: item.noTimeWithArticles,
     })
   }
   return out2.length ? out2 : [item]
@@ -257,6 +262,26 @@ export function deriveBuilderState(input) {
   if (complement && complement.possessive) {
     complement = Object.assign({}, complement, { text: possessiveForSubject(subject) + ' ' + (complement.value || complement.text) })
   }
+  if (complement && complement.noTimeWithArticles) {
+    availableTimes = availableTimes.filter(function (t) {
+      return isTimeCompatibleWithComplement(complement, t)
+    })
+    if (time && !isTimeCompatibleWithComplement(complement, time)) {
+      combination.timeId = null
+      combination.timeText = ''
+      time = null
+      selectedTimeText = ''
+    }
+    availableDurations = availableDurations.filter(function (d) {
+      return isDurationCompatibleWithComplement(complement, d)
+    })
+    if (combination.durationId && combination.durationId !== 'none') {
+      var selectedDurationObj = durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null
+      if (selectedDurationObj && !isDurationCompatibleWithComplement(complement, selectedDurationObj)) {
+        combination.durationId = 'none'
+      }
+    }
+  }
   var duration = (combination.durationId && combination.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null) : null
 
   return {
@@ -291,3 +316,5 @@ export function sameCombination(a, b) {
     a.infinitiveVerbId === b.infinitiveVerbId &&
     a.durationId === b.durationId
 }
+
+

@@ -5,6 +5,10 @@ import {
   isDurationCompatibleWithTime,
   applyExpressionRules,
   applyDurationRules,
+  isTimeCompatibleWithComplement,
+  applyComplementTimeRules,
+  isDurationCompatibleWithComplement,
+  applyComplementDurationRules,
 } from '../src/hooks/builderRules.js'
 import { deriveBuilderState, sameCombination } from '../src/hooks/builderDerived.js'
 
@@ -161,5 +165,72 @@ check('expressionRules scope excludedVerbs skips rule for that main verb', funct
   assert.equal(nextStudy.durationId, 'none')
 })
 
+check('complement noTimeWithArticles blocks time expressions for matching article', function () {
+  var theComplement = { id: 'lesson__the', article: 'the', noTimeWithArticles: ['the'] }
+  var aComplement = { id: 'lesson__a', article: 'a', noTimeWithArticles: ['the'] }
+  var possComplement = { id: 'lesson__possessive', article: 'possessive', possessive: true, noTimeWithArticles: ['the'] }
+  assert.equal(isTimeCompatibleWithComplement(theComplement), false)
+  assert.equal(isTimeCompatibleWithComplement(aComplement), true)
+  assert.equal(isTimeCompatibleWithComplement(possComplement), true)
+  var combo = { timeId: 'every_day', timeText: 'every day', complementId: 'lesson__the' }
+  var next = applyComplementTimeRules(combo, theComplement)
+  assert.equal(next.timeId, null)
+  assert.equal(next.timeText, '')
+  var next2 = applyComplementTimeRules(combo, aComplement)
+  assert.equal(next2.timeId, 'every_day')
+})
+
+check('complement noTimeWithArticles supports granular timeExpressionIds by article', function () {
+  var rule = {
+    the: true,
+    possessive: { timeExpressionIds: ['this_week', 'this_month', 'this_year'] },
+    a: { timeExpressionIds: ['this_week', 'this_month', 'this_year'] },
+  }
+  var theC = { id: 'lesson__the', article: 'the', noTimeWithArticles: rule }
+  var possC = { id: 'lesson__possessive', article: 'possessive', noTimeWithArticles: rule }
+  var aC = { id: 'lesson__a', article: 'a', noTimeWithArticles: rule }
+  var today = { id: 'today', categoryId: 'current_period' }
+  var thisMonth = { id: 'this_month', categoryId: 'current_period' }
+  assert.equal(isTimeCompatibleWithComplement(theC, today), false)
+  assert.equal(isTimeCompatibleWithComplement(possC, today), true)
+  assert.equal(isTimeCompatibleWithComplement(possC, thisMonth), false)
+  assert.equal(isTimeCompatibleWithComplement(aC, thisMonth), false)
+  assert.equal(isTimeCompatibleWithComplement(aC, today), true)
+  var combo = { timeId: 'this_month', timeText: 'this month', complementId: 'lesson__possessive' }
+  var next = applyComplementTimeRules(combo, possC, thisMonth)
+  assert.equal(next.timeId, null)
+  var keep = applyComplementTimeRules({ timeId: 'today', timeText: 'today', complementId: 'lesson__possessive' }, possC, today)
+  assert.equal(keep.timeId, 'today')
+})
+
+check('notCompatibleWithDurationIds blocks only listed duration ids', function () {
+  var time = { expressionRules: { global: { notCompatibleWithDurationIds: ['all_afternoon'] } } }
+  assert.equal(isDurationCompatibleWithTime(time, 'simple_past', 'all_afternoon', 'past_duration'), false)
+  assert.equal(isDurationCompatibleWithTime(time, 'simple_past', 'all_night', 'past_duration'), true)
+  var combo = { timeId: 'last_night', durationId: 'all_afternoon', complementId: 'none' }
+  var next = applyExpressionRules(combo, 'simple_past', time, 'all_afternoon', 'none', [{ id: 'none' }], 'none', 'past_duration')
+  assert.equal(next.durationId, 'none')
+  var aliasTime = { expressionRules: { global: { notCompatibleWithDurationExpresionId: ['all_afternoon'] } } }
+  assert.equal(isDurationCompatibleWithTime(aliasTime, 'simple_past', 'all_afternoon', 'past_duration'), false)
+})
+
+check('complement article rules can block durationIds', function () {
+  var rule = {
+    the: true,
+    possessive: { timeExpressionIds: ['this_month'], durationIds: ['for_several_months'] },
+    a: { timeExpressionIds: ['this_month'], durationIds: ['for_several_months'] },
+  }
+  var poss = { id: 'lesson__possessive', article: 'possessive', noTimeWithArticles: rule }
+  var theC = { id: 'lesson__the', article: 'the', noTimeWithArticles: rule }
+  assert.equal(isDurationCompatibleWithComplement(poss, { id: 'for_several_months', categoryId: 'general_duration_short' }), false)
+  assert.equal(isDurationCompatibleWithComplement(poss, { id: 'for_two_weeks', categoryId: 'general_duration_short' }), true)
+  // legacy true means "no time" only, not durations
+  assert.equal(isDurationCompatibleWithComplement(theC, { id: 'for_two_weeks', categoryId: 'general_duration_short' }), true)
+  var combo = { durationId: 'for_several_months', complementId: 'lesson__possessive' }
+  var next = applyComplementDurationRules(combo, poss, { id: 'for_several_months', categoryId: 'general_duration_short' })
+  assert.equal(next.durationId, 'none')
+})
+
 console.log('\n' + passed + ' tests passed.')
+
 

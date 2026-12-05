@@ -271,6 +271,17 @@ export var complementsNew = [
     verbs: ['study', 'teach', 'learn', 'prepare', 'review'],
     articles: ['a', 'the'],
     possessive: true,
+    noTimeWithArticles: {
+      the: true,
+      possessive: {
+        timeExpressionIds: ['this_week', 'this_month', 'this_year', "in_three_days", "in_a_week",  "in_a_month", "in_a_year"],
+        durationIds: ["for_several_months"]
+      },
+      a: { 
+        timeExpressionIds: ['this_week', 'this_month', 'this_year', "in_three_days", "in_a_week",  "in_a_month", "in_a_year"],
+        durationIds: ["for_several_months"]
+       },
+    },
     context: 'education',
     note: 'Lessons are periods of teaching that can be studied, taught, learned, prepared, and reviewed.',
   },
