@@ -385,4 +385,14 @@ check('random combinations stay inside the available ids', function () {
   }
 })
 
+check('timesForVerb does not leak times from other tenses when tense has limited coverage', function () {
+  var list = timesForVerb('study', 'future_perfect_continuous')
+  assert.equal(list.some(function (t) { return t.id === 'last_week' }), false)
+  assert.equal(list.some(function (t) { return t.id === 'yesterday' }), false)
+  // allowed times for this tense should only be expressions that declare the tense
+  for (var i = 0; i < list.length; i++) {
+    assert.equal((list[i].allowedTenses || []).indexOf('future_perfect_continuous') !== -1, true, 'unexpected tense leak: ' + list[i].id)
+  }
+})
+
 console.log('\n' + passed + ' tests passed.')

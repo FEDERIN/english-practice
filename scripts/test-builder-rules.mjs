@@ -150,5 +150,16 @@ check('duration category incompatibility blocks only matching duration categorie
   assert.equal(next3.timeId, null)
 })
 
+check('expressionRules scope excludedVerbs skips rule for that main verb', function () {
+  var time = { expressionRules: { global: { excludedVerbs: ['sleep'], notCompatibleWithDurationCategories: ['daily_duration_long'] } } }
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_nine_hours', 'daily_duration_long', 'sleep'), true)
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_nine_hours', 'daily_duration_long', 'study'), false)
+  var combo = { timeId: 'once_a_day', durationId: 'for_nine_hours', complementId: 'none' }
+  var nextSleep = applyExpressionRules(combo, 'present_simple', time, 'for_nine_hours', 'none', [{ id: 'none' }], 'none', 'daily_duration_long', 'sleep')
+  assert.equal(nextSleep.durationId, 'for_nine_hours')
+  var nextStudy = applyExpressionRules(combo, 'present_simple', time, 'for_nine_hours', 'none', [{ id: 'none' }], 'none', 'daily_duration_long', 'study')
+  assert.equal(nextStudy.durationId, 'none')
+})
+
 console.log('\n' + passed + ' tests passed.')
 

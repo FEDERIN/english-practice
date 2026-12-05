@@ -26,8 +26,31 @@ function slugify(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 }
 
+function mergeExpressionRules(base, override) {
+  if (!override) return base || {}
+  if (!base) return override
+  var out = {}
+  var key
+  for (key in base) {
+    out[key] = base[key] && typeof base[key] === 'object' && !Array.isArray(base[key])
+      ? Object.assign({}, base[key])
+      : base[key]
+  }
+  for (key in override) {
+    var baseVal = out[key]
+    var overVal = override[key]
+    if (baseVal && overVal && typeof baseVal === 'object' && !Array.isArray(baseVal) && typeof overVal === 'object' && !Array.isArray(overVal)) {
+      out[key] = Object.assign({}, baseVal, overVal)
+    } else {
+      out[key] = overVal
+    }
+  }
+  return out
+}
+
 export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
   return cat.expressions.map(function (expr) {
+    var exprId = slugify(expr)
     var allowedTensesVerbs = {}
     if (cat.allowedVerbs) {
       Object.keys(cat.allowedVerbs).forEach(function (tense) {
@@ -36,14 +59,20 @@ export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
     }
     var exprRules = {}
     if (cat.expressionRules) {
-      Object.keys(cat.expressionRules).forEach(function (exprName) {
-        if (exprName === expr) {
-          exprRules = cat.expressionRules[exprName]
+      var defaultRules = (cat.expressionRules.expressions && typeof cat.expressionRules.expressions === 'object' && !Array.isArray(cat.expressionRules.expressions))
+        ? cat.expressionRules.expressions
+        : null
+      var specificRules = null
+      Object.keys(cat.expressionRules).forEach(function (key) {
+        if (key === 'expressions') return
+        if (key === expr || key === exprId) {
+          specificRules = cat.expressionRules[key]
         }
       })
+      exprRules = mergeExpressionRules(defaultRules, specificRules)
     }
     return {
-      id: slugify(expr),
+      id: exprId,
       text: expr,
       allowedTenses: cat.allowedTenses || [],
       note: cat.note || '',
@@ -100,7 +129,7 @@ export function timesForVerb(verbId, tenseId) {
   var allowedTenses = timeExpressions.filter(function (item) {
     return (item.allowedTenses || []).indexOf(tenseId) !== -1
   })
-  var pool = allowedTenses.length ? allowedTenses : timeExpressions
+  var pool = allowedTenses
   var filtered = pool.filter(function (item) {
     var allowed = null
     if (item.allowedVerbs) {
@@ -122,6 +151,8 @@ export function timesForVerb(verbId, tenseId) {
     if (Array.isArray(excluded) && excluded.length && excluded.indexOf(verbId) !== -1) return false
     return true
   })
+  // Never leave the picker empty because of a bad verb whitelist/exclusion list.
+  // Do not fall back to time expressions outside the tense's allowedTenses.
   return filtered.length ? filtered : pool
 }
 
@@ -129,7 +160,7 @@ export function durationsForVerb(verbId, tenseId) {
   var allowedTenses = durationsList.filter(function (item) {
     return (item.allowedTenses || []).indexOf(tenseId) !== -1
   })
-  var pool = allowedTenses.length ? allowedTenses : durationsList
+  var pool = allowedTenses
   // If a duration category declares a allowedVerbs whitelist for this tense,
   // a verb not listed there has no durations at all (no fallback).
   var hasWhitelist = pool.some(function (item) {
@@ -162,7 +193,9 @@ export function durationsForVerb(verbId, tenseId) {
     if (Array.isArray(excluded) && excluded.length && excluded.indexOf(verbId) !== -1) return false
     return true
   })
-  return filtered.length ? filtered : (pool.length ? pool : durationsList)
+  // Never leave the picker empty because of a bad verb whitelist/exclusion list.
+  // Do not fall back to durations outside the tense's allowedTenses.
+  return filtered.length ? filtered : pool
 }
 
 export function getDurationByText(text) {
