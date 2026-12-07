@@ -1,7 +1,7 @@
 import { verbs, timeExpressions, getTime, randomCombination, timesForVerb } from '../data/sentenceBuilder.js'
 import { durations as durationsList } from '../data/durations.js'
 import { VERB_CAP } from '../data/pickerCaps.js'
-import { requiresComplementFor, applyExpressionRules, applyDurationRules, applyComplementTimeRules, isTimeCompatibleWithComplement, applyComplementDurationRules, isDurationCompatibleWithComplement } from './builderRules.js'
+import { requiresComplementFor, applyExpressionRules, applyDurationRules, applyComplementTimeRules, isTimeCompatibleWithComplement, applyComplementDurationRules, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime } from './builderRules.js'
 import { shuffleVerbs, shuffleTimes } from './builderPickers.js'
 import { generateSentenceBatch, sentenceBatchToTxt, sentenceBatchToJson } from '../utils/generateSentenceBatch.js'
 
@@ -170,6 +170,23 @@ export function useBuilderActions(params) {
     var beforeComplementDurationRule = updated.durationId
     var blockedDurationObj = (updated.durationId && updated.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === updated.durationId })[0] || null) : null
     updated = applyComplementDurationRules(updated, updatedComplementObj, blockedDurationObj)
+    var beforeTimeRefDurationRule = updated.durationId
+    if (updated.durationId && updated.durationId !== 'none') {
+      var durationObjForTimeRef = durationsList.filter(function (d) { return d.id === updated.durationId })[0] || null
+      if (durationObjForTimeRef && !isDurationTimeReferenceSatisfied(durationObjForTimeRef, tenseId, updated.timeId)) {
+        var availableTimesForPick = timesForVerb(nextVerbId, tenseId).filter(function (t) {
+          return isTimeCompatibleWithComplement(updatedComplementObj, t) && isDurationCompatibleWithTime(t, tenseId, updated.durationId, durationObjForTimeRef.categoryId || null, nextVerbId)
+        })
+        var pickedTime = availableTimesForPick[0] || null
+        if (pickedTime) {
+          updated.timeId = pickedTime.id
+          updated.timeText = Array.isArray(pickedTime.text) ? pickedTime.text[0] : (pickedTime.text || '')
+          updated = applyExpressionRules(updated, tenseId, pickedTime, updated.durationId, updated.complementId || 'none', availableComplements, activeCombination.complementId || 'none', durationObjForTimeRef.categoryId || null, nextVerbId)
+        } else {
+          updated.durationId = 'none'
+        }
+      }
+    }
     var updatedTime = getTime(updated.timeId)
     var notice = ''
     var requiresComplement = requiresComplementFor(updatedTime, tenseId, nextVerbId)
@@ -183,6 +200,10 @@ export function useBuilderActions(params) {
     }
     if (beforeComplementDurationRule && beforeComplementDurationRule !== 'none' && updated.durationId === 'none' && !isDurationCompatibleWithComplement(updatedComplementObj, blockedDurationObj)) {
       notice = 'This complement does not allow that duration, so the duration was cleared.'
+    }
+    if (beforeTimeRefDurationRule && beforeTimeRefDurationRule !== 'none' && updated.durationId !== 'none' && !beforeComplementTimeRule && updated.timeId) {
+      // auto-selected time due to duration requiring time reference
+      notice = 'This duration requires a time expression, so a time was selected.'
     }
 
     if ((part === 'subjectId' || part === 'verbId' || part === 'infinitiveVerbId') && typeof setGeneratedBatch === 'function') {

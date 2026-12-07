@@ -34,14 +34,16 @@ export default function TimeExpressionSection({ b }) {
         </button>
       </div>
       <div className="option-list">
-        <button
-          type="button"
-          className={'option-button' + ((!b.time || !b.selectedTimeText) ? ' is-active' : '')}
-          aria-pressed={!b.time || !b.selectedTimeText}
-          onClick={function () { b.setPart('timeId', null, '') }}
-        >
-          none
-        </button>
+        {!b.timeRequired ? (
+          <button
+            type="button"
+            className={'option-button' + ((!b.time || !b.selectedTimeText) ? ' is-active' : '')}
+            aria-pressed={!b.time || !b.selectedTimeText}
+            onClick={function () { b.setPart('timeId', null, '') }}
+          >
+            none
+          </button>
+        ) : null}
         {showNoResults ? (
           <div className="no-results">No results for &ldquo;{b.timeSearch}&rdquo;</div>
         ) : (

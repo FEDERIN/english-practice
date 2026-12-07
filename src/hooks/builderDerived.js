@@ -15,7 +15,7 @@ import {
   timesForVerb,
   durationsForVerb,
 } from '../data/sentenceBuilder.js'
-import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules } from './builderRules.js'
+import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime } from './builderRules.js'
 
 var CONTINUOUS_TENSES = ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
 
@@ -254,6 +254,37 @@ export function deriveBuilderState(input) {
     }
   }
 
+  // Duration may require a time expression (e.g. present simple habit + duration).
+  var timeRequired = false
+  if (combination.durationId && combination.durationId !== 'none') {
+    var durationObjForTimeRef = durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null
+    if (durationObjForTimeRef && !isDurationTimeReferenceSatisfied(durationObjForTimeRef, tenseId, combination.timeId)) {
+      var pickedTime = null
+      for (var ti = 0; ti < availableTimes.length; ti++) {
+        var candidateTime = availableTimes[ti]
+        if (isDurationCompatibleWithTime(candidateTime, tenseId, combination.durationId, durationObjForTimeRef.categoryId || null, combination.verbId)) {
+          pickedTime = candidateTime
+          break
+        }
+      }
+      if (pickedTime) {
+        combination.timeId = pickedTime.id
+        combination.timeText = Array.isArray(pickedTime.text) ? pickedTime.text[0] : (pickedTime.text || '')
+        time = pickedTime
+        selectedTimeText = combination.timeText
+        timeRequired = true
+        var autoTimeRules = applyExpressionRules(combination, tenseId, pickedTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none', durationObjForTimeRef.categoryId || null, combination.verbId)
+        combination.complementId = autoTimeRules.complementId
+        combination.durationId = autoTimeRules.durationId
+      } else {
+        combination.durationId = 'none'
+        timeRequired = false
+      }
+    } else if (durationObjForTimeRef && durationRequiresTimeReference(durationObjForTimeRef, tenseId)) {
+      timeRequired = !!(combination.timeId && combination.timeId !== 'none')
+    }
+  }
+
   var complement = null
   for (var ac = 0; ac < availableComplements.length; ac++) {
     if (availableComplements[ac].id === (combination.complementId || 'none')) { complement = availableComplements[ac]; break }
@@ -302,6 +333,7 @@ export function deriveBuilderState(input) {
     availableDurations: availableDurations,
     allowedVerbsForTime: allowedVerbsForTime,
     continuousTenses: CONTINUOUS_TENSES,
+    timeRequired: timeRequired,
   }
 }
 

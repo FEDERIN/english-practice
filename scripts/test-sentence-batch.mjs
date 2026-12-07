@@ -2,7 +2,7 @@
 import { generateSentenceBatch, sentenceBatchToTxt, sentenceBatchToJson } from '../src/utils/generateSentenceBatch.js'
 import { getSubject, getVerb, getTime, timesForVerb, durationsForVerb } from '../src/data/sentenceBuilder.js'
 import { getAvailableComplements as getAvailableComplementsFromDerived } from '../src/hooks/builderDerived.js'
-import { requiresComplementFor, isDurationCompatibleWithTime } from '../src/hooks/builderRules.js'
+import { requiresComplementFor, isDurationCompatibleWithTime, isDurationTimeReferenceSatisfied } from '../src/hooks/builderRules.js'
 
 var passed = 0
 function check(name, fn) {
@@ -106,6 +106,30 @@ check('exports TXT and JSON', function () {
   var parsed = JSON.parse(json)
   assert.equal(parsed.length, result.items.length)
   assert.equal(parsed[0].text, result.items[0].text)
+})
+
+check('durations requiring time reference never appear without a time expression', function () {
+  var result = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'i',
+    verbId: 'study',
+    infinitiveVerbId: null,
+    count: 200,
+  })
+  assert.ok(result.items.length > 0)
+  var allowedDurations = durationsForVerb('study', 'present_simple')
+  for (var i = 0; i < result.items.length; i++) {
+    var item = result.items[i]
+    if (item.durationId && item.durationId !== 'none') {
+      var dur = null
+      for (var j = 0; j < allowedDurations.length; j++) {
+        if (allowedDurations[j].id === item.durationId) { dur = allowedDurations[j]; break }
+      }
+      assert.ok(dur, 'duration should be allowed: ' + item.durationId)
+      assert.equal(isDurationTimeReferenceSatisfied(dur, 'present_simple', item.timeId), true, 'duration requires time ref but time missing: ' + item.text)
+    }
+  }
 })
 
 console.log('\n' + passed + ' tests passed.')
