@@ -1,6 +1,6 @@
 ﻿import { getSubject, getVerb, getTime, buildSentence, timesForVerb, durationsForVerb } from '../data/sentenceBuilder.js'
 import { getAvailableComplements } from '../hooks/builderDerived.js'
-import { requiresComplementFor, isDurationCompatibleWithTime, isTimeCompatibleWithComplement, isDurationCompatibleWithComplement } from '../hooks/builderRules.js'
+import { requiresComplementFor, isDurationCompatibleWithTime, isTimeCompatibleWithComplement, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied } from '../hooks/builderRules.js'
 
 function shuffle(list) {
   var arr = list.slice()
@@ -43,9 +43,9 @@ export function generateSentenceBatch(options) {
     }
   }
 
-  var durationChoices = [{ id: 'none', text: '', categoryId: null }]
+  var durationChoices = [{ id: 'none', text: '', categoryId: null, requiresTimeReference: null }]
   for (var d = 0; d < availableDurations.length; d++) {
-    durationChoices.push({ id: availableDurations[d].id, text: availableDurations[d].text || '', categoryId: availableDurations[d].categoryId || null })
+    durationChoices.push({ id: availableDurations[d].id, text: availableDurations[d].text || '', categoryId: availableDurations[d].categoryId || null, requiresTimeReference: availableDurations[d].requiresTimeReference || null })
   }
 
   var complementChoices = availableComplements.length ? availableComplements : [{ id: 'none', text: '' }]
@@ -59,6 +59,9 @@ export function generateSentenceBatch(options) {
     for (var di = 0; di < durationChoices.length; di++) {
       var durationChoice = durationChoices[di]
       if (durationChoice.id !== 'none' && timeObj && !isDurationCompatibleWithTime(timeObj, tenseId, durationChoice.id, durationChoice.categoryId, verb.id)) {
+        continue
+      }
+      if (durationChoice.id !== 'none' && !isDurationTimeReferenceSatisfied(durationChoice, tenseId, timeObj ? timeObj.id : null)) {
         continue
       }
 

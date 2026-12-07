@@ -1,12 +1,19 @@
 import { timeExpressionCategories } from './timeExpressionCategories.js'
+import { timeExpressionRules as timeExpressionRulesByCategory } from './timeExpressionRules.js'
 import { durations as durationsList, durationCategories } from './durations.js'
 export { verbs } from './verbs.js'
 import { verbs } from './verbs.js'
 
 import { complementsNew } from './complementsNew.js'
+import { complementRules } from './complementRules.js'
 
 export var NONE_COMPLEMENT = { id: 'none', text: '', verbs: [] }
-export var complements = [NONE_COMPLEMENT].concat(complementsNew)
+function mergeComplementRules(item) {
+  var rules = complementRules && complementRules[item.id]
+  if (!rules) return item
+  return Object.assign({}, item, rules)
+}
+export var complements = [NONE_COMPLEMENT].concat(complementsNew.map(mergeComplementRules))
 
 // Data and evaluator for the Sentence Builder.
 // Everything here is plain JavaScript so it can also run in Node tests.
@@ -35,16 +42,17 @@ export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
         allowedTensesVerbs[tense] = cat.allowedVerbs[tense]
       })
     }
+    var catRules = (timeExpressionRulesByCategory && timeExpressionRulesByCategory[cat.id]) || cat.expressionRules
     var exprRules = {}
-    if (cat.expressionRules) {
-      var defaultRules = (cat.expressionRules.expressions && typeof cat.expressionRules.expressions === 'object' && !Array.isArray(cat.expressionRules.expressions))
-        ? cat.expressionRules.expressions
+    if (catRules) {
+      var defaultRules = (catRules.expressions && typeof catRules.expressions === 'object' && !Array.isArray(catRules.expressions))
+        ? catRules.expressions
         : null
       var specificRules = null
-      Object.keys(cat.expressionRules).forEach(function (key) {
+      Object.keys(catRules).forEach(function (key) {
         if (key === 'expressions') return
         if (key === expr || key === exprId) {
-          specificRules = cat.expressionRules[key]
+          specificRules = catRules[key]
         }
       })
       // Specific rule replaces the default entirely; default applies only when no specific rule exists.

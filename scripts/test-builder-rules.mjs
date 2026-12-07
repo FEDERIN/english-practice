@@ -9,6 +9,7 @@ import {
   applyComplementTimeRules,
   isDurationCompatibleWithComplement,
   applyComplementDurationRules,
+  isDurationTimeReferenceSatisfied,
 } from '../src/hooks/builderRules.js'
 import { deriveBuilderState, sameCombination } from '../src/hooks/builderDerived.js'
 
@@ -229,6 +230,27 @@ check('complement article rules can block durationIds', function () {
   var combo = { durationId: 'for_several_months', complementId: 'lesson__possessive' }
   var next = applyComplementDurationRules(combo, poss, { id: 'for_several_months', categoryId: 'general_duration_short' })
   assert.equal(next.durationId, 'none')
+})
+
+check('requiresTimeReference blocks duration without time expression', function () {
+  var duration = { id: 'for_eight_hours', requiresTimeReference: { present_simple: true } }
+  assert.equal(isDurationTimeReferenceSatisfied(duration, 'present_simple', null), false)
+  assert.equal(isDurationTimeReferenceSatisfied(duration, 'present_simple', 'every_day'), true)
+  assert.equal(isDurationTimeReferenceSatisfied(duration, 'past_continuous', null), true)
+})
+
+check('scoped requiresComplement applies only to allowed verbs', function () {
+  var time = { id: 'this_month', expressionRules: { global: { requiresComplement: { allowedVerbs: ['study'] }, notCompatibleWithDurationCategories: ['general_duration_long'] } } }
+  assert.equal(requiresComplementFor(time, 'present_continuous', 'study'), true)
+  assert.equal(requiresComplementFor(time, 'present_continuous', 'work'), false)
+
+  var studyCombo = applyExpressionRules({ complementId: 'none', durationId: 'for_several_months' }, 'present_continuous', time, 'for_several_months', 'none', [{ id: 'none' }, { id: 'math' }], 'none', 'general_duration_long', 'study')
+  assert.equal(studyCombo.durationId, 'none')
+  assert.equal(studyCombo.complementId, 'math')
+
+  var workCombo = applyExpressionRules({ complementId: 'none', durationId: 'for_several_months' }, 'present_continuous', time, 'for_several_months', 'none', [{ id: 'none' }, { id: 'math' }], 'none', 'general_duration_long', 'work')
+  assert.equal(workCombo.durationId, 'none')
+  assert.equal(workCombo.complementId, 'none')
 })
 
 console.log('\n' + passed + ' tests passed.')

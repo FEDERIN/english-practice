@@ -11,11 +11,24 @@ function ruleAppliesToVerb(ruleBlock, verbId) {
   return true
 }
 
+function requiresComplementApplies(ruleBlock, verbId) {
+  var rc = ruleBlock && ruleBlock.requiresComplement
+  if (!rc) return false
+  if (rc === true) return ruleAppliesToVerb(ruleBlock, verbId)
+  if (typeof rc === 'object') {
+    if (rc.enabled === false) return false
+    if (Array.isArray(rc.allowedVerbs)) return rc.allowedVerbs.indexOf(verbId) !== -1
+    if (Array.isArray(rc.excludedVerbs)) return rc.excludedVerbs.indexOf(verbId) === -1
+    return ruleAppliesToVerb(ruleBlock, verbId)
+  }
+  return false
+}
+
 export function requiresComplementFor(time, tenseId, verbId) {
   var rules = getExpressionRules(time)
   if (!rules) return false
-  if (rules.global && ruleAppliesToVerb(rules.global, verbId) && rules.global.requiresComplement) return true
-  if (rules[tenseId] && ruleAppliesToVerb(rules[tenseId], verbId) && rules[tenseId].requiresComplement) return true
+  if (rules.global && requiresComplementApplies(rules.global, verbId)) return true
+  if (rules[tenseId] && requiresComplementApplies(rules[tenseId], verbId)) return true
   return false
 }
 
@@ -74,9 +87,9 @@ export function applyExpressionRules(combination, tenseId, time, durationId, com
     if (isDurationBlockedByRule(globalRules, durationId, durationCategoryId, verbId)) {
       next.durationId = 'none'
     }
-    if (globalRules.requiresComplement && (!complementId || complementId === 'none')) {
-      next.complementId = pickRequiredComplement()
-    }
+  }
+  if (rules.global && requiresComplementApplies(rules.global, verbId) && (!complementId || complementId === 'none')) {
+    next.complementId = pickRequiredComplement()
   }
 
   // Tense-specific rules
@@ -85,9 +98,9 @@ export function applyExpressionRules(combination, tenseId, time, durationId, com
     if (isDurationBlockedByRule(tenseRules, durationId, durationCategoryId, verbId)) {
       next.durationId = 'none'
     }
-    if (tenseRules.requiresComplement && (!complementId || complementId === 'none')) {
-      next.complementId = pickRequiredComplement()
-    }
+  }
+  if (rules[tenseId] && requiresComplementApplies(rules[tenseId], verbId) && (!complementId || complementId === 'none')) {
+    next.complementId = pickRequiredComplement()
   }
 
   return next
@@ -105,6 +118,16 @@ export function applyDurationRules(combination, tenseId, time, durationId, durat
     }
   }
   return combination
+}
+
+export function durationRequiresTimeReference(duration, tenseId) {
+  if (!duration || !duration.requiresTimeReference) return false
+  return !!duration.requiresTimeReference[tenseId]
+}
+
+export function isDurationTimeReferenceSatisfied(duration, tenseId, timeId) {
+  if (!durationRequiresTimeReference(duration, tenseId)) return true
+  return !!(timeId && timeId !== 'none')
 }
 
 function getComplementArticleRule(complement) {
