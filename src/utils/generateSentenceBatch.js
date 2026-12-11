@@ -1,6 +1,6 @@
-﻿import { getSubject, getVerb, getTime, buildSentence, timesForVerb, durationsForVerb } from '../data/sentenceBuilder.js'
+﻿import { getSubject, getVerb, getTime, buildSentence, timesForVerb, durationsForVerb, timeExpressions } from '../data/sentenceBuilder.js'
 import { getAvailableComplements } from '../hooks/builderDerived.js'
-import { requiresComplementFor, isDurationCompatibleWithTime, isTimeCompatibleWithComplement, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied } from '../hooks/builderRules.js'
+import { requiresComplementFor, isDurationCompatibleWithTime, isTimeCompatibleWithComplement, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, pickTimeForDurationRequirement } from '../hooks/builderRules.js'
 
 function shuffle(list) {
   var arr = list.slice()
@@ -50,28 +50,67 @@ export function generateSentenceBatch(options) {
 
   var complementChoices = availableComplements.length ? availableComplements : [{ id: 'none', text: '' }]
 
+  var allTimesForTense = timeExpressions.filter(function (t) {
+    return (t.allowedTenses || []).indexOf(tenseId) !== -1
+  })
+  var availableTimeIdSet = {}
+  for (var ati = 0; ati < availableTimes.length; ati++) {
+    if (availableTimes[ati] && availableTimes[ati].id) availableTimeIdSet[availableTimes[ati].id] = true
+  }
+
   var combos = []
   for (var ti = 0; ti < timeChoices.length; ti++) {
     var timeChoice = timeChoices[ti]
     var timeObj = timeChoice.time
-    var needsComplement = requiresComplementFor(timeObj, tenseId, verb.id) || !!(complementVerb && complementVerb.requiresComplement)
 
     for (var di = 0; di < durationChoices.length; di++) {
       var durationChoice = durationChoices[di]
-      if (durationChoice.id !== 'none' && timeObj && !isDurationCompatibleWithTime(timeObj, tenseId, durationChoice.id, durationChoice.categoryId, verb.id)) {
+      var resolvedTimeObj = timeObj
+      var resolvedTimeText = timeChoice.timeText || ''
+      var needsFallbackTimeRef = false
+
+      if (durationChoice.id !== 'none' && resolvedTimeObj && !isDurationCompatibleWithTime(resolvedTimeObj, tenseId, durationChoice.id, durationChoice.categoryId, verb.id)) {
         continue
       }
-      if (durationChoice.id !== 'none' && !isDurationTimeReferenceSatisfied(durationChoice, tenseId, timeObj ? timeObj.id : null)) {
-        continue
+      if (durationChoice.id !== 'none' && !isDurationTimeReferenceSatisfied(durationChoice, tenseId, resolvedTimeObj ? resolvedTimeObj.id : null)) {
+        // requiresTimeReference active but no time selected: resolve per complement (available -> complete -> none)
+        if (resolvedTimeObj) continue
+        needsFallbackTimeRef = true
       }
+
+      var baseNeedsComplement = requiresComplementFor(resolvedTimeObj, tenseId, verb.id) || !!(complementVerb && complementVerb.requiresComplement)
 
       for (var ci = 0; ci < complementChoices.length; ci++) {
         var complement = complementChoices[ci]
-        if (needsComplement && complement.id === 'none') continue
-        if (timeObj && !isTimeCompatibleWithComplement(complement, timeObj)) continue
-        if (durationChoice.id !== 'none' && !isDurationCompatibleWithComplement(complement, { id: durationChoice.id, categoryId: durationChoice.categoryId })) continue
+        var finalTimeObj = resolvedTimeObj
+        var finalTimeText = resolvedTimeText
 
-        var built = buildSentence(tenseId, subject, verb, timeObj, polarity, complement, timeChoice.timeText, infinitiveVerb, durationChoice.id === 'none' ? '' : durationChoice.text)
+        if (needsFallbackTimeRef) {
+          var pickedTime = pickTimeForDurationRequirement(
+            availableTimes,
+            allTimesForTense,
+            tenseId,
+            durationChoice.id,
+            durationChoice.categoryId,
+            verb.id,
+            complement
+          )
+          if (!pickedTime) continue
+          // If picked time is in available list, its own iteration will cover this pair.
+          if (availableTimeIdSet[pickedTime.id]) continue
+          finalTimeObj = pickedTime
+          finalTimeText = Array.isArray(pickedTime.text) ? pickedTime.text[0] : (pickedTime.text || '')
+        }
+
+        var needsComplement = needsFallbackTimeRef
+          ? (requiresComplementFor(finalTimeObj, tenseId, verb.id) || !!(complementVerb && complementVerb.requiresComplement))
+          : baseNeedsComplement
+        if (needsComplement && complement.id === 'none') continue
+        if (finalTimeObj && !isTimeCompatibleWithComplement(complement, finalTimeObj)) continue
+        if (durationChoice.id !== 'none' && !isDurationCompatibleWithComplement(complement, { id: durationChoice.id, categoryId: durationChoice.categoryId })) continue
+        if (durationChoice.id !== 'none' && finalTimeObj && !isDurationCompatibleWithTime(finalTimeObj, tenseId, durationChoice.id, durationChoice.categoryId, verb.id)) continue
+
+        var built = buildSentence(tenseId, subject, verb, finalTimeObj, polarity, complement, finalTimeText, infinitiveVerb, durationChoice.id === 'none' ? '' : durationChoice.text)
         combos.push({
           text: built.text,
           tenseId: tenseId,
@@ -79,8 +118,8 @@ export function generateSentenceBatch(options) {
           subjectId: subject.id,
           verbId: verb.id,
           infinitiveVerbId: infinitiveVerb ? infinitiveVerb.id : null,
-          timeId: timeObj ? timeObj.id : null,
-          timeText: timeChoice.timeText || '',
+          timeId: finalTimeObj ? finalTimeObj.id : null,
+          timeText: finalTimeText || '',
           durationId: durationChoice.id,
           complementId: complement.id,
         })

@@ -127,7 +127,7 @@ export var complementsNew = [
   {
     id: 'subject',
     label: 'School Subject',
-    value: ['math', 'science', 'history', 'geography', 'literature', 'art', 'music', 'physical education', 'computer science', 'economics', 'psychology', 'philosophy'],
+    value: ['math', 'science', 'history', 'geography', 'literature', 'art', 'music', 'computer science', 'economics', 'psychology', 'philosophy'],
     countable: false,
     verbs: ['study', 'teach', 'learn'],
     context: 'education',

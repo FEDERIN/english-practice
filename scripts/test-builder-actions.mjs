@@ -111,6 +111,24 @@ check('setPart(timeId, ...) sets notice when requiresComplement forces a complem
   assert.match(ctx.calls.setRuleNotice[0], /requires a complement/i)
 })
 
+check('setPart(timeId, none) clears duration when duration requires time reference', function () {
+  var ctx = makeParams({
+    tenseId: 'present_simple',
+    activeCombination: { subjectId: 'i', verbId: 'study', timeId: 'every_day', complementId: 'none', timeText: 'every day', infinitiveVerbId: null, durationId: 'for_two_hours' },
+    availableComplements: [{ id: 'none' }, { id: 'math', text: 'math' }],
+  })
+  var actions = useBuilderActions(ctx.params)
+
+  actions.setPart('timeId', null, '')
+
+  assert.equal(ctx.calls.setCombination.length, 1)
+  var updated = ctx.calls.setCombination[0]
+  assert.equal(updated.timeId, null)
+  assert.equal(updated.durationId, 'none')
+  assert.equal(ctx.calls.setRuleNotice.length, 1)
+  assert.match(ctx.calls.setRuleNotice[0], /duration was cleared/i)
+})
+
 check('reset preserves selected verb and clears transient UI state', function () {
   var ctx = makeParams({
     activeCombination: { subjectId: 'i', verbId: 'study', timeId: 'every_day', complementId: 'none', timeText: 'every day', infinitiveVerbId: null, durationId: 'none' },
@@ -131,6 +149,25 @@ check('reset preserves selected verb and clears transient UI state', function ()
   assert.deepEqual(ctx.calls.setDurationSearch, [''])
   assert.deepEqual(ctx.calls.setPiecesCopied, [false])
   assert.deepEqual(ctx.calls.setRuleNotice, [''])
+})
+
+check('setPart(complementId, none) clears time when time expression requires complement', function () {
+  var ctx = makeParams({
+    tenseId: 'present_simple',
+    activeCombination: { subjectId: 'i', verbId: 'work', timeId: 'currently', complementId: 'book__a', timeText: 'currently', infinitiveVerbId: null, durationId: 'none' },
+    availableComplements: [{ id: 'none' }, { id: 'book__a', text: 'a book' }],
+  })
+  var actions = useBuilderActions(ctx.params)
+
+  actions.setPart('complementId', 'none')
+
+  assert.equal(ctx.calls.setCombination.length, 1)
+  var updated = ctx.calls.setCombination[0]
+  assert.equal(updated.complementId, 'none')
+  assert.equal(updated.timeId, 'none')
+  assert.equal(updated.timeText, '')
+  assert.equal(ctx.calls.setRuleNotice.length, 1)
+  assert.match(ctx.calls.setRuleNotice[0], /time was cleared/i)
 })
 
 console.log('\n' + passed + ' tests passed.')

@@ -10,6 +10,7 @@ import {
   isDurationCompatibleWithComplement,
   applyComplementDurationRules,
   isDurationTimeReferenceSatisfied,
+  pickTimeForDurationRequirement,
 } from '../src/hooks/builderRules.js'
 import { deriveBuilderState, sameCombination } from '../src/hooks/builderDerived.js'
 
@@ -237,6 +238,11 @@ check('requiresTimeReference blocks duration without time expression', function 
   assert.equal(isDurationTimeReferenceSatisfied(duration, 'present_simple', null), false)
   assert.equal(isDurationTimeReferenceSatisfied(duration, 'present_simple', 'every_day'), true)
   assert.equal(isDurationTimeReferenceSatisfied(duration, 'past_continuous', null), true)
+
+  var globalDuration = { id: 'one_afternoon', requiresTimeReference: { global: true } }
+  assert.equal(isDurationTimeReferenceSatisfied(globalDuration, 'present_simple', null), false)
+  assert.equal(isDurationTimeReferenceSatisfied(globalDuration, 'past_continuous', null), false)
+  assert.equal(isDurationTimeReferenceSatisfied(globalDuration, 'present_simple', 'every_monday'), true)
 })
 
 check('scoped requiresComplement applies only to allowed verbs', function () {
@@ -251,6 +257,38 @@ check('scoped requiresComplement applies only to allowed verbs', function () {
   var workCombo = applyExpressionRules({ complementId: 'none', durationId: 'for_several_months' }, 'present_continuous', time, 'for_several_months', 'none', [{ id: 'none' }, { id: 'math' }], 'none', 'general_duration_long', 'work')
   assert.equal(workCombo.durationId, 'none')
   assert.equal(workCombo.complementId, 'none')
+})
+
+check('pickTimeForDurationRequirement prefers available list, then complete list, then null', function () {
+  var available = [
+    { id: 'every_day', categoryId: 'daily_frequency', allowedTenses: ['present_simple'] },
+  ]
+  var complete = [
+    { id: 'yesterday', categoryId: 'specific_past', allowedTenses: ['simple_past'] },
+    { id: 'every_day', categoryId: 'daily_frequency', allowedTenses: ['present_simple'] },
+  ]
+  var picked = pickTimeForDurationRequirement(available, complete, 'present_simple', 'for_two_hours', 'general_duration_short', 'study', null)
+  assert.equal(picked.id, 'every_day')
+
+  var availableNoMatch = [
+    { id: 'blocked', categoryId: 'blocked_cat', allowedTenses: ['present_simple'], expressionRules: { global: { notCompatibleWithDurationCategories: ['general_duration_short'] } } },
+  ]
+  var completeWithFallback = [
+    { id: 'blocked', categoryId: 'blocked_cat', allowedTenses: ['present_simple'], expressionRules: { global: { notCompatibleWithDurationCategories: ['general_duration_short'] } } },
+    { id: 'every_week', categoryId: 'periodic_frequency', allowedTenses: ['present_simple'] },
+  ]
+  var fallback = pickTimeForDurationRequirement(availableNoMatch, completeWithFallback, 'present_simple', 'for_two_hours', 'general_duration_short', 'study', null)
+  assert.equal(fallback.id, 'every_week')
+
+  var none = pickTimeForDurationRequirement(availableNoMatch, availableNoMatch, 'present_simple', 'for_two_hours', 'general_duration_short', 'study', null)
+  assert.equal(none, null)
+})
+
+check('specific_time_of_day duration is blocked for conflicting frequency time expressions', function () {
+  var repeated = { id: 'twice_a_week', categoryId: 'repeated_frequency', expressionRules: { global: { notCompatibleWithDurationCategories: ['daily_duration_short', 'specific_time_of_day'] } } }
+  var onceDaily = { id: 'once_a_day', categoryId: 'once_daily', expressionRules: { global: { notCompatibleWithDurationCategories: ['daily_duration_long', 'specific_time_of_day'] } } }
+  assert.equal(isDurationCompatibleWithTime(repeated, 'present_simple', 'one_morning', 'specific_time_of_day', 'study'), false)
+  assert.equal(isDurationCompatibleWithTime(onceDaily, 'present_simple', 'one_morning', 'specific_time_of_day', 'study'), false)
 })
 
 console.log('\n' + passed + ' tests passed.')

@@ -122,12 +122,34 @@ export function applyDurationRules(combination, tenseId, time, durationId, durat
 
 export function durationRequiresTimeReference(duration, tenseId) {
   if (!duration || !duration.requiresTimeReference) return false
-  return !!duration.requiresTimeReference[tenseId]
+  var req = duration.requiresTimeReference
+  if (req === true) return true
+  if (req.global === true) return true
+  return !!req[tenseId]
 }
 
 export function isDurationTimeReferenceSatisfied(duration, tenseId, timeId) {
   if (!durationRequiresTimeReference(duration, tenseId)) return true
   return !!(timeId && timeId !== 'none')
+}
+
+export function pickTimeForDurationRequirement(availableTimes, allTimesForTense, tenseId, durationId, durationCategoryId, verbId, complement) {
+  function isOk(t) {
+    if (!t) return false
+    if (tenseId && Array.isArray(t.allowedTenses) && t.allowedTenses.indexOf(tenseId) === -1) return false
+    if (complement && !isTimeCompatibleWithComplement(complement, t)) return false
+    if (!isDurationCompatibleWithTime(t, tenseId, durationId, durationCategoryId, verbId)) return false
+    return true
+  }
+  var available = availableTimes || []
+  for (var i = 0; i < available.length; i++) {
+    if (isOk(available[i])) return available[i]
+  }
+  var all = allTimesForTense || []
+  for (var j = 0; j < all.length; j++) {
+    if (isOk(all[j])) return all[j]
+  }
+  return null
 }
 
 function getComplementArticleRule(complement) {
