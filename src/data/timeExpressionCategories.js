@@ -34,18 +34,52 @@ export const timeExpressionCategories = [
     "note": "Used to describe habits and actions that occur regularly or multiple times within a single day."
   },
   {
+    "id": "time_of_day_habitual",
+    "label": "Time of Day (Habitual)",
+    "expressions": [
+      "in the evenings",
+      "in the afternoons",
+      "in the mornings"
+    ],
+    "allowedTenses": [
+      "present_simple",
+      "simple_past"
+    ],
+    "context": "habitual_time_of_day",
+    "note": "Used to describe habitual or repeated actions in the evenings."
+  },
+  {
+    "id": "time_of_day",
+    "label": "Time of Day",
+    "expressions": [
+      "in the morning",
+      "in the afternoon",
+      "in the evening",
+      "at night"
+    ],
+    "allowedTenses": [
+      "present_simple",
+      "simple_past",
+      "simple_future",
+      "past_continuous",
+      "future_continuous"
+    ],
+    "context": "time_of_day",
+    "note": "Used to locate an action in a general part of the day (habitual or specific)."
+  },
+  {
     "id": "periodic_frequency",
     "label": "Periodic Frequency",
     "expressions": [
       "every week",
       "every month",
       "every two days",
-      "every Monday",
+      "every other night",
       "every weekend"
     ],
     "allowedTenses": [
       "present_simple",
-      "past_continuous"
+      "simple_past"
     ],
     "excludedVerbs": {
       "present_simple": [
@@ -54,6 +88,71 @@ export const timeExpressionCategories = [
     },
     "context": "recurring_action",
     "note": "Used to describe actions that repeat at regular intervals."
+  },
+  {
+    "id": "weekday_frequency",
+    "label": "Weekday Frequency",
+    "expressions": [
+      "every Monday",
+      "every Tuesday",
+      "every Wednesday",
+      "every Thursday",
+      "every Friday",
+      "every Saturday",
+      "every Sunday"
+    ],
+    "allowedTenses": [
+      "present_simple",
+      "simple_past"
+    ],
+    "excludedVerbs": {
+      "present_simple": [
+        "sleep"
+      ]
+    },
+    "context": "recurring_action",
+    "note": "Used to describe actions that repeat on a specific weekday."
+  },
+  {
+    "id": "weekend_daypart_frequency",
+    "label": "Weekend Daypart Frequency",
+    "expressions": [
+      "on weekend afternoons",
+      "on weekend evenings",
+      "on weekend mornings"
+    ],
+    "allowedTenses": [
+      "present_simple",
+      "simple_past"
+    ],
+    "excludedVerbs": {
+      "present_simple": [
+        "sleep"
+      ]
+    },
+    "context": "recurring_action",
+    "note": "Used to describe actions that repeat on specific parts of the weekend."
+  },
+  {
+    "id": "weekday_daypart_frequency",
+    "label": "Weekday Daypart Frequency",
+    "expressions": [
+      "every Monday morning",
+      "every Monday night",
+      "every Monday afternoon",
+      "every Monday evening"
+    ],
+    "allowedTenses": [
+      "present_simple",
+      "simple_past"
+    ],
+    "excludedVerbs": {
+      "present_simple": [
+        "sleep"
+      ]
+    },
+    "context": "recurring_action",
+    "note": "Used to describe actions that repeat on a specific weekday and part of day."
   },
   {
     "id": "yearly_frequency",
@@ -89,8 +188,13 @@ export const timeExpressionCategories = [
     "id": "repeated_frequency",
     "label": "Repeated Frequency",
     "expressions": [
+      "once a week",
       "twice a week",
-      "three times a month"
+      "three times a month",
+      "one morning a week",
+      "one afternoon a week",
+      "one evening a week",
+      "one night a week"
     ],
     "allowedTenses": [
       "present_simple"
@@ -286,8 +390,8 @@ export const timeExpressionCategories = [
     "note": "Used to indicate that an action was completed before a specific point in the past."
   },
   {
-    "id": "past_reference",
-    "label": "Past Reference",
+    "id": "previously",
+    "label": "Previously",
     "expressions": [
       "previously"
     ],
@@ -368,6 +472,22 @@ export const timeExpressionCategories = [
     ],
     "context": "current_time_reference",
     "note": "Used to refer to a time period that includes the present moment, allowing actions that are ongoing, completed or repeated within that period."
+  },
+  {
+    "id": "current_period_intensity",
+    "label": "Current Period Intensity",
+    "expressions": [
+      "a lot this week",
+      "a lot this month"
+    ],
+    "allowedTenses": [
+      "present_continuous",
+      "present_perfect",
+      "present_perfect_continuous",
+      "simple_past"
+    ],
+    "context": "current_time_reference",
+    "note": "Used to describe a high amount of activity within the current time period."
   },
   {
     "id": "specific_past",

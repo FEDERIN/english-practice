@@ -395,4 +395,52 @@ check('timesForVerb does not leak times from other tenses when tense has limited
   }
 })
 
+check('durationAfterTime: at_night places duration after time expression for listed duration categories', function () {
+  var result = buildSentence(
+    'simple_past',
+    getSubject('you'),
+    getVerb('study'),
+    getTime('at_night'),
+    'affirmative',
+    { id: 'indonesian', text: 'Indonesian' },
+    'at night',
+    null,
+    'for three days'
+  )
+  assert.equal(result.text, 'You studied Indonesian at night for three days.')
+  assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'at night', 'for three days'])
+})
+
+check('durationAfterTime: at_night keeps default order for non-listed duration categories', function () {
+  var result = buildSentence(
+    'simple_past',
+    getSubject('you'),
+    getVerb('study'),
+    getTime('at_night'),
+    'affirmative',
+    { id: 'indonesian', text: 'Indonesian' },
+    'at night',
+    null,
+    'for two hours'
+  )
+  assert.equal(result.text, 'You studied Indonesian for two hours at night.')
+  assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'for two hours', 'at night'])
+})
+
+check('durationAfterTime: default order keeps duration before time for other expressions', function () {
+  var result = buildSentence(
+    'simple_past',
+    getSubject('you'),
+    getVerb('study'),
+    getTime('last_week'),
+    'affirmative',
+    { id: 'indonesian', text: 'Indonesian' },
+    'last week',
+    null,
+    'for three days'
+  )
+  assert.equal(result.text, 'You studied Indonesian for three days last week.')
+  assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'for three days', 'last week'])
+})
+
 console.log('\n' + passed + ' tests passed.')

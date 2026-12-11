@@ -3,6 +3,7 @@ import {
   verbs,
   tenses,
   complements,
+  timeExpressions,
   getSubject,
   getVerb,
   getTime,
@@ -15,7 +16,7 @@ import {
   timesForVerb,
   durationsForVerb,
 } from '../data/sentenceBuilder.js'
-import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime } from './builderRules.js'
+import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement } from './builderRules.js'
 
 var CONTINUOUS_TENSES = ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
 
@@ -259,14 +260,23 @@ export function deriveBuilderState(input) {
   if (combination.durationId && combination.durationId !== 'none') {
     var durationObjForTimeRef = durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null
     if (durationObjForTimeRef && !isDurationTimeReferenceSatisfied(durationObjForTimeRef, tenseId, combination.timeId)) {
-      var pickedTime = null
-      for (var ti = 0; ti < availableTimes.length; ti++) {
-        var candidateTime = availableTimes[ti]
-        if (isDurationCompatibleWithTime(candidateTime, tenseId, combination.durationId, durationObjForTimeRef.categoryId || null, combination.verbId)) {
-          pickedTime = candidateTime
-          break
-        }
+      var complementForTimeRef = null
+      for (var ac0 = 0; ac0 < availableComplements.length; ac0++) {
+        if (availableComplements[ac0].id === (combination.complementId || 'none')) { complementForTimeRef = availableComplements[ac0]; break }
       }
+      if (!complementForTimeRef) complementForTimeRef = getComplement(combination.complementId || 'none', subject)
+      var allTimesForTense = timeExpressions.filter(function (t) {
+        return (t.allowedTenses || []).indexOf(tenseId) !== -1
+      })
+      var pickedTime = pickTimeForDurationRequirement(
+        availableTimes,
+        allTimesForTense,
+        tenseId,
+        combination.durationId,
+        durationObjForTimeRef.categoryId || null,
+        combination.verbId,
+        complementForTimeRef
+      )
       if (pickedTime) {
         combination.timeId = pickedTime.id
         combination.timeText = Array.isArray(pickedTime.text) ? pickedTime.text[0] : (pickedTime.text || '')
@@ -277,6 +287,10 @@ export function deriveBuilderState(input) {
         combination.complementId = autoTimeRules.complementId
         combination.durationId = autoTimeRules.durationId
       } else {
+        combination.timeId = null
+        combination.timeText = ''
+        time = null
+        selectedTimeText = ''
         combination.durationId = 'none'
         timeRequired = false
       }

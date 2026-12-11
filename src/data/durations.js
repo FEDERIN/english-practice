@@ -15,6 +15,7 @@ export const durationCategories = [
       "present_perfect_continuous",
       "past_perfect_continuous",
       "future_perfect_continuous",
+      "simple_past"
     ],
     excludedVerbs: {
       present_simple: ["meet"],
@@ -59,7 +60,7 @@ export const durationCategories = [
       future_perfect_continuous: ["sleep"],
     },
     requiresTimeReference: {
-      present_simple: true
+      present_simple: true,
     },
     context: "daily_duration",
     note: "Used to express how long an action lasts within a single day or as a daily habit.",
@@ -94,7 +95,7 @@ export const durationCategories = [
   {
     id: "general_duration_long",
     label: "General Duration",
-    expressions: ["for several months", "for a long time"],
+    expressions: ["for several months", "for a long time", "for a month"],
     allowedTenses: [
       "simple_past",
       "present_perfect",
@@ -133,18 +134,25 @@ export const durationCategories = [
     note: "Used to describe the duration of an action that occurred in the past.",
   },
   {
-    id: "past_duration",
-    label: "Past Duration",
-    expressions: ["all morning", "all afternoon", "all evening", "all night"],
+    id: "specific_time_of_day",
+    label: "Specific Time of Day",
+    expressions: ["one morning", "one afternoon", "one evening", "one night"],
+    allowedTenses: ["present_simple", "past_continuous"],
+    context: "recurring_action",
+    requiresTimeReference: {
+      global: true
+    }
+  },
+  {
+    id: "occurrence_frequency",
+    label: "Occurrence Frequency",
+    expressions: ["several times"],
     allowedTenses: [
-      "past_perfect_continuous",
-      "past_perfect",
-      "past_continuous",
       "simple_past",
+      "present_perfect"
     ],
-    notCompatibleWithTimeExpressions: true,
-    context: "past_action_duration",
-    note: "Used to describe the duration of an action that occurred in the past.",
+    context: "repeated_action",
+    note: "Used to express how many times an action happened or has happened."
   },
 ];
 
