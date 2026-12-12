@@ -1,6 +1,6 @@
 export var verbs = [
   // Existing verbs
-  { id: 'study', base: 'study', third: 'studies', ing: 'studying', past: 'studied', participle: 'studied' },
+  { id: 'study', base: 'study', third: 'studies', ing: 'studying', past: 'studied', participle: 'studied', transitivity: ['transitive', 'intransitive'] },
   { id: 'work', base: 'work', third: 'works', ing: 'working', past: 'worked', participle: 'worked' },
   { id: 'wait', base: 'wait', third: 'waits', ing: 'waiting', past: 'waited', participle: 'waited' },
   { id: 'read', base: 'read', third: 'reads', ing: 'reading', past: 'read', participle: 'read' },
