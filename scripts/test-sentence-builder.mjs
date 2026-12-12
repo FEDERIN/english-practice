@@ -339,6 +339,28 @@ check('timeExpressionRules uses only known category ids and expression slugs', f
   })
 })
 
+check('timeExpression rule overrides deep-merge duration (inherit compatible, override order)', function () {
+  var twiceADay = getTime('twice_a_day')
+  assert.ok(twiceADay, 'twice_a_day expression exists')
+  var rules = twiceADay.expressionRules || {}
+  var global = rules.global || {}
+  var duration = global.duration || {}
+
+  // Inherits default compatible categories from daily_frequency.expressions.global.duration
+  assert.deepEqual(duration.compatible, {
+    categories: [
+      'daily_duration_short',
+      'general_duration_short',
+      'general_duration_long',
+      'past_duration',
+    ],
+  })
+  assert.equal((duration.compatible.categories || []).indexOf('daily_duration_long') !== -1, false)
+
+  // Keeps its own order override
+  assert.deepEqual(duration.order, { either: ['daily_duration_short'] })
+})
+
 check('builds a sentence with would like', function () {
   var result = buildSentence(
     'present_simple',

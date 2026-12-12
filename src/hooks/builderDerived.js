@@ -329,6 +329,29 @@ export function deriveBuilderState(input) {
   }
   var duration = (combination.durationId && combination.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null) : null
 
+  var compatibleDurationIds = null
+  if (time) {
+    compatibleDurationIds = { none: true }
+    for (var cdi = 0; cdi < availableDurations.length; cdi++) {
+      var durOpt = availableDurations[cdi]
+      if (isDurationCompatibleWithTime(time, tenseId, durOpt.id, durOpt.categoryId || durOpt.category || null, combination.verbId)) {
+        compatibleDurationIds[durOpt.id] = true
+      }
+    }
+  }
+
+  var compatibleTimeIds = null
+  if (duration && duration.id !== 'none') {
+    compatibleTimeIds = {}
+    var selectedDurationCategoryId = duration.categoryId || duration.category || null
+    for (var cti = 0; cti < availableTimes.length; cti++) {
+      var timeOpt = availableTimes[cti]
+      if (isDurationCompatibleWithTime(timeOpt, tenseId, duration.id, selectedDurationCategoryId, combination.verbId)) {
+        compatibleTimeIds[timeOpt.id] = true
+      }
+    }
+  }
+
   return {
     combination: combination,
     tense: tense,
@@ -348,6 +371,8 @@ export function deriveBuilderState(input) {
     allowedVerbsForTime: allowedVerbsForTime,
     continuousTenses: CONTINUOUS_TENSES,
     timeRequired: timeRequired,
+    compatibleDurationIds: compatibleDurationIds,
+    compatibleTimeIds: compatibleTimeIds,
   }
 }
 

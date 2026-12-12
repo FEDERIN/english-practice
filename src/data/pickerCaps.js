@@ -11,3 +11,4 @@ export var DURATION_CAP = 10
 // higher than the picker itself.
 export var TIME_SEARCH_CAP = 30
 export var COMPLEMENT_SEARCH_CAP = 30
+export var DURATION_SEARCH_CAP = 30

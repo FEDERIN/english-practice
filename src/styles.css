@@ -721,6 +721,16 @@ h3 {
   font-weight: 400;
 }
 
+.option-button.is-compatible {
+  border-color: #7fc7d9;
+  background: #eaf7fb;
+  color: #0f5f7a;
+}
+
+.option-button.is-compatible small {
+  color: #0f5f7a;
+}
+
 .option-button.is-active {
   border-color: var(--navy);
   background: var(--navy);

@@ -3,7 +3,9 @@ export const timeExpressionAllowedTenses = {
     "present_simple"
   ],
   "daily_frequency": [
-    "present_simple"
+    "present_simple",
+    "simple_past",
+    "simple_future"
   ],
   "time_of_day_habitual": [
     "present_simple",

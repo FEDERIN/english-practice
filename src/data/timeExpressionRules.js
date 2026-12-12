@@ -36,6 +36,12 @@ export var timeExpressionRules = {
               "general_duration_long",
               "past_duration"
             ]
+          },
+          "order": {
+            "either": [
+              "daily_duration_short",
+              "general_duration_long"
+            ]
           }
         }
       }
@@ -366,6 +372,12 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "categoriesVerb": {
+              "study": [
+                "daily_duration_short",
+                "occurrence_frequency"
+              ]
+            },
             "categories": [
               "daily_duration_long",
               "daily_duration_short",
@@ -507,7 +519,8 @@ export var timeExpressionRules = {
             "categories": [
               "daily_duration_long",
               "daily_duration_short",
-              "occurrence_frequency"
+              "occurrence_frequency",
+              "specific_time_of_day"
             ]
           }
         }
@@ -530,6 +543,13 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "categoriesVerb": {
+              "study": [
+                "daily_duration_short",
+                "past_duration",
+                "occurrence_frequency"
+              ]
+            },
             "categories": [
               "daily_duration_long",
               "daily_duration_short",
@@ -703,12 +723,7 @@ export var timeExpressionRules = {
       },
       "past_continuous": {
         "duration": {
-          "compatible": {
-            "categories": [
-              "daily_duration_long",
-              "daily_duration_short"
-            ]
-          }
+          "compatible": false
         }
       }
     }
