@@ -6,6 +6,7 @@ import {
   tenses,
   complements,
   buildSentence,
+  resolveDurationOrder,
 } from '../data/sentenceBuilder.js'
 import { shuffleVerbs, shuffleTimes, shuffleComplements, shuffleDurations } from './builderPickers.js'
 import { deriveBuilderState, sameCombination } from './builderDerived.js'
@@ -66,9 +67,27 @@ export function useBuilder() {
     state.setGeneratedBatch(null)
   }
 
-  var built = buildSentence(state.tenseId, derived.subject, derived.verb, derived.time, state.polarity, derived.complement, derived.selectedTimeText, derived.infinitiveVerb, derived.duration && derived.duration.id !== 'none' ? derived.duration.text : '')
+  var durationText = derived.duration && derived.duration.id !== 'none' ? derived.duration.text : ''
+  var durationCategoryId = derived.duration && derived.duration.id !== 'none' ? (derived.duration.categoryId || derived.duration.category || null) : null
+  var orderMode = resolveDurationOrder(derived.time, state.tenseId, derived.duration && derived.duration.id !== 'none' ? derived.duration.id : null, durationCategoryId, durationText)
+  var built = buildSentence(state.tenseId, derived.subject, derived.verb, derived.time, state.polarity, derived.complement, derived.selectedTimeText, derived.infinitiveVerb, durationText)
   var isQuestion = state.polarity === 'question' || state.polarity === 'question_negative'
   var piecesText = built.parts.join(' ') + (isQuestion ? '?' : '')
+  var builtOptions = []
+  if (orderMode === 'either' && durationText && derived.time) {
+    var builtAfter = buildSentence(state.tenseId, derived.subject, derived.verb, derived.time, state.polarity, derived.complement, derived.selectedTimeText, derived.infinitiveVerb, durationText, 'time_duration')
+    var builtBefore = buildSentence(state.tenseId, derived.subject, derived.verb, derived.time, state.polarity, derived.complement, derived.selectedTimeText, derived.infinitiveVerb, durationText, 'duration_time')
+    if (builtAfter.text !== builtBefore.text) {
+      builtOptions = [
+        { key: 'time_duration', label: 'Time + duration', built: builtAfter, piecesText: builtAfter.parts.join(' ') + (isQuestion ? '?' : '') },
+        { key: 'duration_time', label: 'Duration + time', built: builtBefore, piecesText: builtBefore.parts.join(' ') + (isQuestion ? '?' : '') },
+      ]
+    } else {
+      builtOptions = [{ key: 'default', label: 'Selected pieces', built: built, piecesText: piecesText }]
+    }
+  } else {
+    builtOptions = [{ key: 'default', label: 'Selected pieces', built: built, piecesText: piecesText }]
+  }
 
   var stateApi = {
     tenseId: state.tenseId, setTenseId: state.setTenseId,
@@ -112,6 +131,8 @@ export function useBuilder() {
     built: built,
     isQuestion: isQuestion,
     piecesText: piecesText,
+    builtOptions: builtOptions,
+    orderMode: orderMode,
     continuousTenses: derived.continuousTenses,
   }
 
@@ -168,6 +189,8 @@ export function useBuilder() {
     built: built,
     isQuestion: isQuestion,
     piecesText: piecesText,
+    builtOptions: builtOptions,
+    orderMode: orderMode,
     findVerb: actions.findVerb,
     handleVerbSearch: actions.handleVerbSearch,
     handleInfinitiveVerbSearch: actions.handleInfinitiveVerbSearch,

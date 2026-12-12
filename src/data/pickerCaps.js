@@ -9,4 +9,5 @@ export var DURATION_CAP = 10
 
 // Search reaches options that are not among the shuffled ones, so it is capped
 // higher than the picker itself.
+export var TIME_SEARCH_CAP = 30
 export var COMPLEMENT_SEARCH_CAP = 30

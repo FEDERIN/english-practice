@@ -1,10 +1,12 @@
 import SearchInput from '../SearchInput.jsx'
+import { TIME_SEARCH_CAP } from '../../data/pickerCaps.js'
 
 export default function TimeExpressionSection({ b }) {
   var q = String(b.timeSearch || '').trim().toLowerCase()
-  var filteredTimes = b.displayedTimes.filter(function (item) {
+  var base = q ? b.availableTimes : b.displayedTimes.filter(function (item) {
     return b.availableTimes.some(function (a) { return a.id === item.id })
-  }).filter(function (item) {
+  })
+  var filteredTimes = base.filter(function (item) {
     if (!q) return true
     var texts = Array.isArray(item.text) ? item.text : [item.text]
     return texts.some(function (t) { return String(t).toLowerCase().indexOf(q) !== -1 }) || String(item.id).toLowerCase().indexOf(q) !== -1
@@ -16,6 +18,7 @@ export default function TimeExpressionSection({ b }) {
     })
     return acc
   }, [])
+  if (q) options = options.slice(0, TIME_SEARCH_CAP)
   var showNoResults = q && options.length === 0
 
   return (

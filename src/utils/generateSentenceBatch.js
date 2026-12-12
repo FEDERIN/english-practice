@@ -1,4 +1,4 @@
-﻿import { getSubject, getVerb, getTime, buildSentence, timesForVerb, durationsForVerb, timeExpressions } from '../data/sentenceBuilder.js'
+﻿import { getSubject, getVerb, getTime, buildSentence, timesForVerb, durationsForVerb, timeExpressions, resolveDurationOrder } from '../data/sentenceBuilder.js'
 import { getAvailableComplements } from '../hooks/builderDerived.js'
 import { requiresComplementFor, isDurationCompatibleWithTime, isTimeCompatibleWithComplement, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, pickTimeForDurationRequirement } from '../hooks/builderRules.js'
 
@@ -110,19 +110,32 @@ export function generateSentenceBatch(options) {
         if (durationChoice.id !== 'none' && !isDurationCompatibleWithComplement(complement, { id: durationChoice.id, categoryId: durationChoice.categoryId })) continue
         if (durationChoice.id !== 'none' && finalTimeObj && !isDurationCompatibleWithTime(finalTimeObj, tenseId, durationChoice.id, durationChoice.categoryId, verb.id)) continue
 
-        var built = buildSentence(tenseId, subject, verb, finalTimeObj, polarity, complement, finalTimeText, infinitiveVerb, durationChoice.id === 'none' ? '' : durationChoice.text)
-        combos.push({
-          text: built.text,
-          tenseId: tenseId,
-          polarity: polarity,
-          subjectId: subject.id,
-          verbId: verb.id,
-          infinitiveVerbId: infinitiveVerb ? infinitiveVerb.id : null,
-          timeId: finalTimeObj ? finalTimeObj.id : null,
-          timeText: finalTimeText || '',
-          durationId: durationChoice.id,
-          complementId: complement.id,
-        })
+        var durationText = durationChoice.id === 'none' ? '' : (durationChoice.text || '')
+        var orderMode = resolveDurationOrder(finalTimeObj, tenseId, durationChoice.id === 'none' ? null : durationChoice.id, durationChoice.categoryId || null, durationText)
+        var orderVariants = []
+        if (durationText && orderMode === 'either') {
+          orderVariants = ['time_duration', 'duration_time']
+        } else {
+          orderVariants = ['default']
+        }
+
+        for (var ov = 0; ov < orderVariants.length; ov++) {
+          var durationOrder = orderVariants[ov]
+          var built = buildSentence(tenseId, subject, verb, finalTimeObj, polarity, complement, finalTimeText, infinitiveVerb, durationText, durationOrder === 'default' ? undefined : durationOrder)
+          combos.push({
+            text: built.text,
+            tenseId: tenseId,
+            polarity: polarity,
+            subjectId: subject.id,
+            verbId: verb.id,
+            infinitiveVerbId: infinitiveVerb ? infinitiveVerb.id : null,
+            timeId: finalTimeObj ? finalTimeObj.id : null,
+            timeText: finalTimeText || '',
+            durationId: durationChoice.id,
+            complementId: complement.id,
+            durationOrder: durationOrder,
+          })
+        }
       }
     }
   }

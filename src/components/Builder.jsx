@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useBuilder } from '../hooks/useBuilder.js'
 import SubjectSection from './builder/SubjectSection.jsx'
 import VerbSection from './builder/VerbSection.jsx'
@@ -10,6 +11,8 @@ import { copyText } from '../utils/copyText.js'
 
 export default function Builder({ onExit }) {
   var b = useBuilder()
+  var [playingKey, setPlayingKey] = useState('')
+  var [copiedKey, setCopiedKey] = useState('')
 
   return (
     <section className="screen builder-screen">
@@ -68,41 +71,50 @@ export default function Builder({ onExit }) {
         {b.availableTimes && b.availableTimes.length > 0 ? <TimeExpressionSection b={b} /> : null}
       </div>
 
-      <div className="piece-row" aria-label="Selected pieces">
-        <span className="piece-label">Selected pieces</span>
-        {b.built.parts.map(function (part, index) {
-          var isLast = index === b.built.parts.length - 1
-          return (
-            <span key={index} className="piece">
-              {part}
-              {b.isQuestion && isLast ? '?' : ''}
-            </span>
-          )
-        })}
-        <button
-          type="button"
-          className="secondary-button piece-speak"
-          disabled={b.isPlaying}
-          onClick={function () {
-            b.setIsPlaying(true)
-            speak(b.piecesText, {
-              lang: 'en',
-              onEnd: function () { b.setIsPlaying(false) },
-            })
-          }}
-        >
-          {b.isPlaying ? '...' : '🔊'}
-        </button>
-        <button
-          type="button"
-          className="secondary-button piece-copy"
-          onClick={function () {
-            copyText(b.piecesText, function () { b.setPiecesCopied(true) })
-          }}
-        >
-          {b.piecesCopied ? 'Copied!' : 'Copy pieces'}
-        </button>
-      </div>
+            {(b.builtOptions || [{ key: 'default', built: b.built, piecesText: b.piecesText }]).map(function (option, optionIndex) {
+        var optionKey = option.key || String(optionIndex)
+        var optionBuilt = option.built || b.built
+        var optionPiecesText = option.piecesText || b.piecesText
+        var isPlaying = playingKey === optionKey
+        var isCopied = copiedKey === optionKey
+        return (
+          <div key={optionKey} className="piece-row" aria-label={optionIndex === 0 ? 'Selected pieces' : 'Selected pieces alternative order'}>
+            <span className="piece-label">Selected pieces</span>
+            {optionBuilt.parts.map(function (part, index) {
+              var isLast = index === optionBuilt.parts.length - 1
+              return (
+                <span key={index} className="piece">
+                  {part}
+                  {b.isQuestion && isLast ? '?' : ''}
+                </span>
+              )
+            })}
+            <button
+              type="button"
+              className="secondary-button piece-speak"
+              disabled={isPlaying}
+              onClick={function () {
+                setPlayingKey(optionKey)
+                speak(optionPiecesText, {
+                  lang: 'en',
+                  onEnd: function () { setPlayingKey('') },
+                })
+              }}
+            >
+              {isPlaying ? '...' : '🔊'}
+            </button>
+            <button
+              type="button"
+              className="secondary-button piece-copy"
+              onClick={function () {
+                copyText(optionPiecesText, function () { setCopiedKey(optionKey); setTimeout(function () { setCopiedKey('') }, 1200) })
+              }}
+            >
+              {isCopied ? 'Copied!' : 'Copy pieces'}
+            </button>
+          </div>
+        )
+      })}
       <div className="batch-row">
         <button type="button" className="secondary-button" onClick={function () { b.generateBatch() }}>
           Generate 100
