@@ -6,10 +6,6 @@ export const timeExpressionCategories = [
       "every night",
       "every day"
     ],
-    "allowedTenses": [
-      "present_simple",
-      "past_continuous"
-    ],
     "context": "habitual_action",
     "note": "Used to describe habits and daily routines."
   },
@@ -22,14 +18,6 @@ export const timeExpressionCategories = [
       "every evening",
       "twice a day"
     ],
-    "allowedTenses": [
-      "present_simple"
-    ],
-    "excludedVerbs": {
-      "present_simple": [
-        "sleep"
-      ]
-    },
     "context": "daily_repetition",
     "note": "Used to describe habits and actions that occur regularly or multiple times within a single day."
   },
@@ -40,10 +28,6 @@ export const timeExpressionCategories = [
       "in the evenings",
       "in the afternoons",
       "in the mornings"
-    ],
-    "allowedTenses": [
-      "present_simple",
-      "simple_past"
     ],
     "context": "habitual_time_of_day",
     "note": "Used to describe habitual or repeated actions in the evenings."
@@ -56,13 +40,6 @@ export const timeExpressionCategories = [
       "in the afternoon",
       "in the evening",
       "at night"
-    ],
-    "allowedTenses": [
-      "present_simple",
-      "simple_past",
-      "simple_future",
-      "past_continuous",
-      "future_continuous"
     ],
     "context": "time_of_day",
     "note": "Used to locate an action in a general part of the day (habitual or specific)."
@@ -77,15 +54,6 @@ export const timeExpressionCategories = [
       "every other night",
       "every weekend"
     ],
-    "allowedTenses": [
-      "present_simple",
-      "simple_past"
-    ],
-    "excludedVerbs": {
-      "present_simple": [
-        "sleep"
-      ]
-    },
     "context": "recurring_action",
     "note": "Used to describe actions that repeat at regular intervals."
   },
@@ -101,15 +69,6 @@ export const timeExpressionCategories = [
       "every Saturday",
       "every Sunday"
     ],
-    "allowedTenses": [
-      "present_simple",
-      "simple_past"
-    ],
-    "excludedVerbs": {
-      "present_simple": [
-        "sleep"
-      ]
-    },
     "context": "recurring_action",
     "note": "Used to describe actions that repeat on a specific weekday."
   },
@@ -121,15 +80,6 @@ export const timeExpressionCategories = [
       "on weekend evenings",
       "on weekend mornings"
     ],
-    "allowedTenses": [
-      "present_simple",
-      "simple_past"
-    ],
-    "excludedVerbs": {
-      "present_simple": [
-        "sleep"
-      ]
-    },
     "context": "recurring_action",
     "note": "Used to describe actions that repeat on specific parts of the weekend."
   },
@@ -142,15 +92,6 @@ export const timeExpressionCategories = [
       "every Monday afternoon",
       "every Monday evening"
     ],
-    "allowedTenses": [
-      "present_simple",
-      "simple_past"
-    ],
-    "excludedVerbs": {
-      "present_simple": [
-        "sleep"
-      ]
-    },
     "context": "recurring_action",
     "note": "Used to describe actions that repeat on a specific weekday and part of day."
   },
@@ -160,15 +101,6 @@ export const timeExpressionCategories = [
     "expressions": [
       "every year"
     ],
-    "allowedTenses": [
-      "present_simple",
-      "past_continuous"
-    ],
-    "excludedVerbs": {
-      "present_simple": [
-        "study"
-      ]
-    },
     "context": "yearly_repetition",
     "note": "Used to describe actions that repeat once a year."
   },
@@ -177,9 +109,6 @@ export const timeExpressionCategories = [
     "label": "Once Daily",
     "expressions": [
       "once a day"
-    ],
-    "allowedTenses": [
-      "present_simple"
     ],
     "context": "repeated_action",
     "note": "Used to describe actions that occur once per day."
@@ -190,22 +119,22 @@ export const timeExpressionCategories = [
     "expressions": [
       "once a week",
       "twice a week",
-      "three times a month",
+      "three times a month"
+    ],
+    "context": "repeated_action",
+    "note": "Used to specify numeric repetition frequencies."
+  },
+  {
+    "id": "weekly_daypart_once",
+    "label": "Weekly Daypart (Once)",
+    "expressions": [
       "one morning a week",
       "one afternoon a week",
       "one evening a week",
       "one night a week"
     ],
-    "allowedTenses": [
-      "present_simple"
-    ],
-    "excludedVerbs": {
-      "present_simple": [
-        "sleep"
-      ]
-    },
     "context": "repeated_action",
-    "note": "Used to specify how often an action is repeated."
+    "note": "Used to describe an action that happens once a week in a specific part of the day."
   },
   {
     "id": "specific_future",
@@ -218,11 +147,6 @@ export const timeExpressionCategories = [
       "next Monday",
       "next weekend"
     ],
-    "allowedTenses": [
-      "simple_future",
-      "present_continuous",
-      "present_simple"
-    ],
     "allowedVerbs": {
       "present_simple": [
         "leave",
@@ -233,14 +157,6 @@ export const timeExpressionCategories = [
         "begin",
         "close",
         "finish"
-      ]
-    },
-    "excludedVerbs": {
-      "present_simple": [
-        "sleep"
-      ],
-      "present_continuous": [
-        "study"
       ]
     },
     "context": "planned_future_event",
@@ -255,28 +171,7 @@ export const timeExpressionCategories = [
     "midExpressions": [
       "currently"
     ],
-    "allowedTenses": [
-      "present_continuous"
-    ],
     "context": "current_situation",
-    "excludedVerbs": {
-      "present_continuous": [
-        "know",
-        "want",
-        "need",
-        "understand",
-        "prefer",
-        "believe",
-        "like",
-        "love",
-        "hate",
-        "remember",
-        "mean",
-        "own",
-        "belong",
-        "have"
-      ]
-    },
     "note": "Used to describe actions happening at the present moment and states or situations that are currently true."
   },
   {
@@ -287,34 +182,12 @@ export const timeExpressionCategories = [
       "at the moment",
       "at present"
     ],
-    "allowedTenses": [
-      "present_continuous",
-      "present_simple"
-    ],
     "context": "current_situation",
     "allowedVerbs": {
       "present_simple": [
         "need",
         "want",
         "know",
-        "understand",
-        "prefer",
-        "believe",
-        "like",
-        "love",
-        "hate",
-        "remember",
-        "mean",
-        "own",
-        "belong",
-        "have"
-      ]
-    },
-    "excludedVerbs": {
-      "present_continuous": [
-        "know",
-        "want",
-        "need",
         "understand",
         "prefer",
         "believe",
@@ -337,10 +210,6 @@ export const timeExpressionCategories = [
       "as of now",
       "as of today",
       "as of this moment"
-    ],
-    "allowedTenses": [
-      "present_simple",
-      "present_perfect"
     ],
     "context": "current_status",
     "allowedVerbs": {
@@ -383,9 +252,6 @@ export const timeExpressionCategories = [
       "by last month",
       "by last year"
     ],
-    "allowedTenses": [
-      "past_perfect"
-    ],
     "context": "past_action_completion",
     "note": "Used to indicate that an action was completed before a specific point in the past."
   },
@@ -397,10 +263,6 @@ export const timeExpressionCategories = [
     ],
     "midExpressions": [
       "previously"
-    ],
-    "allowedTenses": [
-      "simple_past",
-      "past_continuous"
     ],
     "context": "past_action_reference",
     "note": "Used to refer to an action or situation that occurred in the past."
@@ -414,11 +276,6 @@ export const timeExpressionCategories = [
     "midExpressions": [
       "already"
     ],
-    "allowedTenses": [
-      "present_perfect",
-      "present_perfect_continuous",
-      "past_perfect"
-    ],
     "context": "completed_action",
     "note": "Used to indicate that an action has been completed before now or before a specific point in the past."
   },
@@ -427,10 +284,6 @@ export const timeExpressionCategories = [
     "label": "Recent Completion",
     "expressions": [
       "just"
-    ],
-    "allowedTenses": [
-      "present_perfect",
-      "present_perfect_continuous"
     ],
     "midExpressions": [
       "just"
@@ -443,10 +296,6 @@ export const timeExpressionCategories = [
     "label": "Incomplete Status",
     "expressions": [
       "yet"
-    ],
-    "allowedTenses": [
-      "present_perfect",
-      "present_perfect_continuous"
     ],
     "context": "incomplete_action",
     "note": "Used to indicate that an action has not been completed up to the present moment, often in negative sentences or questions.",
@@ -464,12 +313,6 @@ export const timeExpressionCategories = [
       "this month",
       "this year"
     ],
-    "allowedTenses": [
-      "present_continuous",
-      "present_perfect",
-      "present_perfect_continuous",
-      "simple_past"
-    ],
     "context": "current_time_reference",
     "note": "Used to refer to a time period that includes the present moment, allowing actions that are ongoing, completed or repeated within that period."
   },
@@ -479,12 +322,6 @@ export const timeExpressionCategories = [
     "expressions": [
       "a lot this week",
       "a lot this month"
-    ],
-    "allowedTenses": [
-      "present_continuous",
-      "present_perfect",
-      "present_perfect_continuous",
-      "simple_past"
     ],
     "context": "current_time_reference",
     "note": "Used to describe a high amount of activity within the current time period."
@@ -504,10 +341,6 @@ export const timeExpressionCategories = [
       "in the 90s",
       "in the 20th century"
     ],
-    "allowedTenses": [
-      "simple_past",
-      "past_continuous"
-    ],
     "context": "completed_past_event",
     "note": "Used to refer to a specific time or completed period in the past."
   },
@@ -516,9 +349,6 @@ export const timeExpressionCategories = [
     "label": "General Past Reference",
     "expressions": [
       "in the past"
-    ],
-    "allowedTenses": [
-      "simple_past"
     ],
     "context": "general_past_reference",
     "note": "Used to refer to a general time in the past without specifying a particular date or period."
@@ -532,11 +362,6 @@ export const timeExpressionCategories = [
       "since last year",
       "since the beginning of the month"
     ],
-    "allowedTenses": [
-      "present_perfect_continuous",
-      "present_perfect",
-      "past_perfect_continuous"
-    ],
     "context": "continuing_from_past",
     "note": "Used to indicate when an action or situation began and continues up to a reference point."
   },
@@ -548,22 +373,6 @@ export const timeExpressionCategories = [
       "by the end of the month",
       "by the end of the year"
     ],
-    "allowedTenses": [
-      "simple_future",
-      "future_perfect",
-      "future_perfect_continuous"
-    ],
-    "excludedVerbs": {
-      "simple_future": [
-        "sleep"
-      ],
-      "future_perfect": [
-        "sleep"
-      ],
-      "future_perfect_continuous": [
-        "sleep"
-      ]
-    },
     "context": "future_action_completion",
     "note": "Used to indicate that an action should be completed before a specific point in the future."
   },
@@ -575,17 +384,6 @@ export const timeExpressionCategories = [
       "this time next week",
       "in two hours"
     ],
-    "allowedTenses": [
-      "simple_future",
-      "future_continuous",
-      "present_continuous",
-      "future_perfect_continuous"
-    ],
-    "excludedVerbs": {
-      "present_continuous": [
-        "study"
-      ]
-    },
     "context": "future_time_reference",
     "note": "Used to locate an event or action at a particular point in the future."
   },
@@ -598,17 +396,6 @@ export const timeExpressionCategories = [
       "in a month",
       "in a year"
     ],
-    "allowedTenses": [
-      "simple_future",
-      "future_continuous",
-      "present_continuous",
-      "future_perfect_continuous"
-    ],
-    "excludedVerbs": {
-      "present_continuous": [
-        "study"
-      ]
-    },
     "context": "future_time_reference",
     "note": "Used to locate an event or action at a particular point in the future."
   }

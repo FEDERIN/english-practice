@@ -29,10 +29,6 @@ exercises.
     "at present"
   ],
   midExpressions: ["currently"],
-  allowedTenses: [
-    "present_continuous",
-    "present_simple"
-  ],
   allowedVerbs: {
     present_simple: [
       "know",
@@ -41,17 +37,15 @@ exercises.
       "need"
     ]
   },
-  excludedVerbs: {
-    present_continuous: [
-      "know",
-      "want"
-    ]
-  },
   context: "current_situation",
   polarity: ["affirmative", "negative", "question"],
   note: "Used to describe actions happening now and current states."
 }
 ```
+
+`allowedTenses` se define en `src/data/timeExpressionTenses.js` (mapa `categoryId -> tenseIds[]`).
+`excludedVerbs` se define en `src/data/timeExpressionForbidden.js` (`categoryId -> { excludedVerbs: { tenseId: [...] } }`).
+Ambos se mergean en `sentenceBuilder.js` al construir las expresiones.
 
 Optional properties should only be included when a category needs them.
 
@@ -71,9 +65,8 @@ Optional properties should only be included when a category needs them.
                                                   category.
 
   `allowedTenses`             `string[]`              Tenses to prioritize
-                                                  when generating
-                                                  combinations with the
-                                                  category.
+                                                  (source: `timeExpressionTenses.js`,
+                                                  keyed by category id).
 
   `allowedVerbs`          `object`                Per-tense verb
                                                   allow-list.
@@ -98,17 +91,18 @@ Optional properties should only be included when a category needs them.
   `note`                  `string`                Brief explanation of
                                                   the category's usage.
 
-  `expressionRules`       `object`                Per-expression rules
-                                                  that apply during
-                                                  sentence generation
-                                                  and evaluation.
   -----------------------------------------------------------------------
+
+`expressionRules` are defined in a separate file:
+`src/data/timeExpressionRules.js` (keyed by category id). See section 4.
 
 Optional properties should be omitted when they are not needed.
 
 ## 4. Compatibility rules
 
 ### `allowedTenses`
+
+Defined in `src/data/timeExpressionTenses.js` (`timeExpressionAllowedTenses`, keyed by category id).
 
 Specifies which tenses should be prioritized when generating
 combinations with a category.
@@ -139,6 +133,8 @@ verb restriction for that tense.
 not claim that other verbs are grammatically incorrect in English.
 
 ### `excludedVerbs`
+
+Defined in `src/data/timeExpressionForbidden.js` (`timeExpressionForbidden`, keyed by category id).
 
 Defines a per-tense verb deny-list.
 
@@ -217,18 +213,40 @@ interrogative sentences.
 ### `expressionRules`
 
 Defines per-expression rules that apply during sentence generation and
-evaluation. Rules can be global (apply to all tenses) or specific to a
-tense.
+evaluation. In this project the rules live in
+`src/data/timeExpressionRules.js` (keyed by category id), and
+`sentenceBuilder.js` resolves them per expression.
+
+Shape:
+
+```js
+timeExpressionRules = {
+  [categoryId]: {
+    expressions: {            // default for all expressions in the category
+      global?: RuleBlock,
+      [tenseId]?: RuleBlock
+    },
+    [expressionId]: {         // override for one expression (slug only)
+      global?: RuleBlock,
+      [tenseId]?: RuleBlock
+    }
+  }
+}
+```
+
+Resolution: the expression-specific override is merged over `expressions`
+(default) by scope (`global`/tense) and by field; the override wins. This
+means an override only needs to declare what changes.
+
+Rules can be global (apply to all tenses) or specific to a tense.
 
 ``` js
-expressionRules: {
-  currently: {
-    global: {
-      notCompatibleWithDuration: true
-    },
-    present_simple: {
-      requiresComplement: true
-    }
+currently: {
+  global: {
+    duration: { compatible: false }
+  },
+  present_simple: {
+    complement: { required: { all: true } }
   }
 }
 ```
@@ -237,13 +255,38 @@ expressionRules: {
 
 Rules that apply regardless of the selected tense.
 
-##### `notCompatibleWithDuration`
+##### `appliesTo` (rule-block guard)
 
-When set to `true`, the expression cannot be combined with a duration
-in the generated sentence.
+Limits which verbs a rule block applies to. This is different from the
+category-level `allowedVerbs`/`excludedVerbs` filter (which controls what
+the picker shows).
 
-Use it when the expression answers "when" or "how" in a way that is
-incompatible with "how long".
+```js
+appliesTo: { notVerbs: ["sleep"] } // rule applies to every verb except sleep
+appliesTo: { verbs: ["study"] }     // rule applies only to these verbs
+```
+
+##### `duration`
+
+Groups duration compatibility and ordering:
+
+```js
+duration: {
+  compatible: {
+    categories: ["daily_duration_short"],                 // default allow-list (ausente/true = todas)
+    categoriesVerb: { sleep: ["daily_duration_long"] }   // override mandante por verbo
+  },
+  // o compatible: false // no compatible con ninguna duración
+  excludeIds: ["for_a_week"], // excepciones puntuales por duration id
+
+  order: {
+    after: true | ["general_duration_long"],   // duration goes after time
+    either: true | ["daily_duration_short"]     // both orders accepted
+  }
+}
+```
+
+Default: si no hay `duration.compatible` (o es `true`), la duración es compatible con todas las categorías. Si el verbo está en `categoriesVerb`, esa lista manda (override) sobre `categories`; si no, se usa `categories`. `excludeIds` cubre excepciones puntuales por id. Use `order` cuando ambas son compatibles pero la posición importa.
 
 #### Per-tense rules
 
@@ -251,8 +294,15 @@ Rules that apply only when a specific tense is selected.
 
 ##### `requiresComplement`
 
-When set to `true` for a tense, the sentence must include a complement
-when this expression is used with that tense.
+Marks that the sentence must include a complement for that tense/scope.
+
+Canonical forms:
+
+```js
+requiresComplement: { all: true }                 // all verbs (respects appliesTo)
+requiresComplement: { verbs: ["study", "learn"] }  // only these verbs
+requiresComplement: { notVerbs: ["sleep"] }        // all except these verbs
+```
 
 Use it when the expression sounds incomplete without an object in a
 particular tense.
@@ -292,6 +342,12 @@ be presented as absolute rules of English.
     validity.
 -   Use `allowedVerbs` when an explicit allow-list is required.
 -   Use `excludedVerbs` for specific, justified exceptions.
+-   Keep `timeExpressionRules` in sync: category ids and expression
+    slugs only (no raw-text keys, no orphan overrides); use
+    `expressions` as the default bucket and per-expression slug keys for
+    overrides.
+-   Use `appliesTo` for rule-block guards; do not overload category-level
+    `allowedVerbs/excludedVerbs` with that meaning.
 -   Do not create duplicate categories solely to represent a grammar
     rule. Dedicated categories are appropriate when they improve
     selection and the naturalness of exercises.
@@ -316,15 +372,24 @@ Catalog tests should verify that:
 -   When both `allowedVerbs` and `excludedVerbs` are present, filtering
     follows the required order: allow-list first, deny-list second.
 
+For `timeExpressionRules` (`scripts/test-sentence-builder.mjs`):
+
+-   Every rule category id exists in `timeExpressionCategories`.
+-   Override keys are expression slugs that exist in that category (no raw-text keys, no orphans).
+-   Scope keys are `global` or known tense ids.
+-   Rule-block keys are known (`appliesTo`, `duration`, `complement`) and their subkeys are valid.
+-   Verb ids referenced by `appliesTo` / `complement.required` exist in `verbs.js`.
+-   Duration category ids and duration ids referenced by `duration.compatible` / `duration.excludeIds` / `duration.order` exist in `durations.js`.
+
 ## 8. Data model naming
 
-Use the following property names for the agreed responsibilities:
+Current naming contract:
 
--   Rename `verbExamples` to `allowedVerbs` when the list controls which
-    verbs the generator can select.
--   Correct `polary` to `polarity`.
--   Keep the name `midExpressions`: it represents expressions whose
-    position can be moved for naturalness.
+-   Category-level verb filters use `allowedVerbs` / `excludedVerbs` (picker/evaluation filtering).
+-   Rule-block verb guard uses `appliesTo` (`verbs` / `notVerbs`) — different semantic from category filters.
+-   Duration rule uses `duration.compatible` (`categories`, `categoriesVerb`) / `duration.excludeIds` / `duration.order`.
+-   Complement rule uses `complement.required` (`all` / `verbs` / `notVerbs`).
+-   `midExpressions` marks expressions whose position can be moved for naturalness.
 
 When renaming properties, update the consuming code, tests, and related
 documentation so that multiple versions of the data contract do not
