@@ -289,6 +289,55 @@ check('specific_time_of_day duration is blocked for conflicting frequency time e
   assert.equal(isDurationCompatibleWithTime(onceDaily, 'present_simple', 'one_morning', 'specific_time_of_day', 'study'), false)
 })
 
+check('deriveBuilderState exposes compatible duration ids when a time is selected', function () {
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    combination: {
+      subjectId: 'i',
+      verbId: 'study',
+      timeId: 'in_the_evening',
+      timeText: 'in the evening',
+      complementId: 'none',
+      durationId: 'none',
+    },
+  })
+  assert.equal(!!out.time, true)
+  assert.equal(!!out.compatibleDurationIds, true)
+  assert.equal(out.compatibleDurationIds.none, true)
+  // in_the_evening (time_of_day default) allows daily_duration_short
+  var hasShort = out.availableDurations.some(function (d) { return out.compatibleDurationIds[d.id] === true && d.categoryId === 'daily_duration_short' })
+  assert.equal(hasShort, true)
+  // daily_duration_long should not be marked compatible for in_the_evening default rule
+  var hasLongMarked = out.availableDurations.some(function (d) { return out.compatibleDurationIds[d.id] === true && d.categoryId === 'daily_duration_long' })
+  assert.equal(hasLongMarked, false)
+  assert.equal(out.compatibleTimeIds, null)
+})
+
+check('deriveBuilderState exposes compatible time ids when a duration is selected and time has no value', function () {
+  var out = deriveBuilderState({
+    tenseId: 'past_continuous',
+    combination: {
+      subjectId: 'i',
+      verbId: 'study',
+      timeId: null,
+      timeText: '',
+      complementId: 'none',
+      durationId: 'for_15_minutes',
+    },
+  })
+  // for_15_minutes does not require a time reference, so time can remain none
+  assert.equal(out.time, null)
+  assert.equal(out.duration && out.duration.id, 'for_15_minutes')
+  assert.equal(!!out.compatibleTimeIds, true)
+  assert.equal(out.compatibleDurationIds, null)
+  // all marked times must actually be compatible by rule
+  Object.keys(out.compatibleTimeIds).forEach(function (id) {
+    var t = out.availableTimes.filter(function (x) { return x.id === id })[0]
+    if (!t) return
+    assert.equal(isDurationCompatibleWithTime(t, 'past_continuous', 'for_15_minutes', out.duration.categoryId || null, 'study'), true)
+  })
+})
+
 console.log('\n' + passed + ' tests passed.')
 
 

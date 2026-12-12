@@ -52,11 +52,12 @@ export default function TimeExpressionSection({ b }) {
         ) : (
           options.map(function (option) {
             var isActive = b.time !== null && option.id === b.time.id && option.text === b.selectedTimeText
+            var isCompatible = !!(b.compatibleTimeIds && b.compatibleTimeIds[option.id])
             return (
               <button
                 key={option.id + '-' + option.text}
                 type="button"
-                className={'option-button' + (isActive ? ' is-active' : '')}
+                className={'option-button' + (isActive ? ' is-active' : '') + (isCompatible && !isActive ? ' is-compatible' : '')}
                 aria-pressed={isActive}
                 onClick={function () { b.setPart('timeId', option.id, option.text) }}
               >
