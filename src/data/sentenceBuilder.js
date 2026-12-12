@@ -35,12 +35,30 @@ function slugify(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 }
 
+function mergeDurationRule(baseDuration, overrideDuration) {
+  if (!baseDuration || typeof baseDuration !== 'object') return overrideDuration
+  if (!overrideDuration || typeof overrideDuration !== 'object') return baseDuration
+  var out = Object.assign({}, baseDuration)
+  Object.keys(overrideDuration).forEach(function (k) {
+    if (k === 'order' && baseDuration.order && overrideDuration.order && typeof baseDuration.order === 'object' && typeof overrideDuration.order === 'object' && !Array.isArray(baseDuration.order) && !Array.isArray(overrideDuration.order)) {
+      out.order = Object.assign({}, baseDuration.order, overrideDuration.order)
+    } else {
+      out[k] = overrideDuration[k]
+    }
+  })
+  return out
+}
+
 function mergeRuleBlock(base, override) {
   if (!base) return override ? Object.assign({}, override) : {}
   if (!override) return Object.assign({}, base)
   var out = Object.assign({}, base)
   Object.keys(override).forEach(function (k) {
-    out[k] = override[k]
+    if (k === 'duration' && base.duration && override.duration && typeof base.duration === 'object' && typeof override.duration === 'object' && !Array.isArray(base.duration) && !Array.isArray(override.duration)) {
+      out.duration = mergeDurationRule(base.duration, override.duration)
+    } else {
+      out[k] = override[k]
+    }
   })
   return out
 }
