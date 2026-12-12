@@ -2,15 +2,25 @@ export var timeExpressionRules = {
   "sleep_daily": {
     "expressions": {
       "global": {
-        "excludedVerbs": [
-          "sleep"
-        ],
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_long", "general_duration_long", "general_duration_short", "specific_time_of_day", "past_duration",
-          "occurrence_frequency"
-        ],
-        "requiresComplement": {
-          "allowedVerbs": ["study", "learn"]
+        "duration": {
+          "compatible": {
+            "categoriesVerb": {
+              "sleep": [
+                "daily_duration_long"
+              ]
+            },
+            "categories": [
+              "daily_duration_short"
+            ]
+          }
+        },
+        "complement": {
+          "required": {
+            "verbs": [
+              "study",
+              "learn"
+            ]
+          }
         }
       }
     }
@@ -18,162 +28,205 @@ export var timeExpressionRules = {
   "daily_frequency": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_long",
-          "specific_time_of_day",
-          "occurrence_frequency"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration"
+            ]
+          }
+        }
+      }
+    },
+    "twice_a_day": {
+      "global": {
+        "duration": {
+          "order": {
+            "either": [
+              "daily_duration_short"
+            ]
+          }
+        }
       }
     }
   },
   "time_of_day": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day",
-          "general_duration_short",
-          "general_duration_long",
-          "occurrence_frequency"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short"
+            ]
+          }
+        }
       }
     },
     "at_night": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day"
-        ],
-        "durationAfterTime": [
-          "general_duration_short",
-          "general_duration_long",
-          "daily_duration_long"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "occurrence_frequency"
+            ]
+          },
+          "order": {
+            "after": [],
+            "either": [
+              "general_duration_short",
+              "general_duration_long"
+            ]
+          }
+        }
       }
     }
   },
   "time_of_day_habitual": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day",
-          "general_duration_short",
-          "occurrence_frequency"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short",
+              "general_duration_long"
+            ]
+          },
+          "order": {
+            "either": [
+              "general_duration_long"
+            ]
+          }
+        }
       }
     }
   },
   "periodic_frequency": {
     "every_month": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_long",
-          "daily_duration_short",
-          "past_duration",
-          "specific_time_of_day",
-          "occurrence_frequency"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "general_duration_short",
+              "general_duration_long"
+            ]
+          },
+          "excludeIds": [
+            "for_several_months",
+            "for_a_month"
+          ]
+        }
       }
     },
     "every_two_days": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_long",
-          "general_duration_long",
-          "general_duration_short",
-          "specific_time_of_day",
-          "occurrence_frequency",
-          "past_duration"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short"
+            ]
+          }
+        }
       }
     },
     "every_other_night": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_long",
-          "general_duration_long",
-          "general_duration_short",
-          "specific_time_of_day",
-          "occurrence_frequency",
-          "past_duration"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short"
+            ]
+          }
+        }
       }
     },
     "every_week": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_short",
-          "general_duration_long",
-          "past_duration",
-          "specific_time_of_day",
-          "general_duration_short",
-          "occurrence_frequency"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long"
+            ]
+          }
+        }
       }
     },
     "every_weekend": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "general_duration_long",
-          "general_duration_short",
-          "daily_duration_short",
-          "past_duration",
-          "specific_time_of_day",
-          "occurrence_frequency",
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long"
+            ]
+          }
+        }
       }
-    },
+    }
   },
   "weekday_frequency": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_long",
-          "general_duration_long",
-          "general_duration_short",
-          "specific_time_of_day",
-          "occurrence_frequency",
-          "past_duration"
-        ],
-        "notCompatibleWithDurationIds": [
-          "for_a_week"
-        ],
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short"
+            ]
+          },
+          "excludeIds": [
+            "for_a_week"
+          ]
+        }
       }
     }
   },
   "weekend_daypart_frequency": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day",
-          "general_duration_short",
-          "occurrence_frequency"
-        ],
-        "durationAfterTime": [
-          "general_duration_short",
-          "general_duration_long"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short",
+              "general_duration_long"
+            ]
+          },
+          "order": {
+            "after": [
+              "general_duration_long"
+            ]
+          }
+        }
       }
     }
   },
   "weekday_daypart_frequency": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day",
-          "occurrence_frequency",
-          "general_duration_short"
-        ],
-        "durationAfterTime": [
-          "general_duration_long"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short",
+              "general_duration_long"
+            ]
+          },
+          "order": {
+            "after": [
+              "general_duration_long"
+            ]
+          }
+        }
       },
       "present_simple": {
-        "requiresComplement": {
-          "allowedVerbs": ["study", "learn"]
+        "complement": {
+          "required": {
+            "verbs": [
+              "study",
+              "learn"
+            ]
+          }
         }
       }
     }
@@ -181,293 +234,549 @@ export var timeExpressionRules = {
   "once_daily": {
     "expressions": {
       "global": {
-        "excludedVerbs": [
-          "sleep"
-        ],
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_long",
-          "specific_time_of_day",
-          "occurrence_frequency"
-        ]
+        "appliesTo": {
+          "notVerbs": [
+            "sleep"
+          ]
+        },
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration"
+            ]
+          },
+          "order": {
+            "either": [
+              "daily_duration_short"
+            ]
+          }
+        }
       }
     }
   },
   "repeated_frequency": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_short",
-          "specific_time_of_day",
-          "occurrence_frequency"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "weekly_daypart_once": {
+    "expressions": {
+      "global": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration"
+            ]
+          },
+          "excludeIds": [
+            "for_a_few_minutes"
+          ]
+        }
       }
     }
   },
   "specific_future": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     }
   },
   "present_moment": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     }
   },
   "current_reference": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     }
   },
   "currently": {
     "currently": {
       "global": {
-        "notCompatibleWithDuration": true
+        "duration": {
+          "compatible": false
+        }
       },
       "present_simple": {
-        "requiresComplement": true
+        "complement": {
+          "required": {
+            "all": true
+          }
+        }
       }
     }
   },
   "current_period": {
     "today": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "general_duration_long",
-          "general_duration_short",
-          "past_duration"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     },
     "this_month": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "general_duration_long",
-          "past_duration"
-        ],
-        "requiresComplement": {
-          "allowedVerbs": ["study", "learn"]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
+        },
+        "complement": {
+          "required": {
+            "verbs": [
+              "study",
+              "learn"
+            ]
+          }
         }
       }
     },
     "this_week": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "general_duration_long"
-        ],
-        "notCompatibleWithDurationIds": [
-          "for_a_week"
-        ],
-        "requiresComplement": {
-          "allowedVerbs": ["study", "learn"]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          },
+          "excludeIds": [
+            "for_a_week"
+          ]
+        },
+        "complement": {
+          "required": {
+            "verbs": [
+              "study",
+              "learn"
+            ]
+          }
         }
       }
     },
     "this_year": {
       "global": {
-        "requiresComplement": {
-          "allowedVerbs": ["study", "learn"]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          },
+          "excludeIds": [
+            "all_afternoon"
+          ]
         },
-        "notCompatibleWithDurationIds": [
-          "all_afternoon"
-        ],
-        "notCompatibleWithDurationCategories": [
-          "past_duration"
-        ]
+        "complement": {
+          "required": {
+            "verbs": [
+              "study",
+              "learn"
+            ]
+          }
+        }
       }
     }
   },
   "current_period_intensity": {
     "expressions": {
       "global": {
-        "notCompatibleWithDuration": true
+        "duration": {
+          "compatible": false
+        }
       }
     }
   },
   "general_past": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day",
-          "daily_duration_short",
-          "daily_duration_long",
-          "general_duration_short",
-          "general_duration_long"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     }
   },
   "specific_past": {
     "last_night": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "general_duration_long",
-          "general_duration_short",
-          "past_duration",
-          "specific_time_of_day"
-        ]
-      }
-    },
-    "all_last_night": {
-      "global": {
-        "notCompatibleWithDurationCategories": [
-          "general_duration_long",
-          "general_duration_short",
-          "past_duration",
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     },
     "yesterday": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "general_duration_long",
-          "general_duration_short",
-          "specific_time_of_day",
-          "past_duration"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     },
     "last_week": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "general_duration_long",
-          "general_duration_short",
-          "past_duration",
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     },
     "last_weekend": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "general_duration_long",
-          "general_duration_short",
-          "specific_time_of_day",
-          "past_duration"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     },
     "last_monday": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "general_duration_long",
-          "general_duration_short",
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "past_duration",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     },
     "last_month": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "general_duration_long",
-          "past_duration",
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     },
-    "in_the_20th_century":{
+    "in_the_20th_century": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": false
+        }
       }
     },
     "in_the_90s": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     },
     "in_2010": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     },
     "last_year": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     }
   },
   "future_deadline": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_short"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     }
   },
   "future_reference_short": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_long"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     }
   },
   "future_reference_long": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "daily_duration_short"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
+        }
       }
     }
   },
-  "previously":{
+  "previously": {
     "expressions": {
       "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day"
-        ]
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "occurrence_frequency"
+            ]
+          }
+        }
       },
       "past_continuous": {
-        "notCompatibleWithDurationIds": [
-          "for_several_months"
-        ]
-      },
+        "duration": {
+          "excludeIds": [
+            "for_several_months"
+          ]
+        }
+      }
     }
   },
-  "yearly_frequency":{
+  "yearly_frequency": {
     "expressions": {
-      "global": {
-        "notCompatibleWithDurationCategories": [
-          "past_duration",
-          "specific_time_of_day",
-          "general_duration_short",
-          "occurrence_frequency"
-        ],
-        "notCompatibleWithDurationIds": [
-          "for_a_long_time"
-        ]
+      "present_simple": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_long"
+            ]
+          },
+          "excludeIds": [
+            "for_a_long_time"
+          ]
+        }
       },
+      "past_continuous": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "starting_point": {
+    "since_monday": {
+      "present_perfect": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "past_duration",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
+        }
+      }
+    },
+    "since_last_year": {
+      "present_perfect": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "past_duration",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
+        }
+      }
+    },
+    "since_2020": {
+      "present_perfect": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "past_duration",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
+        }
+      }
+    },
+    "since_the_beginning_of_the_month": {
+      "present_perfect": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_short",
+              "general_duration_short",
+              "past_duration",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
+        }
+      }
     }
   }
 }
-

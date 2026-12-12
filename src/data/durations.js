@@ -13,6 +13,7 @@ export const durationCategories = [
     allowedTenses: [
       "present_simple",
       "present_perfect_continuous",
+      "past_continuous",
       "past_perfect_continuous",
       "future_perfect_continuous",
       "simple_past"
@@ -40,6 +41,9 @@ export const durationCategories = [
     allowedTenses: [
       "present_simple",
       "present_perfect_continuous",
+      "simple_past",
+      "past_continuous",
+      "past_perfect_continuous",
       "simple_future",
       "future_perfect_continuous",
       "future_perfect",
@@ -71,9 +75,11 @@ export const durationCategories = [
     expressions: ["for three days", "for a week"],
     allowedTenses: [
       "simple_past",
+      "past_continuous",
+      "past_perfect",
+      "past_perfect_continuous",
       "present_perfect",
       "present_perfect_continuous",
-      "past_continuous",
     ],
     excludedVerbs: {
       present_simple: ["sleep", "meet"],
@@ -98,9 +104,11 @@ export const durationCategories = [
     expressions: ["for several months", "for a long time", "for a month"],
     allowedTenses: [
       "simple_past",
+      "past_continuous",
+      "past_perfect",
+      "past_perfect_continuous",
       "present_perfect",
       "present_perfect_continuous",
-      "past_continuous",
     ],
     excludedVerbs: {
       present_simple: ["sleep", "meet"],
@@ -129,7 +137,6 @@ export const durationCategories = [
       "past_continuous",
       "simple_past",
     ],
-    notCompatibleWithTimeExpressions: true,
     context: "past_action_duration",
     note: "Used to describe the duration of an action that occurred in the past.",
   },
@@ -137,8 +144,8 @@ export const durationCategories = [
     id: "specific_time_of_day",
     label: "Specific Time of Day",
     expressions: ["one morning", "one afternoon", "one evening", "one night"],
-    allowedTenses: ["present_simple", "past_continuous"],
-    context: "recurring_action",
+    allowedTenses: ["past_continuous", "simple_past"],
+    context: "specific_past_occurrence",
     requiresTimeReference: {
       global: true
     }
@@ -149,6 +156,7 @@ export const durationCategories = [
     expressions: ["several times"],
     allowedTenses: [
       "simple_past",
+      "past_perfect",
       "present_perfect"
     ],
     context: "repeated_action",

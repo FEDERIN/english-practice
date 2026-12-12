@@ -20,6 +20,11 @@ import {
   tenses,
   timeExpressionCategories,
 } from '../src/data/sentenceBuilder.js'
+import { timeExpressionRules } from '../src/data/timeExpressionRules.js'
+import { timeExpressionAllowedTenses } from '../src/data/timeExpressionTenses.js'
+import { timeExpressionForbidden } from '../src/data/timeExpressionForbidden.js'
+import { durations as durationsList, durationCategories } from '../src/data/durations.js'
+import { generateSentenceBatch } from '../src/utils/generateSentenceBatch.js'
 
 function evaluate(tenseId, subjectId, verbId, timeId, sentence) {
   return evaluateSentence(
@@ -162,7 +167,17 @@ check('time expression data references only known ids and has no duplicates', fu
   var seenText = {}
   var seenId = {}
 
+  var categoryByIdCheck = {}
+  timeExpressionCategories.forEach(function (cat) { categoryByIdCheck[cat.id] = cat })
+  Object.keys(timeExpressionAllowedTenses || {}).forEach(function (catId) {
+    assert.ok(categoryByIdCheck[catId], 'timeExpressionAllowedTenses references unknown category: ' + catId)
+  })
+  Object.keys(timeExpressionForbidden || {}).forEach(function (catId) {
+    assert.ok(categoryByIdCheck[catId], 'timeExpressionForbidden references unknown category: ' + catId)
+  })
+
   timeExpressionCategories.forEach(function (cat) {
+    assert.ok(Array.isArray(timeExpressionAllowedTenses[cat.id]), cat.id + ' missing in timeExpressionAllowedTenses')
     cat.expressions.forEach(function (expr) {
       assert.equal(seenText[expr], undefined, 'duplicate expression: ' + expr)
       seenText[expr] = cat.id
@@ -172,16 +187,22 @@ check('time expression data references only known ids and has no duplicates', fu
       assert.ok(cat.expressions.indexOf(expr) !== -1, cat.id + '.midExpressions lists unknown expression: ' + expr)
     })
 
-    ;(cat.allowedTenses || []).forEach(function (tenseId) {
+    ;((timeExpressionAllowedTenses && timeExpressionAllowedTenses[cat.id]) || cat.allowedTenses || []).forEach(function (tenseId) {
       assert.ok(tenseIds.indexOf(tenseId) !== -1, cat.id + ' prefers unknown tense: ' + tenseId)
     })
 
-    ;['allowedVerbs', 'excludedVerbs'].forEach(function (field) {
-      Object.keys(cat[field] || {}).forEach(function (tenseId) {
-        assert.ok(tenseIds.indexOf(tenseId) !== -1, cat.id + '.' + field + ' uses unknown tense: ' + tenseId)
-        ;(cat[field][tenseId] || []).forEach(function (verbId) {
-          assert.ok(verbIds.indexOf(verbId) !== -1, cat.id + '.' + field + '[' + tenseId + '] uses unknown verb: ' + verbId)
-        })
+    Object.keys(cat.allowedVerbs || {}).forEach(function (tenseId) {
+      assert.ok(tenseIds.indexOf(tenseId) !== -1, cat.id + '.allowedVerbs uses unknown tense: ' + tenseId)
+      ;(cat.allowedVerbs[tenseId] || []).forEach(function (verbId) {
+        assert.ok(verbIds.indexOf(verbId) !== -1, cat.id + '.allowedVerbs[' + tenseId + '] uses unknown verb: ' + verbId)
+      })
+    })
+
+    var forbidden = (timeExpressionForbidden && timeExpressionForbidden[cat.id]) || {}
+    Object.keys(forbidden.excludedVerbs || {}).forEach(function (tenseId) {
+      assert.ok(tenseIds.indexOf(tenseId) !== -1, cat.id + '.excludedVerbs uses unknown tense: ' + tenseId)
+      ;(forbidden.excludedVerbs[tenseId] || []).forEach(function (verbId) {
+        assert.ok(verbIds.indexOf(verbId) !== -1, cat.id + '.excludedVerbs[' + tenseId + '] uses unknown verb: ' + verbId)
       })
     })
   })
@@ -189,6 +210,132 @@ check('time expression data references only known ids and has no duplicates', fu
   timeExpressions.forEach(function (item) {
     assert.equal(seenId[item.id], undefined, 'duplicate expression id: ' + item.id)
     seenId[item.id] = true
+  })
+})
+
+check('timeExpressionRules uses only known category ids and expression slugs', function () {
+  var categoryById = {}
+  timeExpressionCategories.forEach(function (cat) { categoryById[cat.id] = cat })
+  var tenseIds = tenses.map(function (item) { return item.id })
+  var verbIds = {}
+  verbs.forEach(function (v) { verbIds[v.id] = true })
+  var durationCategoryIds = {}
+  durationCategories.forEach(function (c) { durationCategoryIds[c.id] = true })
+  var durationIds = {}
+  durationsList.forEach(function (d) { durationIds[d.id] = true })
+
+  function assertKnownVerbs(list, path) {
+    ;(list || []).forEach(function (id) {
+      assert.ok(verbIds[id], path + ' references unknown verb: ' + id)
+    })
+  }
+  function assertKnownDurationCategories(list, path) {
+    ;(list || []).forEach(function (id) {
+      assert.ok(durationCategoryIds[id], path + ' references unknown duration category: ' + id)
+    })
+  }
+  function assertKnownDurationIds(list, path) {
+    ;(list || []).forEach(function (id) {
+      assert.ok(durationIds[id], path + ' references unknown duration id: ' + id)
+    })
+  }
+  function validateRuleBlock(block, path) {
+    var allowedKeys = { appliesTo: true, duration: true, complement: true }
+    Object.keys(block || {}).forEach(function (k) {
+      assert.ok(allowedKeys[k], path + ' has unknown key: ' + k)
+    })
+
+    if (block.appliesTo) {
+      var a = block.appliesTo
+      Object.keys(a).forEach(function (k) {
+        assert.ok(k === 'verbs' || k === 'notVerbs', path + '.appliesTo has unknown key: ' + k)
+      })
+      assertKnownVerbs(a.verbs, path + '.appliesTo.verbs')
+      assertKnownVerbs(a.notVerbs, path + '.appliesTo.notVerbs')
+    }
+
+    if (block.duration) {
+      var d = block.duration
+      Object.keys(d).forEach(function (k) {
+        assert.ok(k === 'compatible' || k === 'excludeIds' || k === 'order', path + '.duration has unknown key: ' + k)
+      })
+      if (d.compatible !== undefined) {
+        if (d.compatible === true || d.compatible === false) {
+          // ok
+        } else {
+          assert.equal(typeof d.compatible, 'object', path + '.duration.compatible must be true/false/object')
+          Object.keys(d.compatible || {}).forEach(function (k) {
+            assert.ok(k === 'categories' || k === 'categoriesVerb', path + '.duration.compatible has unknown key: ' + k)
+          })
+          assertKnownDurationCategories(d.compatible.categories, path + '.duration.compatible.categories')
+          if (d.compatible.categoriesVerb !== undefined) {
+            assert.equal(typeof d.compatible.categoriesVerb, 'object', path + '.duration.compatible.categoriesVerb must be an object')
+            Object.keys(d.compatible.categoriesVerb).forEach(function (verbId) {
+              assert.ok(verbIds[verbId], path + '.duration.compatible.categoriesVerb references unknown verb: ' + verbId)
+              assertKnownDurationCategories(d.compatible.categoriesVerb[verbId], path + '.duration.compatible.categoriesVerb.' + verbId)
+            })
+          }
+        }
+      }
+      if (d.excludeIds !== undefined) {
+        assert.ok(Array.isArray(d.excludeIds), path + '.duration.excludeIds must be an array')
+        assertKnownDurationIds(d.excludeIds, path + '.duration.excludeIds')
+      }
+      if (d.order) {
+        Object.keys(d.order).forEach(function (k) {
+          assert.ok(k === 'after' || k === 'either', path + '.duration.order has unknown key: ' + k)
+        })
+        ;['after', 'either'].forEach(function (k) {
+          var v = d.order[k]
+          if (v === undefined) return
+          if (v === true) return
+          assert.ok(Array.isArray(v), path + '.duration.order.' + k + ' must be true or array')
+          assertKnownDurationCategories(v, path + '.duration.order.' + k)
+        })
+      }
+    }
+
+    if (block.complement) {
+      var c = block.complement
+      Object.keys(c).forEach(function (k) {
+        assert.ok(k === 'required', path + '.complement has unknown key: ' + k)
+      })
+      if (c.required !== undefined) {
+        assert.equal(typeof c.required, 'object', path + '.complement.required must be an object')
+        Object.keys(c.required).forEach(function (k) {
+          assert.ok(k === 'all' || k === 'verbs' || k === 'notVerbs', path + '.complement.required has unknown key: ' + k)
+        })
+        if (c.required.all !== undefined) assert.equal(c.required.all, true, path + '.complement.required.all must be true')
+        assertKnownVerbs(c.required.verbs, path + '.complement.required.verbs')
+        assertKnownVerbs(c.required.notVerbs, path + '.complement.required.notVerbs')
+      }
+    }
+  }
+
+  Object.keys(timeExpressionRules).forEach(function (catId) {
+    var cat = categoryById[catId]
+    assert.ok(cat, 'timeExpressionRules references unknown category: ' + catId)
+    var validSlugs = {}
+    ;(cat.expressions || []).forEach(function (expr) {
+      validSlugs[String(expr).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')] = true
+    })
+    var catRules = timeExpressionRules[catId] || {}
+    Object.keys(catRules).forEach(function (key) {
+      if (key === 'expressions') {
+        var scopes = catRules[key] || {}
+        Object.keys(scopes).forEach(function (scope) {
+          assert.ok(scope === 'global' || tenseIds.indexOf(scope) !== -1, catId + '.expressions has unknown scope: ' + scope)
+          validateRuleBlock(scopes[scope] || {}, catId + '.expressions.' + scope)
+        })
+        return
+      }
+      assert.ok(validSlugs[key], catId + ' has unknown expression override key (expected slug, no orphan): ' + key)
+      var scopes2 = catRules[key] || {}
+      Object.keys(scopes2).forEach(function (scope) {
+        assert.ok(scope === 'global' || tenseIds.indexOf(scope) !== -1, catId + '.' + key + ' has unknown scope: ' + scope)
+        validateRuleBlock(scopes2[scope] || {}, catId + '.' + key + '.' + scope)
+      })
+    })
   })
 })
 
@@ -395,7 +542,7 @@ check('timesForVerb does not leak times from other tenses when tense has limited
   }
 })
 
-check('durationAfterTime: at_night places duration after time expression for listed duration categories', function () {
+check('durationEitherOrder: at_night allows both orders for listed duration categories (default after)', function () {
   var result = buildSentence(
     'simple_past',
     getSubject('you'),
@@ -406,6 +553,40 @@ check('durationAfterTime: at_night places duration after time expression for lis
     'at night',
     null,
     'for three days'
+  )
+  assert.equal(result.text, 'You studied Indonesian at night for three days.')
+  assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'at night', 'for three days'])
+})
+
+check('durationEitherOrder: at_night explicit duration_time order', function () {
+  var result = buildSentence(
+    'simple_past',
+    getSubject('you'),
+    getVerb('study'),
+    getTime('at_night'),
+    'affirmative',
+    { id: 'indonesian', text: 'Indonesian' },
+    'at night',
+    null,
+    'for three days',
+    'duration_time'
+  )
+  assert.equal(result.text, 'You studied Indonesian for three days at night.')
+  assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'for three days', 'at night'])
+})
+
+check('durationEitherOrder: at_night explicit time_duration order', function () {
+  var result = buildSentence(
+    'simple_past',
+    getSubject('you'),
+    getVerb('study'),
+    getTime('at_night'),
+    'affirmative',
+    { id: 'indonesian', text: 'Indonesian' },
+    'at night',
+    null,
+    'for three days',
+    'time_duration'
   )
   assert.equal(result.text, 'You studied Indonesian at night for three days.')
   assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'at night', 'for three days'])
@@ -441,6 +622,76 @@ check('durationAfterTime: default order keeps duration before time for other exp
   )
   assert.equal(result.text, 'You studied Indonesian for three days last week.')
   assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'for three days', 'last week'])
+})
+
+check('evaluateSentence accepts durationEitherOrder default order (time + duration)', function () {
+  var result = evaluateSentence(
+    'simple_past',
+    getSubject('you'),
+    getVerb('study'),
+    getTime('at_night'),
+    'You studied Indonesian at night for three days.',
+    'affirmative',
+    { id: 'indonesian', text: 'Indonesian' },
+    'at night',
+    null,
+    'for three days'
+  )
+  assert.equal(result.grammatical, true)
+  assert.equal(result.expected, 'You studied Indonesian at night for three days.')
+})
+
+check('evaluateSentence accepts durationEitherOrder alternate order (duration + time)', function () {
+  var result = evaluateSentence(
+    'simple_past',
+    getSubject('you'),
+    getVerb('study'),
+    getTime('at_night'),
+    'You studied Indonesian for three days at night.',
+    'affirmative',
+    { id: 'indonesian', text: 'Indonesian' },
+    'at night',
+    null,
+    'for three days'
+  )
+  assert.equal(result.grammatical, true)
+  assert.equal(result.expected, 'You studied Indonesian for three days at night.')
+})
+
+check('generateSentenceBatch emits both duration orders for durationEitherOrder cases', function () {
+  var batch = generateSentenceBatch({
+    tenseId: 'simple_past',
+    subjectId: 'you',
+    verbId: 'study',
+    polarity: 'affirmative',
+    count: 999999,
+    randomFn: function () { return 0 }
+  })
+  var matches = batch.items.filter(function (item) {
+    return item.timeId === 'at_night' && item.timeText === 'at night' && item.complementId === 'language__indonesian' && item.durationId === 'for_three_days'
+  })
+  var texts = matches.map(function (item) { return item.text })
+  assert.equal(texts.indexOf('You studied Indonesian at night for three days.') !== -1, true)
+  assert.equal(texts.indexOf('You studied Indonesian for three days at night.') !== -1, true)
+  var orders = matches.map(function (item) { return item.durationOrder }).sort()
+  assert.deepEqual(orders, ['duration_time', 'time_duration'])
+})
+
+check('generateSentenceBatch keeps single order for non-either duration cases', function () {
+  var batch = generateSentenceBatch({
+    tenseId: 'simple_past',
+    subjectId: 'you',
+    verbId: 'study',
+    polarity: 'affirmative',
+    count: 999999,
+    randomFn: function () { return 0 }
+  })
+  var matches = batch.items.filter(function (item) {
+    return item.timeId === 'last_week' && item.timeText === 'last week' && item.complementId === 'language__indonesian' && item.durationId === 'for_several_hours'
+  })
+  var texts = matches.map(function (item) { return item.text })
+  assert.deepEqual(texts, ['You studied Indonesian for several hours last week.'])
+  assert.deepEqual(matches.map(function (item) { return item.durationOrder }), ['default'])
 })
 
 console.log('\n' + passed + ' tests passed.')
