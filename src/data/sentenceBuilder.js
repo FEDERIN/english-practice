@@ -1,4 +1,6 @@
 import { timeExpressionCategories } from './timeExpressionCategories.js'
+import { timeExpressionAllowedTenses } from './timeExpressionTenses.js'
+import { timeExpressionForbidden } from './timeExpressionForbidden.js'
 import { timeExpressionRules as timeExpressionRulesByCategory } from './timeExpressionRules.js'
 import { durations as durationsList, durationCategories } from './durations.js'
 export { verbs } from './verbs.js'
@@ -33,6 +35,29 @@ function slugify(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 }
 
+function mergeRuleBlock(base, override) {
+  if (!base) return override ? Object.assign({}, override) : {}
+  if (!override) return Object.assign({}, base)
+  var out = Object.assign({}, base)
+  Object.keys(override).forEach(function (k) {
+    out[k] = override[k]
+  })
+  return out
+}
+
+function mergeExpressionRules(defaultRules, specificRules) {
+  if (!defaultRules) return specificRules || {}
+  if (!specificRules) return defaultRules
+  var out = {}
+  Object.keys(defaultRules).forEach(function (scope) {
+    out[scope] = mergeRuleBlock(defaultRules[scope], null)
+  })
+  Object.keys(specificRules).forEach(function (scope) {
+    out[scope] = mergeRuleBlock(defaultRules[scope], specificRules[scope])
+  })
+  return out
+}
+
 export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
   return cat.expressions.map(function (expr) {
     var exprId = slugify(expr)
@@ -48,26 +73,24 @@ export var timeExpressions = timeExpressionCategories.flatMap(function (cat) {
       var defaultRules = (catRules.expressions && typeof catRules.expressions === 'object' && !Array.isArray(catRules.expressions))
         ? catRules.expressions
         : null
-      var specificRules = null
-      Object.keys(catRules).forEach(function (key) {
-        if (key === 'expressions') return
-        if (key === expr || key === exprId) {
-          specificRules = catRules[key]
-        }
-      })
-      // Specific rule replaces the default entirely; default applies only when no specific rule exists.
-      exprRules = specificRules || defaultRules || {}
+      // Overrides are keyed by expressionId (slug) only.
+      var specificRules = (exprId && exprId !== 'expressions') ? (catRules[exprId] || null) : null
+      // Specific rule merges over the default (specific fields/scopes win).
+      // This lets overrides declare only what changes.
+      exprRules = mergeExpressionRules(defaultRules, specificRules)
     }
+    var allowedTenses = (timeExpressionAllowedTenses && timeExpressionAllowedTenses[cat.id]) || cat.allowedTenses || []
+    var forbidden = (timeExpressionForbidden && timeExpressionForbidden[cat.id]) || {}
     return {
       id: exprId,
       text: expr,
-      allowedTenses: cat.allowedTenses || [],
+      allowedTenses: allowedTenses,
       note: cat.note || '',
       context: cat.context || '',
       allowedVerbs: cat.allowedVerbs || {},
       // Negative filter: verbs listed for a tense are hidden for this
       // expression. Use it when fewer verbs need excluding than including.
-      excludedVerbs: cat.excludedVerbs || {},
+      excludedVerbs: forbidden.excludedVerbs || cat.excludedVerbs || {},
       allowedTensesVerbs: allowedTensesVerbs,
       categoryId: cat.id,
       // Mid-position adverbs (e.g. "currently") go after the auxiliary and
@@ -682,7 +705,36 @@ function midPieces(phrase, adv) {
   return [adv, phrase]
 }
 
-export function buildSentence(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration) {
+export function resolveDurationOrder(time, tenseId, durationId, durationCategoryId, durationText) {
+  if (!time || !time.expressionRules) return 'before'
+  var er = time.expressionRules
+  function pickOrder(propNew) {
+    var block = er[tenseId] || {}
+    var blockGlobal = er.global || {}
+    var v = block.duration && block.duration.order ? block.duration.order[propNew] : undefined
+    if (v === undefined) v = blockGlobal.duration && blockGlobal.duration.order ? blockGlobal.duration.order[propNew] : undefined
+    return v
+  }
+  var resolvedCategoryId = durationCategoryId || null
+  if (!resolvedCategoryId && (durationId || durationText)) {
+    for (var dr = 0; dr < durationsList.length; dr++) {
+      var d = durationsList[dr]
+      if ((durationId && d.id === durationId) || (durationText && d.text === durationText)) {
+        resolvedCategoryId = d.categoryId || d.category || null
+        break
+      }
+    }
+  }
+  var eitherRule = pickOrder('either')
+  if (eitherRule === true) return 'either'
+  if (Array.isArray(eitherRule) && resolvedCategoryId && eitherRule.indexOf(resolvedCategoryId) !== -1) return 'either'
+  var afterRule = pickOrder('after')
+  if (afterRule === true) return 'after'
+  if (Array.isArray(afterRule) && resolvedCategoryId && afterRule.indexOf(resolvedCategoryId) !== -1) return 'after'
+  return 'before'
+}
+
+export function buildSentence(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration, durationOrder) {
   polarity = polarity || "affirmative";
   complement = complement && complement.id !== 'none' ? complement.text : '';
   var middle = verbPhrase(tenseId, subject, verb);
@@ -699,26 +751,29 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
   var endText = midTime ? '' : resolvedTimeText
   var resolvedDuration = duration ? String(duration).trim() : ''
   if (resolvedDuration === 'none') resolvedDuration = ''
-  var durationAfterTime = false
-  if (time && time.expressionRules) {
-    var er = time.expressionRules
-    var durationAfterTimeRule = (er[tenseId] && er[tenseId].durationAfterTime) || (er.global && er.global.durationAfterTime) || false
-    if (durationAfterTimeRule === true) {
-      durationAfterTime = true
-    } else if (Array.isArray(durationAfterTimeRule) && resolvedDuration) {
-      var durationObj = null
-      for (var dr = 0; dr < durationsList.length; dr++) {
-        if (durationsList[dr].id === resolvedDuration || durationsList[dr].text === resolvedDuration) {
-          durationObj = durationsList[dr]
-          break
-        }
+  var durationObj = null
+  if (resolvedDuration) {
+    for (var dr = 0; dr < durationsList.length; dr++) {
+      if (durationsList[dr].id === resolvedDuration || durationsList[dr].text === resolvedDuration) {
+        durationObj = durationsList[dr]
+        break
       }
-      var durationCategoryId = durationObj && (durationObj.categoryId || durationObj.category)
-      durationAfterTime = !!(durationCategoryId && durationAfterTimeRule.indexOf(durationCategoryId) !== -1)
     }
   }
+  var durationCategoryId = durationObj && (durationObj.categoryId || durationObj.category)
+  var orderMode = resolveDurationOrder(time, tenseId, durationObj ? durationObj.id : null, durationCategoryId, resolvedDuration)
+  var useAfter = false
+  if (orderMode === 'after') useAfter = true
+  else if (orderMode === 'either') {
+    if (durationOrder === 'duration_time' || durationOrder === 'before') useAfter = false
+    else if (durationOrder === 'time_duration' || durationOrder === 'after') useAfter = true
+    else useAfter = true // default for either preserves previous at_night default (time then duration)
+  } else {
+    useAfter = false
+  }
+
   var tailParts = []
-  if (durationAfterTime && resolvedDuration && endText) {
+  if (useAfter && resolvedDuration && endText) {
     tailParts = [endText, resolvedDuration]
   } else {
     if (resolvedDuration) tailParts.push(resolvedDuration)
@@ -949,11 +1004,29 @@ function firstDifference(expected, typed) {
 export function evaluateSentence(tenseId, subject, verb, time, userSentence, polarity, complement, timeText, infinitiveVerb, duration) {
   polarity = polarity || "affirmative"
   var tense = getTense(tenseId) || tenses[0]
+  var durationObj = duration ? getDurationByText(duration) : null
+  var durationCategoryId = durationObj && (durationObj.categoryId || durationObj.category)
+  var orderMode = resolveDurationOrder(time, tenseId, durationObj ? durationObj.id : null, durationCategoryId, duration)
   var built = buildSentence(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration)
   var expected = built.text
   var expectedCanonical = clean(expected)
   var typedCanonical = canonicalVariants(userSentence)
   var grammatical = typedCanonical.indexOf(expectedCanonical) !== -1
+
+  if (!grammatical && orderMode === 'either' && duration) {
+    var altOrders = ['time_duration', 'duration_time']
+    for (var ao = 0; ao < altOrders.length; ao++) {
+      var altBuilt = buildSentence(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration, altOrders[ao])
+      var altCanonical = clean(altBuilt.text)
+      if (typedCanonical.indexOf(altCanonical) !== -1) {
+        built = altBuilt
+        expected = altBuilt.text
+        expectedCanonical = altCanonical
+        grammatical = true
+        break
+      }
+    }
+  }
 
   var natural = true
   var naturalMessage = 'This combination sounds natural in English.'
@@ -995,7 +1068,6 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
 
   // Duration naturalness: the selected tense must be in the duration's
   // allowedTenses list for the combination to sound natural.
-  var durationObj = duration ? getDurationByText(duration) : null
   if (durationObj && Array.isArray(durationObj.allowedTenses) && durationObj.allowedTenses.length) {
     if (durationObj.allowedTenses.indexOf(tenseId) === -1) {
       natural = false

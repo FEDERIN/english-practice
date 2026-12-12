@@ -6,21 +6,22 @@
 function ruleAppliesToVerb(ruleBlock, verbId) {
   if (!ruleBlock) return false
   if (!verbId) return true
-  if (Array.isArray(ruleBlock.excludedVerbs) && ruleBlock.excludedVerbs.indexOf(verbId) !== -1) return false
-  if (Array.isArray(ruleBlock.allowedVerbs) && ruleBlock.allowedVerbs.length && ruleBlock.allowedVerbs.indexOf(verbId) === -1) return false
+  var scope = ruleBlock.appliesTo
+  var notVerbs = scope && Array.isArray(scope.notVerbs) ? scope.notVerbs : null
+  var onlyVerbs = scope && Array.isArray(scope.verbs) ? scope.verbs : null
+  if (notVerbs && notVerbs.indexOf(verbId) !== -1) return false
+  if (onlyVerbs && onlyVerbs.length && onlyVerbs.indexOf(verbId) === -1) return false
   return true
 }
 
 function requiresComplementApplies(ruleBlock, verbId) {
-  var rc = ruleBlock && ruleBlock.requiresComplement
-  if (!rc) return false
-  if (rc === true) return ruleAppliesToVerb(ruleBlock, verbId)
-  if (typeof rc === 'object') {
-    if (rc.enabled === false) return false
-    if (Array.isArray(rc.allowedVerbs)) return rc.allowedVerbs.indexOf(verbId) !== -1
-    if (Array.isArray(rc.excludedVerbs)) return rc.excludedVerbs.indexOf(verbId) === -1
-    return ruleAppliesToVerb(ruleBlock, verbId)
-  }
+  var rc = ruleBlock && ruleBlock.complement && ruleBlock.complement.required
+  if (!rc || typeof rc !== 'object') return false
+  if (rc.all === true) return ruleAppliesToVerb(ruleBlock, verbId)
+  var onlyVerbs = Array.isArray(rc.verbs) ? rc.verbs : null
+  var notVerbs = Array.isArray(rc.notVerbs) ? rc.notVerbs : null
+  if (onlyVerbs) return onlyVerbs.indexOf(verbId) !== -1
+  if (notVerbs) return notVerbs.indexOf(verbId) === -1
   return false
 }
 
@@ -36,20 +37,35 @@ function isDurationBlockedByRule(rulesBlock, durationId, durationCategoryId, ver
   if (!rulesBlock) return false
   if (!ruleAppliesToVerb(rulesBlock, verbId)) return false
   var hasSpecificDuration = !!(durationId && durationId !== 'none')
-  if (rulesBlock.notCompatibleWithDuration) {
-    // Blanket rule: incompatible with any duration. If no specific duration
-    // was provided, treat as blocked (general incompatibility question).
+  var durationRule = rulesBlock.duration
+  if (!durationRule) return false
+
+  var compatible = durationRule.compatible
+  if (compatible === false) {
     return hasSpecificDuration || durationId === undefined || durationId === null
   }
-  if (Array.isArray(rulesBlock.notCompatibleWithDurationCategories) && durationCategoryId && hasSpecificDuration) {
-    if (rulesBlock.notCompatibleWithDurationCategories.indexOf(durationCategoryId) !== -1) return true
+
+  if (compatible && typeof compatible === 'object') {
+    var allowedCategories = null
+    if (compatible.categoriesVerb && verbId && Object.prototype.hasOwnProperty.call(compatible.categoriesVerb, verbId)) {
+      allowedCategories = compatible.categoriesVerb[verbId]
+    } else if (Array.isArray(compatible.categories)) {
+      allowedCategories = compatible.categories
+    }
+    if (Array.isArray(allowedCategories)) {
+      if (allowedCategories.length === 0) {
+        return hasSpecificDuration || durationId === undefined || durationId === null
+      }
+      if (durationCategoryId && hasSpecificDuration) {
+        if (allowedCategories.indexOf(durationCategoryId) === -1) return true
+      }
+    }
   }
-  var blockedDurationIds = rulesBlock.notCompatibleWithDurationIds
-    || rulesBlock.notCompatibleWithDurationExpressionIds
-    || rulesBlock.notCompatibleWithDurationExpresionId
-  if (Array.isArray(blockedDurationIds) && durationId && hasSpecificDuration) {
-    if (blockedDurationIds.indexOf(durationId) !== -1) return true
+
+  if (Array.isArray(durationRule.excludeIds) && durationId && hasSpecificDuration) {
+    if (durationRule.excludeIds.indexOf(durationId) !== -1) return true
   }
+
   return false
 }
 
