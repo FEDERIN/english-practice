@@ -1,7 +1,7 @@
-import { verbs, timeExpressions, getTime, randomCombination, timesForVerb } from '../data/sentenceBuilder.js'
+import { verbs, timeExpressions, getTime, randomCombination, timesForVerb, thirdPersonForm, ingForm } from '../data/sentenceBuilder.js'
 import { durations as durationsList } from '../data/durations.js'
 import { VERB_CAP } from '../data/pickerCaps.js'
-import { requiresComplementFor, applyExpressionRules, applyDurationRules, applyComplementTimeRules, isTimeCompatibleWithComplement, applyComplementDurationRules, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement } from './builderRules.js'
+import { requiresComplementFor, applyExpressionRules, applyDurationRules, applyComplementTimeRules, isTimeCompatibleWithComplement, applyComplementDurationRules, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity } from './builderRules.js'
 import { shuffleVerbs, shuffleTimes } from './builderPickers.js'
 import { generateSentenceBatch, sentenceBatchToTxt, sentenceBatchToJson } from '../utils/generateSentenceBatch.js'
 
@@ -32,6 +32,7 @@ export function useBuilderActions(params) {
   var availableVerbs = params.availableVerbs
   var availableComplements = params.availableComplements
   var polarity = params.polarity
+  var selectedVerbLevels = params.selectedVerbLevels
   var generatedBatch = params.generatedBatch
 
   var setTenseId = params.setTenseId
@@ -88,7 +89,7 @@ export function useBuilderActions(params) {
 
   function reset(tenseToUse) {
     setTenseId(tenseToUse)
-    var combo = randomCombination(tenseToUse)
+    var combo = randomCombination(tenseToUse, selectedVerbLevels)
     combo.timeId = null
     combo.timeText = ''
     combo.durationId = 'none'
@@ -121,16 +122,21 @@ export function useBuilderActions(params) {
     next[part] = id
     if (part === 'timeId') {
       next.timeText = text || ''
+      var selectedTimeObj = getTime(id)
+      if (selectedTimeObj && !isTimeCompatibleWithPolarity(selectedTimeObj, tenseId, polarity)) {
+        setRuleNotice('This time expression is not compatible with the selected polarity.')
+        return
+      }
     }
     if (part === 'verbId') {
       next.complementId = 'none'
       next.durationId = 'none'
       next.timeId = 'none'
       var sel = verbs.filter(function (v) { return v.id === id })[0]
-      if (sel && displayedVerbs.indexOf(sel) === -1) {
+      if (sel && !displayedVerbs.some(function (d) { return d.id === sel.id })) {
         var deduped = displayedVerbs.slice()
         if (deduped.length >= VERB_CAP) deduped.pop()
-        deduped.push(sel)
+        deduped.push(Object.assign({}, sel, { third: thirdPersonForm(sel), ing: ingForm(sel) }))
         setDisplayedVerbs(deduped)
       }
       var selVerb = verbs.filter(function (v) { return v.id === id })[0]
@@ -141,10 +147,10 @@ export function useBuilderActions(params) {
     }
     if (part === 'infinitiveVerbId') {
       var selInf = verbs.filter(function (v) { return v.id === id })[0]
-      if (selInf && displayedInfinitiveVerbs.indexOf(selInf) === -1) {
+      if (selInf && !displayedInfinitiveVerbs.some(function (d) { return d.id === selInf.id })) {
         var dedupedInf = displayedInfinitiveVerbs.slice()
         if (dedupedInf.length >= VERB_CAP) dedupedInf.pop()
-        dedupedInf.push(selInf)
+        dedupedInf.push(Object.assign({}, selInf, { third: thirdPersonForm(selInf), ing: ingForm(selInf) }))
         setDisplayedInfinitiveVerbs(dedupedInf)
       }
     }
@@ -193,7 +199,8 @@ export function useBuilderActions(params) {
             updated.durationId,
             durationObjForTimeRef.categoryId || null,
             nextVerbId,
-            updatedComplementObj
+            updatedComplementObj,
+            polarity
           )
           if (pickedTime) {
             updated.timeId = pickedTime.id
@@ -260,6 +267,7 @@ export function useBuilderActions(params) {
       verbId: activeCombination.verbId,
       infinitiveVerbId: activeCombination.infinitiveVerbId || null,
       count: 100,
+      selectedVerbLevels: selectedVerbLevels,
     })
     if (typeof setGeneratedBatch === 'function') setGeneratedBatch(result)
     return result

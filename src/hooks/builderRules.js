@@ -33,6 +33,22 @@ export function requiresComplementFor(time, tenseId, verbId) {
   return false
 }
 
+export function isTimeCompatibleWithPolarity(time, tenseId, polarity) {
+  var rules = getExpressionRules(time)
+  if (!rules || !polarity) return true
+  function allowedBy(block) {
+    if (!block || !block.polarity) return null
+    if (!Array.isArray(block.polarity) || block.polarity.length === 0) return null
+    return block.polarity.indexOf(polarity) !== -1
+  }
+  var tenseBlock = tenseId ? rules[tenseId] : null
+  var tenseAllowed = allowedBy(tenseBlock)
+  if (tenseAllowed !== null) return tenseAllowed
+  var globalAllowed = allowedBy(rules.global)
+  if (globalAllowed !== null) return globalAllowed
+  return true
+}
+
 function isDurationBlockedByRule(rulesBlock, durationId, durationCategoryId, verbId) {
   if (!rulesBlock) return false
   if (!ruleAppliesToVerb(rulesBlock, verbId)) return false
@@ -149,12 +165,13 @@ export function isDurationTimeReferenceSatisfied(duration, tenseId, timeId) {
   return !!(timeId && timeId !== 'none')
 }
 
-export function pickTimeForDurationRequirement(availableTimes, allTimesForTense, tenseId, durationId, durationCategoryId, verbId, complement) {
+export function pickTimeForDurationRequirement(availableTimes, allTimesForTense, tenseId, durationId, durationCategoryId, verbId, complement, polarity) {
   function isOk(t) {
     if (!t) return false
     if (tenseId && Array.isArray(t.allowedTenses) && t.allowedTenses.indexOf(tenseId) === -1) return false
     if (complement && !isTimeCompatibleWithComplement(complement, t)) return false
     if (!isDurationCompatibleWithTime(t, tenseId, durationId, durationCategoryId, verbId)) return false
+    if (polarity && !isTimeCompatibleWithPolarity(t, tenseId, polarity)) return false
     return true
   }
   var available = availableTimes || []

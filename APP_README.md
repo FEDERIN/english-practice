@@ -57,7 +57,7 @@ Edit `src/data/content.js`:
 Edit `src/data/sentenceBuilder.js` to extend the Sentence Builder:
 
 - `subjects` — allowed subjects, with their `am/is/are`, `was/were` and `have/has` forms.
-- `verbs` — base, third-person, `-ing`, past and participle forms (`src/data/verbs.js`).
+- `verbs` — base, past and participle forms (`src/data/verbs.js`); third-person singular and `-ing` are derived on demand from `base`.
 - `timeExpressions` — each one lists `allowedTenses` tense ids plus a short `note`. This is what drives the offline naturalness check.
 - `allowedVerbs` (in `src/data/timeExpressionCategories.js`) — per-tense allow-list: when a verb is listed for a tense, that expression only appears for those verbs.
 - `excludedVerbs` (same file) — per-tense deny-list: verbs listed here are removed for that expression. Use it when fewer verbs need excluding than including. Both filters can be combined; exclusions are applied after the allow-list.

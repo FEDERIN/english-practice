@@ -11,6 +11,7 @@ import {
   applyComplementDurationRules,
   isDurationTimeReferenceSatisfied,
   pickTimeForDurationRequirement,
+  isTimeCompatibleWithPolarity,
 } from '../src/hooks/builderRules.js'
 import { deriveBuilderState, sameCombination } from '../src/hooks/builderDerived.js'
 
@@ -30,6 +31,24 @@ check('requiresComplementFor detects global and tense-specific rules', function 
   assert.equal(requiresComplementFor(tenseTime, 'present_simple'), true)
   assert.equal(requiresComplementFor(tenseTime, 'past_simple'), false)
   assert.equal(requiresComplementFor({ id: 'none' }, 'present_simple'), false)
+})
+
+check('isTimeCompatibleWithPolarity respects expressionRules polarity', function () {
+  var yetLike = { expressionRules: { global: { polarity: ['negative', 'question'] } } }
+  assert.equal(isTimeCompatibleWithPolarity(yetLike, 'present_perfect', 'negative'), true)
+  assert.equal(isTimeCompatibleWithPolarity(yetLike, 'present_perfect', 'question'), true)
+  assert.equal(isTimeCompatibleWithPolarity(yetLike, 'present_perfect', 'affirmative'), false)
+  assert.equal(isTimeCompatibleWithPolarity(yetLike, 'present_perfect', 'question_negative'), false)
+  assert.equal(isTimeCompatibleWithPolarity({ id: 'today' }, 'present_perfect', 'affirmative'), true)
+})
+
+check('deriveBuilderState clears time incompatible with polarity', function () {
+  var out = deriveBuilderState({
+    tenseId: 'present_perfect',
+    polarity: 'affirmative',
+    combination: { subjectId: 'i', verbId: 'study', timeId: 'yet', timeText: 'yet', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.equal(out.combination.timeId, null)
 })
 
 check('applyExpressionRules clears duration when not compatible (global)', function () {

@@ -36,8 +36,7 @@ export const timeExpressionAllowedTenses = {
   ],
   "yearly_frequency": [
     "present_simple",
-    "simple_past",
-    "past_continuous"
+    "simple_past"
   ],
   "once_daily": [
     "present_simple"

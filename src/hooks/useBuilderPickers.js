@@ -52,6 +52,12 @@ export function useBuilderPickers(params) {
   var availableComplementsKey = listKey(availableComplements)
   var availableDurationsKey = listKey(availableDurations)
   var availableInfinitiveVerbsKey = listKey(availableInfinitiveVerbs)
+  var availableVerbsKey = listKey(availableVerbs)
+
+  useEffect(function () {
+    var pool = availableVerbs && availableVerbs.length ? availableVerbs : verbs
+    setDisplayedVerbs(shuffleVerbs(pool, activeCombination && activeCombination.verbId))
+  }, [tenseId, (activeCombination && activeCombination.subjectId), availableVerbsKey])
 
   useEffect(function () {
     setDisplayedTimes(shuffleTimes(availableTimes, activeCombination && activeCombination.timeId, activeCombination && activeCombination.timeText))

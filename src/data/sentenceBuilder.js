@@ -20,6 +20,17 @@ export var complements = [NONE_COMPLEMENT].concat(complementsNew.map(mergeComple
 // Data and evaluator for the Sentence Builder.
 // Everything here is plain JavaScript so it can also run in Node tests.
 
+export var VERB_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+
+export function normalizeVerbLevel(level) {
+  return VERB_LEVELS.indexOf(level) !== -1 ? level : 'A1'
+}
+
+export function isVerbLevelAllowed(verb, selectedLevels) {
+  if (!Array.isArray(selectedLevels) || selectedLevels.length === 0) return true
+  return selectedLevels.indexOf(normalizeVerbLevel(verb && verb.level)) !== -1
+}
+
 export var subjects = [
   { id: 'i', text: 'I', person: 1, plural: false, bePresent: 'am', bePast: 'was', have: 'have' },
   { id: 'you', text: 'You', person: 2, plural: true, bePresent: 'are', bePast: 'were', have: 'have' },
@@ -427,6 +438,17 @@ export function getTime(id) {
   return findById(timeExpressions, id)
 }
 
+export function isVerbCompatibleWithSubject(verb, subjectId) {
+  if (!verb || !subjectId) return true
+  if (Array.isArray(verb.excludedSubjects) && verb.excludedSubjects.indexOf(subjectId) !== -1) return false
+  if (Array.isArray(verb.allowedSubjects) && verb.allowedSubjects.length) return verb.allowedSubjects.indexOf(subjectId) !== -1
+  return true
+}
+
+export function isSubjectCompatibleWithVerb(subjectId, verb) {
+  return isVerbCompatibleWithSubject(verb, subjectId)
+}
+
 export function complementValueId(categoryId, value) {
   return categoryId + '__' + slugify(value)
 }
@@ -651,33 +673,205 @@ function negateAux(aux) {
   return a + " not"
 }
 
+var THIRD_PERSON_IRREGULARS = {
+  have: 'has',
+  be: 'is',
+}
+
+export function thirdPersonForm(verb) {
+  if (!verb) return ''
+  if (verb.modal) return verb.base
+  var base = String(verb.base || '')
+  var parts = base.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  if (Object.prototype.hasOwnProperty.call(THIRD_PERSON_IRREGULARS, head)) {
+    return THIRD_PERSON_IRREGULARS[head] + tail
+  }
+  if (/[^aeiou]y$/i.test(head)) return head.slice(0, -1) + 'ies' + tail
+  if (/(s|sh|ch|x|z|o)$/i.test(head)) return head + 'es' + tail
+  return head + 's' + tail
+}
+
+var ING_IRREGULARS = {
+  be: 'being',
+}
+
+// Doubling/variant that cannot be inferred from spelling alone (stress/dialect).
+var ING_STRESS_DOUBLING_OVERRIDES = {
+  begin: 'beginning',   // be-GIN
+  prefer: 'preferring', // pre-FER
+  submit: 'submitting', // sub-MIT
+}
+
+// Dialect/legacy spelling choices kept explicit (cannot be inferred reliably).
+var ING_VARIANT_OVERRIDES = {
+  travel: 'travelling', // UK spelling used by this dataset; US: traveling
+  // cancel intentionally follows default US form "canceling" in current dataset
+}
+
+// Rare spelling exceptions (prevent wrong silent-e handling, etc.).
+var ING_SPELLING_OVERRIDES = {
+  singe: 'singeing',
+}
+
+export function ingForm(verb) {
+  if (!verb) return ''
+  if (verb.modal) return 'would be liking'
+  var base = String(verb.base || '')
+  var parts = base.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  if (Object.prototype.hasOwnProperty.call(ING_IRREGULARS, head)) return ING_IRREGULARS[head] + tail
+  if (Object.prototype.hasOwnProperty.call(ING_STRESS_DOUBLING_OVERRIDES, head)) return ING_STRESS_DOUBLING_OVERRIDES[head] + tail
+  if (Object.prototype.hasOwnProperty.call(ING_VARIANT_OVERRIDES, head)) return ING_VARIANT_OVERRIDES[head] + tail
+  if (Object.prototype.hasOwnProperty.call(ING_SPELLING_OVERRIDES, head)) return ING_SPELLING_OVERRIDES[head] + tail
+  if (/ie$/i.test(head)) return head.slice(0, -2) + 'ying' + tail
+  if (/[^e]e$/i.test(head) && !/ee$|oe$|ye$/i.test(head)) return head.slice(0, -1) + 'ing' + tail
+  if (/[aeiou]c$/i.test(head)) return head + 'king' + tail
+  if (/^[^aeiou]*[aeiou][^aeiouwxy]$/i.test(head)) return head + head.slice(-1) + 'ing' + tail
+  return head + 'ing' + tail
+}
+
+var PAST_IRREGULARS = {
+  be: 'was',
+  begin: 'began',
+  break: 'broke',
+  buy: 'bought',
+  do: 'did',
+  drink: 'drank',
+  drive: 'drove',
+  eat: 'ate',
+  fly: 'flew',
+  give: 'gave',
+  have: 'had',
+  know: 'knew',
+  leave: 'left',
+  make: 'made',
+  mean: 'meant',
+  meet: 'met',
+  read: 'read',
+  run: 'ran',
+  see: 'saw',
+  sell: 'sold',
+  send: 'sent',
+  sing: 'sang',
+  sleep: 'slept',
+  speak: 'spoke',
+  swim: 'swam',
+  teach: 'taught',
+  tell: 'told',
+  understand: 'understood',
+  write: 'wrote',
+}
+
+var PARTICIPLE_IRREGULARS = {
+  be: 'been',
+  begin: 'begun',
+  break: 'broken',
+  buy: 'bought',
+  do: 'done',
+  drink: 'drunk',
+  drive: 'driven',
+  eat: 'eaten',
+  fly: 'flown',
+  give: 'given',
+  have: 'had',
+  know: 'known',
+  leave: 'left',
+  make: 'made',
+  mean: 'meant',
+  meet: 'met',
+  read: 'read',
+  run: 'run',
+  see: 'seen',
+  sell: 'sold',
+  send: 'sent',
+  sing: 'sung',
+  sleep: 'slept',
+  speak: 'spoken',
+  swim: 'swum',
+  teach: 'taught',
+  tell: 'told',
+  understand: 'understood',
+  write: 'written',
+}
+
+// Doubling/variant that cannot be inferred from spelling alone (stress/dialect).
+var ED_STRESS_DOUBLING_OVERRIDES = {
+  prefer: 'preferred', // pre-FER
+  submit: 'submitted', // sub-MIT
+}
+
+// Dialect/legacy spelling choices kept explicit.
+var ED_VARIANT_OVERRIDES = {
+  travel: 'travelled', // UK spelling used by this dataset; US: traveled
+  // cancel follows US "canceled" in current dataset
+}
+
+function regularEdForm(verb) {
+  var base = String((verb && verb.base) || '')
+  var parts = base.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  if (Object.prototype.hasOwnProperty.call(ED_STRESS_DOUBLING_OVERRIDES, head)) return ED_STRESS_DOUBLING_OVERRIDES[head] + tail
+  if (Object.prototype.hasOwnProperty.call(ED_VARIANT_OVERRIDES, head)) return ED_VARIANT_OVERRIDES[head] + tail
+  if (/e$/i.test(head)) return head + 'd' + tail
+  if (/[^aeiou]y$/i.test(head)) return head.slice(0, -1) + 'ied' + tail
+  if (/[aeiou]c$/i.test(head)) return head + 'ked' + tail
+  if (/^[^aeiou]*[aeiou][^aeiouwxy]$/i.test(head)) return head + head.slice(-1) + 'ed' + tail
+  return head + 'ed' + tail
+}
+
+export function pastForm(verb) {
+  if (!verb) return ''
+  if (verb.modal) return 'would have liked'
+  var base = String(verb.base || '')
+  var parts = base.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  if (Object.prototype.hasOwnProperty.call(PAST_IRREGULARS, head)) return PAST_IRREGULARS[head] + tail
+  return regularEdForm(verb)
+}
+
+export function participleForm(verb) {
+  if (!verb) return ''
+  if (verb.modal) return 'would have liked'
+  var base = String(verb.base || '')
+  var parts = base.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  if (Object.prototype.hasOwnProperty.call(PARTICIPLE_IRREGULARS, head)) return PARTICIPLE_IRREGULARS[head] + tail
+  return regularEdForm(verb)
+}
+
 export function verbPhrase(tenseId, subject, verb) {
   if (verb && verb.modal) return 'would like'
   switch (tenseId) {
     case 'present_simple':
-      return isThirdSingular(subject) ? verb.third : verb.base
+      return isThirdSingular(subject) ? thirdPersonForm(verb) : verb.base
     case 'present_continuous':
-      return subject.bePresent + ' ' + verb.ing
+      return subject.bePresent + ' ' + ingForm(verb)
     case 'simple_past':
-      return verb.past
+      return pastForm(verb)
     case 'past_continuous':
-      return (subject.plural || subject.person === 2 ? 'were' : 'was') + ' ' + verb.ing
+      return (subject.plural || subject.person === 2 ? 'were' : 'was') + ' ' + ingForm(verb)
     case 'present_perfect':
-      return subject.have + ' ' + verb.participle
+      return subject.have + ' ' + participleForm(verb)
     case 'present_perfect_continuous':
-      return subject.have + ' been ' + verb.ing
+      return subject.have + ' been ' + ingForm(verb)
     case 'past_perfect':
-      return 'had ' + verb.participle
+      return 'had ' + participleForm(verb)
     case 'past_perfect_continuous':
-      return 'had been ' + verb.ing
+      return 'had been ' + ingForm(verb)
     case 'simple_future':
       return 'will ' + verb.base
     case 'future_continuous':
-      return 'will be ' + verb.ing
+      return 'will be ' + ingForm(verb)
     case 'future_perfect':
-      return 'will have ' + verb.participle
+      return 'will have ' + participleForm(verb)
     case 'future_perfect_continuous':
-      return 'will have been ' + verb.ing
+      return 'will have been ' + ingForm(verb)
     default:
       return 'will ' + verb.base
   }
@@ -811,19 +1005,19 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
     } else if (tenseId === "present_simple") {
       middle = (isThirdSingular(subject) ? "doesn't" : "don't") + " " + verb.base;
     } else if (tenseId === "present_continuous") {
-      middle = subject.bePresent + " not " + verb.ing;
+      middle = subject.bePresent + " not " + ingForm(verb);
     } else if (tenseId === "simple_past") {
       middle = "didn't " + verb.base;
     } else if (tenseId === "past_continuous") {
-      middle = (subject.plural || subject.person === 2 ? "were" : "was") + " not " + verb.ing;
+      middle = (subject.plural || subject.person === 2 ? "were" : "was") + " not " + ingForm(verb);
     } else if (tenseId === "present_perfect") {
-      middle = (isThirdSingular(subject) ? "hasn't" : "haven't") + " " + verb.participle;
+      middle = (isThirdSingular(subject) ? "hasn't" : "haven't") + " " + participleForm(verb);
     } else if (tenseId === "present_perfect_continuous") {
-      middle = (isThirdSingular(subject) ? "hasn't" : "haven't") + " been " + verb.ing;
+      middle = (isThirdSingular(subject) ? "hasn't" : "haven't") + " been " + ingForm(verb);
     } else if (tenseId === "past_perfect") {
-      middle = "hadn't " + verb.participle;
+      middle = "hadn't " + participleForm(verb);
     } else if (tenseId === "past_perfect_continuous") {
-      middle = "hadn't been " + verb.ing;
+      middle = "hadn't been " + ingForm(verb);
     } else {
       middle = middle.replace("will", "won't");
     }
@@ -1143,7 +1337,7 @@ function buildAiPrompt(tense, built, userSentence, grammatical, natural, natural
   ].join('\n')
 }
 
-export function randomCombination(tenseId) {
+export function randomCombination(tenseId, selectedVerbLevels) {
   var tense = getTense(tenseId) || tenses[0]
   var allowedTensesTimes = timeExpressions.filter(function (item) {
     return item.allowedTenses.indexOf(tense.id) !== -1
@@ -1153,8 +1347,11 @@ export function randomCombination(tenseId) {
   })
   var times = allowedTensesTimes.length ? allowedTensesTimes : (usableTimes.length ? usableTimes : timeExpressions)
   var verbsWithoutRead = verbs.filter(function (item) {
-    return item.id !== 'read'
+    return item.id !== 'read' && isVerbLevelAllowed(item, selectedVerbLevels)
   })
+  if (!verbsWithoutRead.length) {
+    verbsWithoutRead = verbs.filter(function (item) { return item.id !== 'read' })
+  }
 
   var complementPool = complements.filter(function (item) { return item.id !== 'none' })
   function randomComplementId() {
@@ -1178,14 +1375,23 @@ export function randomCombination(tenseId) {
   }
   var chosenTime = Math.random() < 0.3 ? null : times[Math.floor(Math.random() * times.length)]
   var chosenTimeText = chosenTime ? (Array.isArray(chosenTime.text) ? chosenTime.text[Math.floor(Math.random() * chosenTime.text.length)] : chosenTime.text) : ''
-  var chosenVerb = verbsWithoutRead[Math.floor(Math.random() * verbsWithoutRead.length)]
+  var chosenSubject = subjects[Math.floor(Math.random() * subjects.length)]
+  var compatibleVerbs = verbsWithoutRead.filter(function (item) { return isVerbCompatibleWithSubject(item, chosenSubject.id) })
+  if (!compatibleVerbs.length) compatibleVerbs = verbsWithoutRead
+  var chosenVerb = compatibleVerbs[Math.floor(Math.random() * compatibleVerbs.length)]
   var chosenInfinitive = null
   if (chosenVerb.takesInfinitive) {
-    var ivPool = verbs.filter(function (item) { return item.id !== 'read' })
+    var ivPool = verbs.filter(function (item) {
+      return item.id !== 'read' && isVerbCompatibleWithSubject(item, chosenSubject.id) && isVerbLevelAllowed(item, selectedVerbLevels)
+    })
+    if (!ivPool.length) ivPool = verbs.filter(function (item) {
+      return item.id !== 'read' && isVerbCompatibleWithSubject(item, chosenSubject.id)
+    })
+    if (!ivPool.length) ivPool = verbs.filter(function (item) { return item.id !== 'read' })
     chosenInfinitive = ivPool[Math.floor(Math.random() * ivPool.length)].id
   }
   return {
-    subjectId: subjects[Math.floor(Math.random() * subjects.length)].id,
+    subjectId: chosenSubject.id,
     verbId: chosenVerb.id,
     timeId: chosenTime ? chosenTime.id : null,
     timeText: chosenTimeText,

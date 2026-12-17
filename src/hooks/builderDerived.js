@@ -1,5 +1,6 @@
 ﻿import { durations as durationsList } from '../data/durations.js'
 import {
+  subjects,
   verbs,
   tenses,
   complements,
@@ -15,8 +16,10 @@ import {
   verbsForTime,
   timesForVerb,
   durationsForVerb,
+  isVerbCompatibleWithSubject,
+  isVerbLevelAllowed,
 } from '../data/sentenceBuilder.js'
-import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement } from './builderRules.js'
+import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity } from './builderRules.js'
 
 var CONTINUOUS_TENSES = ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
 
@@ -144,13 +147,21 @@ export function getAvailableComplements(subject, complementVerb) {
   return available
 }
 
-export function getAvailableVerbs(time, tenseId) {
+export function getAvailableVerbs(time, tenseId, subjectId, selectedVerbLevels) {
   var available = verbsForTime(time, tenseId)
   if (CONTINUOUS_TENSES.indexOf(tenseId) !== -1) {
     var nonStative = available.filter(function (item) { return !item.stative })
     if (nonStative.length) available = nonStative
   }
   available = available.filter(function (item) { return !item.infinitiveOnly })
+  if (subjectId) {
+    var subjectFiltered = available.filter(function (item) { return isVerbCompatibleWithSubject(item, subjectId) })
+    if (subjectFiltered.length) available = subjectFiltered
+  }
+  if (Array.isArray(selectedVerbLevels) && selectedVerbLevels.length) {
+    var levelFiltered = available.filter(function (item) { return isVerbLevelAllowed(item, selectedVerbLevels) })
+    if (levelFiltered.length) available = levelFiltered
+  }
   return available
 }
 
@@ -174,6 +185,8 @@ export function deriveBuilderState(input) {
   var tenseId = input.tenseId
   var combination = Object.assign({}, input.combination)
   var randomFn = typeof input.randomFn === 'function' ? input.randomFn : Math.random
+  var polarity = input.polarity
+  var selectedVerbLevels = input.selectedVerbLevels
 
   var tense = tenses.filter(function (item) { return item.id === tenseId })[0]
   var subject = getSubject(combination.subjectId)
@@ -181,6 +194,10 @@ export function deriveBuilderState(input) {
   var time = getTime(combination.timeId)
   var infinitiveVerb = combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : null
   if (infinitiveVerb && !(verb && verb.takesInfinitive)) {
+    combination.infinitiveVerbId = null
+    infinitiveVerb = null
+  }
+  if (infinitiveVerb && subject && !isVerbCompatibleWithSubject(infinitiveVerb, subject.id)) {
     combination.infinitiveVerbId = null
     infinitiveVerb = null
   }
@@ -208,22 +225,44 @@ export function deriveBuilderState(input) {
     combination.complementId = complementId
   }
 
-  var availableVerbs = getAvailableVerbs(time, tenseId)
+  var availableVerbs = getAvailableVerbs(time, tenseId, subject ? subject.id : null, selectedVerbLevels)
   if (availableVerbs.length && !availableVerbs.some(function (item) { return item.id === combination.verbId })) {
     combination.verbId = availableVerbs[0].id
     verb = getVerb(combination.verbId)
   }
 
+  var subjectCompatVerb = combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : getVerb(combination.verbId)
+  var availableSubjects = subjects.filter(function (s) { return isVerbCompatibleWithSubject(subjectCompatVerb, s.id) })
+  if (!availableSubjects.length) availableSubjects = subjects.slice()
+  if (subject && !availableSubjects.some(function (s) { return s.id === subject.id })) {
+    combination.subjectId = availableSubjects[0].id
+    subject = getSubject(combination.subjectId)
+    availableComplements = getAvailableComplements(subject, combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : getVerb(combination.verbId))
+  }
+
   var filterVerbId = infinitiveVerb ? infinitiveVerb.id : verb.id
   var allowedVerbsForTime = getAllowedVerbsForTime(time, tenseId)
   var availableTimes = timesForVerb(filterVerbId, tenseId)
+  if (polarity) {
+    availableTimes = availableTimes.filter(function (t) { return isTimeCompatibleWithPolarity(t, tenseId, polarity) })
+  }
   var availableDurations = durationsForVerb(filterVerbId, tenseId)
 
   var mainVerb = getVerb(combination.verbId)
   var infinitiveExcluded = (mainVerb && mainVerb.infinitiveExcluded) || []
   var availableInfinitiveVerbs = verbs.filter(function (v) {
-    return v.id !== (mainVerb && mainVerb.id) && infinitiveExcluded.indexOf(v.id) === -1
+    return v.id !== (mainVerb && mainVerb.id) && infinitiveExcluded.indexOf(v.id) === -1 && isVerbCompatibleWithSubject(v, subject ? subject.id : null) && isVerbLevelAllowed(v, selectedVerbLevels)
   })
+  if (!availableInfinitiveVerbs.length) {
+    availableInfinitiveVerbs = verbs.filter(function (v) {
+      return v.id !== (mainVerb && mainVerb.id) && infinitiveExcluded.indexOf(v.id) === -1 && isVerbCompatibleWithSubject(v, subject ? subject.id : null)
+    })
+  }
+  if (!availableInfinitiveVerbs.length) {
+    availableInfinitiveVerbs = verbs.filter(function (v) {
+      return v.id !== (mainVerb && mainVerb.id) && infinitiveExcluded.indexOf(v.id) === -1
+    })
+  }
 
   if (combination.durationId && combination.durationId !== 'none' && !availableDurations.some(function (d) { return d.id === combination.durationId })) {
     combination.durationId = 'none'
@@ -233,6 +272,12 @@ export function deriveBuilderState(input) {
   if (combination.timeId && !time) {
     combination.timeId = null
     combination.timeText = ''
+    selectedTimeText = ''
+  }
+  if (time && polarity && !isTimeCompatibleWithPolarity(time, tenseId, polarity)) {
+    combination.timeId = null
+    combination.timeText = ''
+    time = null
     selectedTimeText = ''
   }
   if (time && !availableTimes.some(function (item) { return item.id === time.id })) {
@@ -275,7 +320,8 @@ export function deriveBuilderState(input) {
         combination.durationId,
         durationObjForTimeRef.categoryId || null,
         combination.verbId,
-        complementForTimeRef
+        complementForTimeRef,
+        polarity
       )
       if (pickedTime) {
         combination.timeId = pickedTime.id
@@ -368,6 +414,7 @@ export function deriveBuilderState(input) {
     availableInfinitiveVerbs: availableInfinitiveVerbs,
     availableTimes: availableTimes,
     availableDurations: availableDurations,
+    availableSubjects: availableSubjects,
     allowedVerbsForTime: allowedVerbsForTime,
     continuousTenses: CONTINUOUS_TENSES,
     timeRequired: timeRequired,

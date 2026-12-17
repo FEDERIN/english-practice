@@ -1,6 +1,6 @@
-﻿import { getSubject, getVerb, getTime, buildSentence, timesForVerb, durationsForVerb, timeExpressions, resolveDurationOrder } from '../data/sentenceBuilder.js'
+﻿import { getSubject, getVerb, getTime, buildSentence, timesForVerb, durationsForVerb, timeExpressions, resolveDurationOrder, isVerbLevelAllowed } from '../data/sentenceBuilder.js'
 import { getAvailableComplements } from '../hooks/builderDerived.js'
-import { requiresComplementFor, isDurationCompatibleWithTime, isTimeCompatibleWithComplement, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, pickTimeForDurationRequirement } from '../hooks/builderRules.js'
+import { requiresComplementFor, isDurationCompatibleWithTime, isTimeCompatibleWithComplement, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity } from '../hooks/builderRules.js'
 
 function shuffle(list) {
   var arr = list.slice()
@@ -27,11 +27,17 @@ export function generateSentenceBatch(options) {
   var infinitiveVerb = options.infinitiveVerbId ? getVerb(options.infinitiveVerbId) : null
   var count = typeof options.count === 'number' ? options.count : 100
   var randomFn = typeof options.randomFn === 'function' ? options.randomFn : Math.random
+  var selectedVerbLevels = options.selectedVerbLevels
 
   if (!subject || !verb) return { items: [], totalAvailable: 0 }
+  if (!isVerbLevelAllowed(verb, selectedVerbLevels)) return { items: [], totalAvailable: 0 }
+  if (infinitiveVerb && !isVerbLevelAllowed(infinitiveVerb, selectedVerbLevels)) return { items: [], totalAvailable: 0 }
 
   var complementVerb = infinitiveVerb || verb
   var availableTimes = timesForVerb(verb.id, tenseId)
+  if (polarity) {
+    availableTimes = availableTimes.filter(function (t) { return isTimeCompatibleWithPolarity(t, tenseId, polarity) })
+  }
   var availableDurations = durationsForVerb(verb.id, tenseId)
   var availableComplements = getAvailableComplements(subject, complementVerb)
 
@@ -93,7 +99,8 @@ export function generateSentenceBatch(options) {
             durationChoice.id,
             durationChoice.categoryId,
             verb.id,
-            complement
+            complement,
+            polarity
           )
           if (!pickedTime) continue
           // If picked time is in available list, its own iteration will cover this pair.

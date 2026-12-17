@@ -1,4 +1,18 @@
 export var timeExpressionRules = {
+  "incomplete_status": {
+    "expressions": {
+      "global": {
+        "polarity": ["negative", "question"]
+      }
+    }
+  },
+  "completion_status": {
+    "expressions": {
+      "global": {
+        "polarity": ["affirmative", "question"]
+      }
+    }
+  },
   "sleep_daily": {
     "expressions": {
       "global": {
@@ -33,8 +47,7 @@ export var timeExpressionRules = {
             "categories": [
               "daily_duration_short",
               "general_duration_short",
-              "general_duration_long",
-              "past_duration"
+              "general_duration_long"
             ]
           },
           "order": {
@@ -51,7 +64,9 @@ export var timeExpressionRules = {
         "duration": {
           "order": {
             "either": [
-              "daily_duration_short"
+              "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long"
             ]
           }
         }

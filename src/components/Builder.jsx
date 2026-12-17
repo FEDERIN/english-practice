@@ -13,6 +13,10 @@ export default function Builder({ onExit }) {
   var b = useBuilder()
   var [playingKey, setPlayingKey] = useState('')
   var [copiedKey, setCopiedKey] = useState('')
+  var [showLevels, setShowLevels] = useState(false)
+
+  var allLevelsSelected = b.selectedVerbLevels.length === b.VERB_LEVELS.length
+  var levelLabel = allLevelsSelected ? 'All' : b.selectedVerbLevels.join(',')
 
   return (
     <section className="screen builder-screen">
@@ -21,9 +25,43 @@ export default function Builder({ onExit }) {
           <p className="eyebrow">Sentence Builder</p>
           <h2>Combine the pieces</h2>
         </div>
-        <button type="button" className="secondary-button" onClick={onExit}>
-          Back
-        </button>
+        <div className="screen-heading-actions">
+          <div className="level-dropdown">
+            <button
+              type="button"
+              className="secondary-button"
+              aria-expanded={showLevels}
+              aria-controls="level-filter-panel"
+              onClick={function () { setShowLevels(function (v) { return !v }) }}
+            >
+              Levels: {levelLabel}
+            </button>
+            {showLevels ? (
+              <div className="level-dropdown-panel" id="level-filter-panel" role="group" aria-label="Verb levels">
+                <label className="level-check">
+                  <input
+                    type="checkbox"
+                    checked={allLevelsSelected}
+                    onChange={function (e) { if (e.target.checked) b.setAllVerbLevels(true) }}
+                  />
+                  <span>All</span>
+                </label>
+                {b.VERB_LEVELS.map(function (level) {
+                  var checked = b.selectedVerbLevels.indexOf(level) !== -1
+                  return (
+                    <label key={level} className="level-check">
+                      <input type="checkbox" checked={checked} onChange={function () { b.toggleVerbLevel(level) }} />
+                      <span>{level}</span>
+                    </label>
+                  )
+                })}
+              </div>
+            ) : null}
+          </div>
+          <button type="button" className="secondary-button" onClick={onExit}>
+            Back
+          </button>
+        </div>
       </div>
 
       <div className="builder-toolbar">

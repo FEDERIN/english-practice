@@ -19,7 +19,14 @@ import {
   durationsForVerb,
   tenses,
   timeExpressionCategories,
+  thirdPersonForm,
+  ingForm,
+  pastForm,
+  participleForm,
+  isVerbCompatibleWithSubject,
+  VERB_LEVELS,
 } from '../src/data/sentenceBuilder.js'
+import { getAvailableVerbs } from '../src/hooks/builderDerived.js'
 import { timeExpressionRules } from '../src/data/timeExpressionRules.js'
 import { timeExpressionAllowedTenses } from '../src/data/timeExpressionTenses.js'
 import { timeExpressionForbidden } from '../src/data/timeExpressionForbidden.js'
@@ -107,6 +114,135 @@ check('requires -s for third person singular in simple present', function () {
   var wrong = evaluate('present_simple', 'she', 'study', 'every_day', 'She study every day')
   assert.equal(right.grammatical, true)
   assert.equal(wrong.grammatical, false)
+})
+
+check('derives third-person form on demand (no stored third)', function () {
+  assert.equal(thirdPersonForm({ base: 'have' }), 'has')
+  assert.equal(thirdPersonForm({ base: 'be' }), 'is')
+  assert.equal(thirdPersonForm({ base: 'do' }), 'does')
+  assert.equal(thirdPersonForm({ base: 'study' }), 'studies')
+  assert.equal(thirdPersonForm({ base: 'watch' }), 'watches')
+  assert.equal(thirdPersonForm({ base: 'fix' }), 'fixes')
+  assert.equal(thirdPersonForm({ base: 'play' }), 'plays')
+  assert.equal(thirdPersonForm({ base: 'buy' }), 'buys')
+  assert.equal(thirdPersonForm({ base: 'work as' }), 'works as')
+  assert.equal(thirdPersonForm({ base: 'look at' }), 'looks at')
+  assert.equal(thirdPersonForm({ base: 'study to become' }), 'studies to become')
+  assert.equal(thirdPersonForm({ base: 'would like', modal: true }), 'would like')
+  var haveVerb = getVerb('have')
+  assert.equal(Object.prototype.hasOwnProperty.call(haveVerb, 'third'), false)
+})
+
+check('derives -ing form on demand (no stored ing)', function () {
+  assert.equal(ingForm({ base: 'run' }), 'running')
+  assert.equal(ingForm({ base: 'swim' }), 'swimming')
+  assert.equal(ingForm({ base: 'plan' }), 'planning')
+  assert.equal(ingForm({ base: 'skip' }), 'skipping')
+  assert.equal(ingForm({ base: 'make' }), 'making')
+  assert.equal(ingForm({ base: 'write' }), 'writing')
+  assert.equal(ingForm({ base: 'study' }), 'studying')
+  assert.equal(ingForm({ base: 'travel' }), 'travelling')
+  assert.equal(ingForm({ base: 'begin' }), 'beginning')
+  assert.equal(ingForm({ base: 'prefer' }), 'preferring')
+  assert.equal(ingForm({ base: 'submit' }), 'submitting')
+  assert.equal(ingForm({ base: 'be' }), 'being')
+  assert.equal(ingForm({ base: 'see' }), 'seeing')
+  assert.equal(ingForm({ base: 'panic' }), 'panicking')
+  assert.equal(ingForm({ base: 'picnic' }), 'picnicking')
+  assert.equal(ingForm({ base: 'singe' }), 'singeing')
+  assert.equal(ingForm({ base: 'open' }), 'opening')
+  assert.equal(ingForm({ base: 'visit' }), 'visiting')
+  assert.equal(ingForm({ base: 'work as' }), 'working as')
+  assert.equal(ingForm({ base: 'look at' }), 'looking at')
+  assert.equal(ingForm({ base: 'study to become' }), 'studying to become')
+  assert.equal(ingForm({ base: 'would like', modal: true }), 'would be liking')
+  var haveVerb = getVerb('have')
+  assert.equal(Object.prototype.hasOwnProperty.call(haveVerb, 'ing'), false)
+})
+
+check('derives past form on demand (no stored past)', function () {
+  // regular
+  assert.equal(pastForm({ base: 'work' }), 'worked')
+  assert.equal(pastForm({ base: 'finish' }), 'finished')
+  assert.equal(pastForm({ base: 'watch' }), 'watched')
+  assert.equal(pastForm({ base: 'play' }), 'played')
+  assert.equal(pastForm({ base: 'study' }), 'studied')
+  assert.equal(pastForm({ base: 'like' }), 'liked')
+  assert.equal(pastForm({ base: 'arrive' }), 'arrived')
+  // CVC doubling
+  assert.equal(pastForm({ base: 'plan' }), 'planned')
+  assert.equal(pastForm({ base: 'skip' }), 'skipped')
+  // stress/variant overrides
+  assert.equal(pastForm({ base: 'prefer' }), 'preferred')
+  assert.equal(pastForm({ base: 'submit' }), 'submitted')
+  assert.equal(pastForm({ base: 'travel' }), 'travelled')
+  assert.equal(pastForm({ base: 'cancel' }), 'canceled')
+  // irregulars
+  assert.equal(pastForm({ base: 'be' }), 'was')
+  assert.equal(pastForm({ base: 'read' }), 'read')
+  assert.equal(pastForm({ base: 'write' }), 'wrote')
+  assert.equal(pastForm({ base: 'swim' }), 'swam')
+  assert.equal(pastForm({ base: 'teach' }), 'taught')
+  assert.equal(pastForm({ base: 'buy' }), 'bought')
+  assert.equal(pastForm({ base: 'do' }), 'did')
+  assert.equal(pastForm({ base: 'have' }), 'had')
+  assert.equal(pastForm({ base: 'fly' }), 'flew')
+  assert.equal(pastForm({ base: 'run' }), 'ran')
+  assert.equal(pastForm({ base: 'begin' }), 'began')
+  assert.equal(pastForm({ base: 'leave' }), 'left')
+  assert.equal(pastForm({ base: 'meet' }), 'met')
+  assert.equal(pastForm({ base: 'sleep' }), 'slept')
+  // multi-word
+  assert.equal(pastForm({ base: 'work as' }), 'worked as')
+  assert.equal(pastForm({ base: 'look at' }), 'looked at')
+  assert.equal(pastForm({ base: 'study to become' }), 'studied to become')
+  // modal
+  assert.equal(pastForm({ base: 'would like', modal: true }), 'would have liked')
+  var haveVerb2 = getVerb('have')
+  assert.equal(Object.prototype.hasOwnProperty.call(haveVerb2, 'past'), false)
+})
+
+check('derives participle form on demand (no stored participle)', function () {
+  // regular (same as past)
+  assert.equal(participleForm({ base: 'work' }), 'worked')
+  assert.equal(participleForm({ base: 'fix' }), 'fixed')
+  assert.equal(participleForm({ base: 'study' }), 'studied')
+  assert.equal(participleForm({ base: 'plan' }), 'planned')
+  assert.equal(participleForm({ base: 'travel' }), 'travelled')
+  assert.equal(participleForm({ base: 'cancel' }), 'canceled')
+  // irregulars different from past
+  assert.equal(participleForm({ base: 'be' }), 'been')
+  assert.equal(participleForm({ base: 'write' }), 'written')
+  assert.equal(participleForm({ base: 'swim' }), 'swum')
+  assert.equal(participleForm({ base: 'speak' }), 'spoken')
+  assert.equal(participleForm({ base: 'fly' }), 'flown')
+  assert.equal(participleForm({ base: 'do' }), 'done')
+  assert.equal(participleForm({ base: 'give' }), 'given')
+  assert.equal(participleForm({ base: 'drive' }), 'driven')
+  assert.equal(participleForm({ base: 'break' }), 'broken')
+  assert.equal(participleForm({ base: 'eat' }), 'eaten')
+  assert.equal(participleForm({ base: 'drink' }), 'drunk')
+  assert.equal(participleForm({ base: 'sing' }), 'sung')
+  assert.equal(participleForm({ base: 'see' }), 'seen')
+  assert.equal(participleForm({ base: 'know' }), 'known')
+  assert.equal(participleForm({ base: 'begin' }), 'begun')
+  assert.equal(participleForm({ base: 'run' }), 'run')
+  // irregulars same as past
+  assert.equal(participleForm({ base: 'buy' }), 'bought')
+  assert.equal(participleForm({ base: 'have' }), 'had')
+  assert.equal(participleForm({ base: 'leave' }), 'left')
+  assert.equal(participleForm({ base: 'make' }), 'made')
+  assert.equal(participleForm({ base: 'send' }), 'sent')
+  assert.equal(participleForm({ base: 'teach' }), 'taught')
+  assert.equal(participleForm({ base: 'read' }), 'read')
+  // multi-word
+  assert.equal(participleForm({ base: 'work as' }), 'worked as')
+  assert.equal(participleForm({ base: 'look at' }), 'looked at')
+  assert.equal(participleForm({ base: 'study to become' }), 'studied to become')
+  // modal
+  assert.equal(participleForm({ base: 'would like', modal: true }), 'would have liked')
+  var haveVerb3 = getVerb('have')
+  assert.equal(Object.prototype.hasOwnProperty.call(haveVerb3, 'participle'), false)
 })
 
 check('uses has with third person singular in present perfect', function () {
@@ -213,6 +349,29 @@ check('time expression data references only known ids and has no duplicates', fu
   })
 })
 
+check('every verb has a valid CEFR level', function () {
+  verbs.forEach(function (verb) {
+    assert.ok(VERB_LEVELS.indexOf(verb.level) !== -1, verb.id + ' has invalid level: ' + verb.level)
+  })
+})
+
+check('level filter: getAvailableVerbs respects selectedVerbLevels', function () {
+  var a1 = getAvailableVerbs(getTime('every_day'), 'present_simple', 'i', ['A1'])
+  assert.ok(a1.length > 0)
+  a1.forEach(function (v) { assert.equal(v.level, 'A1') })
+  var none = getAvailableVerbs(getTime('every_day'), 'present_simple', 'i', ['C2'])
+  // fallback keeps list non-empty when no verbs match the selected level
+  assert.ok(none.length > 0)
+})
+
+check('randomCombination respects selectedVerbLevels', function () {
+  for (var i = 0; i < 50; i++) {
+    var combo = randomCombination('present_simple', ['A1'])
+    var v = getVerb(combo.verbId)
+    assert.equal(v.level, 'A1')
+  }
+})
+
 check('timeExpressionRules uses only known category ids and expression slugs', function () {
   var categoryById = {}
   timeExpressionCategories.forEach(function (cat) { categoryById[cat.id] = cat })
@@ -240,7 +399,7 @@ check('timeExpressionRules uses only known category ids and expression slugs', f
     })
   }
   function validateRuleBlock(block, path) {
-    var allowedKeys = { appliesTo: true, duration: true, complement: true }
+    var allowedKeys = { appliesTo: true, duration: true, complement: true, polarity: true }
     Object.keys(block || {}).forEach(function (k) {
       assert.ok(allowedKeys[k], path + ' has unknown key: ' + k)
     })
@@ -309,6 +468,15 @@ check('timeExpressionRules uses only known category ids and expression slugs', f
         assertKnownVerbs(c.required.verbs, path + '.complement.required.verbs')
         assertKnownVerbs(c.required.notVerbs, path + '.complement.required.notVerbs')
       }
+    }
+
+    if (block.polarity !== undefined) {
+      assert.ok(Array.isArray(block.polarity), path + '.polarity must be an array')
+      assert.ok(block.polarity.length > 0, path + '.polarity must not be empty')
+      var validPolarities = { affirmative: true, negative: true, question: true, question_negative: true }
+      block.polarity.forEach(function (p) {
+        assert.ok(validPolarities[p], path + '.polarity has unknown value: ' + p)
+      })
     }
   }
 
@@ -714,6 +882,59 @@ check('generateSentenceBatch keeps single order for non-either duration cases', 
   var texts = matches.map(function (item) { return item.text })
   assert.deepEqual(texts, ['You studied Indonesian for several hours last week.'])
   assert.deepEqual(matches.map(function (item) { return item.durationOrder }), ['default'])
+})
+
+check('time expression polarity rule is exposed on the time object (yet)', function () {
+  var yet = getTime('yet')
+  assert.ok(yet)
+  assert.deepEqual((yet.expressionRules && yet.expressionRules.global && yet.expressionRules.global.polarity) || null, ['negative', 'question'])
+})
+
+check('generateSentenceBatch respects time-expression polarity rules', function () {
+  var affirmative = generateSentenceBatch({
+    tenseId: 'present_perfect',
+    subjectId: 'i',
+    verbId: 'study',
+    polarity: 'affirmative',
+    count: 999999,
+    randomFn: function () { return 0 }
+  })
+  var negative = generateSentenceBatch({
+    tenseId: 'present_perfect',
+    subjectId: 'i',
+    verbId: 'study',
+    polarity: 'negative',
+    count: 999999,
+    randomFn: function () { return 0 }
+  })
+  assert.equal(affirmative.items.some(function (item) { return item.timeId === 'yet' }), false)
+  assert.equal(negative.items.some(function (item) { return item.timeId === 'yet' }), true)
+})
+
+check('subject-verb compatibility: study excludes it', function () {
+  var study = getVerb('study')
+  assert.equal(isVerbCompatibleWithSubject(study, 'it'), false)
+  assert.equal(isVerbCompatibleWithSubject(study, 'i'), true)
+  assert.equal(isVerbCompatibleWithSubject(study, 'he'), true)
+})
+
+check('getAvailableVerbs filters out verbs incompatible with subject', function () {
+  var list = getAvailableVerbs(getTime('every_day'), 'present_simple', 'it')
+  assert.equal(list.some(function (v) { return v.id === 'study' }), false)
+  var listI = getAvailableVerbs(getTime('every_day'), 'present_simple', 'i')
+  assert.equal(listI.some(function (v) { return v.id === 'study' }), true)
+})
+
+check('randomCombination never produces an incompatible subject-verb pair', function () {
+  for (var i = 0; i < 100; i++) {
+    var combination = randomCombination('present_simple')
+    var verb = getVerb(combination.verbId)
+    assert.equal(isVerbCompatibleWithSubject(verb, combination.subjectId), true, 'incompatible pair: ' + combination.subjectId + ' + ' + combination.verbId)
+    if (combination.infinitiveVerbId) {
+      var inf = getVerb(combination.infinitiveVerbId)
+      assert.equal(isVerbCompatibleWithSubject(inf, combination.subjectId), true, 'incompatible infinitive pair: ' + combination.subjectId + ' + ' + combination.infinitiveVerbId)
+    }
+  }
 })
 
 console.log('\n' + passed + ' tests passed.')

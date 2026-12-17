@@ -298,11 +298,7 @@ export const timeExpressionCategories = [
       "yet"
     ],
     "context": "incomplete_action",
-    "note": "Used to indicate that an action has not been completed up to the present moment, often in negative sentences or questions.",
-    "polarity": [
-      "negative",
-      "question"
-    ]
+    "note": "Used to indicate that an action has not been completed up to the present moment, often in negative sentences or questions."
   },
   {
     "id": "current_period",
