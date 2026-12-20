@@ -37,7 +37,7 @@ export const timeExpressionForbidden = {
   "yearly_frequency": {
     "excludedVerbs": {
       "present_simple": [
-        "study"
+        "study", "run"
       ]
     }
   },

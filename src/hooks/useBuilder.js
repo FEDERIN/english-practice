@@ -7,6 +7,8 @@ import {
   complements,
   buildSentence,
   resolveDurationOrder,
+  loadComplementsForVerb,
+  loadComplementByBaseId,
   VERB_LEVELS,
 } from '../data/sentenceBuilder.js'
 import { shuffleVerbs, shuffleTimes, shuffleComplements, shuffleDurations } from './builderPickers.js'
@@ -15,11 +17,13 @@ import { useBuilderState } from './useBuilderState.js'
 import { useBuilderPickers } from './useBuilderPickers.js'
 import { useBuilderActions } from './useBuilderActions.js'
 import { isTimeCompatibleWithPolarity } from './builderRules.js'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 export function useBuilder() {
   var state = useBuilderState()
   var derived = deriveBuilderState({ tenseId: state.tenseId, combination: state.combination, polarity: state.polarity, selectedVerbLevels: state.selectedVerbLevels })
+  var [complementLoadTick, setComplementLoadTick] = useState(0)
+  var activeCombination = derived.combination
 
   useEffect(function () {
     if (!sameCombination(state.combination, derived.combination)) {
@@ -27,7 +31,23 @@ export function useBuilder() {
     }
   }, [state.tenseId, state.combination, state.polarity])
 
-  var activeCombination = derived.combination
+  useEffect(function () {
+    var verbId = derived.complementVerb && derived.complementVerb.id
+    if (!verbId) return
+    var cancelled = false
+    var p = Promise.resolve(loadComplementsForVerb(verbId))
+    var selectedComplementId = activeCombination && activeCombination.complementId
+    if (selectedComplementId && selectedComplementId !== 'none') {
+      var baseId = String(selectedComplementId).split('__')[0]
+      p = p.then(function () { return loadComplementByBaseId(baseId) })
+    }
+    p.then(function () {
+      if (!cancelled) setComplementLoadTick(function (n) { return n + 1 })
+    }).catch(function () {
+      if (!cancelled) setComplementLoadTick(function (n) { return n + 1 })
+    })
+    return function () { cancelled = true }
+  }, [derived.complementVerb && derived.complementVerb.id, activeCombination && activeCombination.complementId])
 
   var pickers = useBuilderPickers({
     tenseId: state.tenseId,
@@ -87,8 +107,7 @@ export function useBuilder() {
   }
 
   function setAllVerbLevels(selected) {
-    if (!selected) return
-    state.setSelectedVerbLevels(VERB_LEVELS.slice())
+    state.setSelectedVerbLevels(selected ? VERB_LEVELS.slice() : ['A1'])
     state.setGeneratedBatch(null)
   }
 

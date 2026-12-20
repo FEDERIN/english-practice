@@ -274,7 +274,8 @@ Groups duration compatibility and ordering:
 duration: {
   compatible: {
     categories: ["daily_duration_short"],                 // default allow-list (ausente/true = todas)
-    categoriesVerb: { sleep: ["daily_duration_long"] }   // override mandante por verbo
+    categoriesVerb: { sleep: ["daily_duration_long"] },  // override mandante por verbo (categorías)
+    idsVerb: { run: ["for_two_hours"] }                  // override mandante por verbo (duration IDs)
   },
   // o compatible: false // no compatible con ninguna duración
   excludeIds: ["for_a_week"], // excepciones puntuales por duration id
@@ -286,7 +287,7 @@ duration: {
 }
 ```
 
-Default: si no hay `duration.compatible` (o es `true`), la duración es compatible con todas las categorías. Si el verbo está en `categoriesVerb`, esa lista manda (override) sobre `categories`; si no, se usa `categories`. `excludeIds` cubre excepciones puntuales por id. Use `order` cuando ambas son compatibles pero la posición importa.
+Default: si no hay `duration.compatible` (o es `true`), la duración es compatible con todas las categorías. Si el verbo está en `idsVerb`, esa lista de **duration IDs** manda (override) para ese verbo. Si no, si el verbo está en `categoriesVerb`, manda la lista de categorías para ese verbo; si no, se usa `categories`. `excludeIds` cubre excepciones puntuales por id. Use `order` cuando ambas son compatibles pero la posición importa.
 
 #### Per-tense rules
 
@@ -387,7 +388,7 @@ Current naming contract:
 
 -   Category-level verb filters use `allowedVerbs` / `excludedVerbs` (picker/evaluation filtering).
 -   Rule-block verb guard uses `appliesTo` (`verbs` / `notVerbs`) — different semantic from category filters.
--   Duration rule uses `duration.compatible` (`categories`, `categoriesVerb`) / `duration.excludeIds` / `duration.order`.
+-   Duration rule uses `duration.compatible` (`categories`, `categoriesVerb`, `idsVerb`) / `duration.excludeIds` / `duration.order`.
 -   Complement rule uses `complement.required` (`all` / `verbs` / `notVerbs`).
 -   `midExpressions` marks expressions whose position can be moved for naturalness.
 

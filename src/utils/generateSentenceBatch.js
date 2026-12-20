@@ -1,6 +1,6 @@
 ﻿import { getSubject, getVerb, getTime, buildSentence, timesForVerb, durationsForVerb, timeExpressions, resolveDurationOrder, isVerbLevelAllowed } from '../data/sentenceBuilder.js'
 import { getAvailableComplements } from '../hooks/builderDerived.js'
-import { requiresComplementFor, isDurationCompatibleWithTime, isTimeCompatibleWithComplement, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity } from '../hooks/builderRules.js'
+import { requiresComplementFor, isDurationCompatibleWithTime, isTimeCompatibleWithComplement, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity, isTimeBlockedByVerbComplementRule, isDurationBlockedByVerbComplementRule } from '../hooks/builderRules.js'
 
 function shuffle(list) {
   var arr = list.slice()
@@ -114,7 +114,9 @@ export function generateSentenceBatch(options) {
           : baseNeedsComplement
         if (needsComplement && complement.id === 'none') continue
         if (finalTimeObj && !isTimeCompatibleWithComplement(complement, finalTimeObj)) continue
+        if (finalTimeObj && isTimeBlockedByVerbComplementRule(complement, complementVerb.id, finalTimeObj)) continue
         if (durationChoice.id !== 'none' && !isDurationCompatibleWithComplement(complement, { id: durationChoice.id, categoryId: durationChoice.categoryId })) continue
+        if (durationChoice.id !== 'none' && isDurationBlockedByVerbComplementRule(complement, complementVerb.id, { id: durationChoice.id, categoryId: durationChoice.categoryId })) continue
         if (durationChoice.id !== 'none' && finalTimeObj && !isDurationCompatibleWithTime(finalTimeObj, tenseId, durationChoice.id, durationChoice.categoryId, verb.id)) continue
 
         var durationText = durationChoice.id === 'none' ? '' : (durationChoice.text || '')

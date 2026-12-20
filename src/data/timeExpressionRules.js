@@ -18,6 +18,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categoriesVerb": {
               "sleep": [
                 "daily_duration_long"
@@ -44,6 +47,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short",
               "general_duration_short",
@@ -78,6 +84,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_an_hour", "for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short"
             ]
@@ -89,6 +98,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short",
               "general_duration_short",
@@ -112,6 +124,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short",
               "general_duration_long"
@@ -138,7 +153,6 @@ export var timeExpressionRules = {
           },
           "excludeIds": [
             "for_several_months",
-            "for_a_month"
           ]
         }
       }
@@ -147,6 +161,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short"
             ]
@@ -158,6 +175,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short"
             ]
@@ -169,6 +189,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_two_hours", "for_an_hour"]
+            },
             "categories": [
               "daily_duration_long"
             ]
@@ -180,6 +203,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_two_hours", "for_an_hour"]
+            },
             "categories": [
               "daily_duration_long"
             ]
@@ -193,6 +219,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short"
             ]
@@ -209,6 +238,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short",
               "general_duration_long"
@@ -228,6 +260,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_an_hour", "for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short",
               "general_duration_long"
@@ -262,6 +297,9 @@ export var timeExpressionRules = {
         },
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short",
               "general_duration_short",
@@ -283,6 +321,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_an_hour", "for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "general_duration_short",
               "general_duration_long",
@@ -298,6 +339,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_an_hour", "for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
               "daily_duration_short",
               "general_duration_short",
@@ -728,7 +772,8 @@ export var timeExpressionRules = {
             "categories": [
               "daily_duration_long",
               "daily_duration_short",
-              "general_duration_long"
+              "general_duration_long",
+              "month_duration_long"
             ]
           },
           "excludeIds": [

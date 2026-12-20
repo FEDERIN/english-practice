@@ -170,4 +170,25 @@ check('setPart(complementId, none) clears time when time expression requires com
   assert.match(ctx.calls.setRuleNotice[0], /time was cleared/i)
 })
 
+check('setPart(complementId, none) also clears duration when cleared time was required by that duration', function () {
+  var ctx = makeParams({
+    tenseId: 'present_simple',
+    activeCombination: { subjectId: 'i', verbId: 'study', timeId: 'every_day', complementId: 'math', timeText: 'every day', infinitiveVerbId: null, durationId: 'for_two_hours' },
+    availableComplements: [{ id: 'none' }, { id: 'math', text: 'math' }],
+  })
+  var actions = useBuilderActions(ctx.params)
+
+  actions.setPart('complementId', 'none')
+
+  assert.equal(ctx.calls.setCombination.length, 1)
+  var updated = ctx.calls.setCombination[0]
+  assert.equal(updated.complementId, 'none')
+  assert.equal(updated.timeId, 'none')
+  assert.equal(updated.timeText, '')
+  assert.equal(updated.durationId, 'none')
+  assert.equal(ctx.calls.setRuleNotice.length, 1)
+  assert.match(ctx.calls.setRuleNotice[0], /time was cleared/i)
+  assert.match(ctx.calls.setRuleNotice[0], /duration was also cleared/i)
+})
+
 console.log('\n' + passed + ' tests passed.')

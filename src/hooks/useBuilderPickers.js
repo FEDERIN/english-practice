@@ -76,6 +76,15 @@ export function useBuilderPickers(params) {
   }, [activeCombination && activeCombination.complementId, availableComplementsKey])
 
   useEffect(function () {
+    var sel = activeCombination && activeCombination.timeId
+    var selText = (activeCombination && activeCombination.timeText) || ''
+    if (!sel) return
+    if (displayedTimes.some(function (t) { return t.id === sel })) return
+    if (!availableTimes.some(function (t) { return t.id === sel })) return
+    setDisplayedTimes(shuffleTimes(availableTimes, sel, selText))
+  }, [activeCombination && activeCombination.timeId, activeCombination && activeCombination.timeText, availableTimesKey])
+
+  useEffect(function () {
     setDisplayedDurations(shuffleDurations(availableDurations, activeCombination && (activeCombination.durationId || 'none')))
   }, [tenseId, (activeCombination && activeCombination.verbId), availableDurationsKey])
 

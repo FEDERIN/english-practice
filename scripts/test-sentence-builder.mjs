@@ -25,7 +25,10 @@ import {
   participleForm,
   isVerbCompatibleWithSubject,
   VERB_LEVELS,
+  loadAllComplements,
 } from '../src/data/sentenceBuilder.js'
+
+await loadAllComplements()
 import { getAvailableVerbs } from '../src/hooks/builderDerived.js'
 import { timeExpressionRules } from '../src/data/timeExpressionRules.js'
 import { timeExpressionAllowedTenses } from '../src/data/timeExpressionTenses.js'
@@ -424,7 +427,7 @@ check('timeExpressionRules uses only known category ids and expression slugs', f
         } else {
           assert.equal(typeof d.compatible, 'object', path + '.duration.compatible must be true/false/object')
           Object.keys(d.compatible || {}).forEach(function (k) {
-            assert.ok(k === 'categories' || k === 'categoriesVerb', path + '.duration.compatible has unknown key: ' + k)
+            assert.ok(k === 'categories' || k === 'categoriesVerb' || k === 'idsVerb', path + '.duration.compatible has unknown key: ' + k)
           })
           assertKnownDurationCategories(d.compatible.categories, path + '.duration.compatible.categories')
           if (d.compatible.categoriesVerb !== undefined) {
@@ -432,6 +435,13 @@ check('timeExpressionRules uses only known category ids and expression slugs', f
             Object.keys(d.compatible.categoriesVerb).forEach(function (verbId) {
               assert.ok(verbIds[verbId], path + '.duration.compatible.categoriesVerb references unknown verb: ' + verbId)
               assertKnownDurationCategories(d.compatible.categoriesVerb[verbId], path + '.duration.compatible.categoriesVerb.' + verbId)
+            })
+          }
+          if (d.compatible.idsVerb !== undefined) {
+            assert.equal(typeof d.compatible.idsVerb, 'object', path + '.duration.compatible.idsVerb must be an object')
+            Object.keys(d.compatible.idsVerb).forEach(function (verbId) {
+              assert.ok(verbIds[verbId], path + '.duration.compatible.idsVerb references unknown verb: ' + verbId)
+              assertKnownDurationIds(d.compatible.idsVerb[verbId], path + '.duration.compatible.idsVerb.' + verbId)
             })
           }
         }

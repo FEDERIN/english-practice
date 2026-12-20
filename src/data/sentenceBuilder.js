@@ -6,7 +6,7 @@ import { durations as durationsList, durationCategories } from './durations.js'
 export { verbs } from './verbs.js'
 import { verbs } from './verbs.js'
 
-import { complementsNew } from './complementsNew.js'
+import { complementManifest } from './complements/manifest.js'
 import { complementRules } from './complementRules.js'
 
 export var NONE_COMPLEMENT = { id: 'none', text: '', verbs: [] }
@@ -15,7 +15,100 @@ function mergeComplementRules(item) {
   if (!rules) return item
   return Object.assign({}, item, rules)
 }
-export var complements = [NONE_COMPLEMENT].concat(complementsNew.map(mergeComplementRules))
+
+function getComplementRulesForValue(baseId, value) {
+  if (!complementRules || value == null) return null
+  var valueSlug = slugify(value)
+  var specific = complementRules[baseId + '__' + valueSlug]
+  if (specific) return specific
+  return complementRules[valueSlug] || null
+}
+
+export function resolveComplementRules(baseId, value) {
+  var baseRules = (complementRules && complementRules[baseId]) || null
+  var valueRules = getComplementRulesForValue(baseId, value)
+  if (baseRules && valueRules) return Object.assign({}, baseRules, valueRules)
+  return valueRules || baseRules || null
+}
+var complementCache = {}
+export var complements = [NONE_COMPLEMENT]
+
+function registerComplement(item) {
+  var merged = mergeComplementRules(item)
+  complementCache[merged.id] = merged
+  var exists = false
+  for (var i = 0; i < complements.length; i++) {
+    if (complements[i].id === merged.id) { complements[i] = merged; exists = true; break }
+  }
+  if (!exists) complements.push(merged)
+  return merged
+}
+
+function manifestEntriesForVerb(verbId) {
+  var out = []
+  for (var i = 0; i < complementManifest.length; i++) {
+    var entry = complementManifest[i]
+    if (!verbId || entry.verbs.indexOf(verbId) !== -1) out.push(entry)
+  }
+  return out
+}
+
+export function loadComplementsForVerb(verbId) {
+  var entries = manifestEntriesForVerb(verbId)
+  var missing = []
+  for (var i = 0; i < entries.length; i++) {
+    if (!complementCache[entries[i].id]) missing.push(entries[i])
+  }
+  if (!missing.length) return Promise.resolve(complementsForVerb(verbId))
+  return Promise.all(missing.map(function (entry) {
+    return entry.load().then(function (item) {
+      registerComplement(item)
+      return item
+    })
+  })).then(function () { return complementsForVerb(verbId) })
+}
+
+export function loadComplementByBaseId(baseId) {
+  if (!baseId || baseId === 'none') return Promise.resolve(NONE_COMPLEMENT)
+  if (complementCache[baseId]) return Promise.resolve(complementCache[baseId])
+  var entry = null
+  for (var i = 0; i < complementManifest.length; i++) {
+    if (complementManifest[i].id === baseId) { entry = complementManifest[i]; break }
+  }
+  if (!entry) return Promise.resolve(null)
+  return entry.load().then(function (item) { return registerComplement(item) })
+}
+
+export function loadAllComplements() {
+  var missing = []
+  for (var i = 0; i < complementManifest.length; i++) {
+    if (!complementCache[complementManifest[i].id]) missing.push(complementManifest[i])
+  }
+  if (!missing.length) return Promise.resolve(complements.slice())
+  return Promise.all(missing.map(function (entry) {
+    return entry.load().then(function (item) { registerComplement(item); return item })
+  })).then(function () { return complements.slice() })
+}
+
+export function areComplementsLoadedForVerb(verbId) {
+  var entries = manifestEntriesForVerb(verbId)
+  if (!entries.length) return true
+  for (var i = 0; i < entries.length; i++) {
+    if (!complementCache[entries[i].id]) return false
+  }
+  return true
+}
+
+export function complementsForVerb(verbId) {
+  var out = [NONE_COMPLEMENT]
+  for (var i = 0; i < complementManifest.length; i++) {
+    var entry = complementManifest[i]
+    if (verbId && entry.verbs.indexOf(verbId) !== -1) continue
+    var item = complementCache[entry.id]
+    if (item) out.push(item)
+  }
+  return out
+}
 
 // Data and evaluator for the Sentence Builder.
 // Everything here is plain JavaScript so it can also run in Node tests.
@@ -516,6 +609,7 @@ export function pluralize(text) {
 }
 
 function makeComplementFromValue(base, value, id) {
+  var rules = resolveComplementRules(base.id, value)
   return {
     id: id,
     text: value,
@@ -526,7 +620,8 @@ function makeComplementFromValue(base, value, id) {
     label: base.label,
     context: base.context,
     note: base.note,
-    noTimeWithArticles: base.noTimeWithArticles,
+    noTimeWithArticles: rules ? rules.noTimeWithArticles : base.noTimeWithArticles,
+    verbRules: base.verbRules || null,
   }
 }
 
@@ -545,6 +640,7 @@ function makeArticleComplement(base, value, article, id, subject) {
   } else {
     text = article === 'plural' ? pluralText : (article ? (article + ' ' + value) : pluralText)
   }
+  var rules = resolveComplementRules(base.id, value)
   return {
     id: id,
     text: text,
@@ -558,7 +654,8 @@ function makeArticleComplement(base, value, article, id, subject) {
     label: base.label,
     context: base.context,
     note: base.note,
-    noTimeWithArticles: base.noTimeWithArticles,
+    noTimeWithArticles: rules ? rules.noTimeWithArticles : base.noTimeWithArticles,
+    verbRules: base.verbRules || null,
   }
 }
 
@@ -591,12 +688,16 @@ export function getComplement(id, subject) {
         return null
       }
       var flatArt = parts[1]
+      var flatValue = base.text || base.value
       if (flatArt === 'possessive' && base.possessive) {
-        return makeArticleComplement(base, base.text || base.value, 'possessive', id, subject)
+        return makeArticleComplement(base, flatValue, 'possessive', id, subject)
       }
       var pluralText = pluralize(base.text)
-      var text = flatArt === 'plural' ? pluralText : (flatArt + ' ' + base.text)
-      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : flatArt, plural_subjects: base.plural_subjects, noTimeWithArticles: base.noTimeWithArticles }
+      var resolvedFlatArt = flatArt
+      if (resolvedFlatArt === 'a' || resolvedFlatArt === 'an') resolvedFlatArt = articleFor(base.text)
+      var text = flatArt === 'plural' ? pluralText : (resolvedFlatArt + ' ' + base.text)
+      var flatRules = resolveComplementRules(base.id, flatValue)
+      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : resolvedFlatArt, plural_subjects: base.plural_subjects, noTimeWithArticles: flatRules ? flatRules.noTimeWithArticles : base.noTimeWithArticles, verbRules: base.verbRules || null }
     }
   }
   if (parts.length === 3) {
@@ -605,7 +706,7 @@ export function getComplement(id, subject) {
       var value3 = findCategoryValue(base3.value, parts[1])
       if (value3 != null) {
         var art3 = parts[2] === 'plural' ? '' : parts[2]
-        if (base3.applyArticle && (art3 === 'a' || art3 === 'an')) {
+        if (art3 === 'a' || art3 === 'an') {
           art3 = articleFor(value3)
         }
         return makeArticleComplement(base3, value3, art3, id, subject)
@@ -1355,6 +1456,7 @@ export function randomCombination(tenseId, selectedVerbLevels) {
 
   var complementPool = complements.filter(function (item) { return item.id !== 'none' })
   function randomComplementId() {
+    if (!complementPool.length) return 'none'
     var category = complementPool[Math.floor(Math.random() * complementPool.length)]
     if (Array.isArray(category.value) && category.value.length) {
       var value = category.value[Math.floor(Math.random() * category.value.length)]

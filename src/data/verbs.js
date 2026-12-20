@@ -124,6 +124,7 @@ export var verbs = [
     needsComplement: true,
     excludedSubjects: ["it"],
     level: "A1",
+    requiresComplement: true,
   },
   { id: "see", base: "see", level: "A1" },
   { id: "help", base: "help", level: "A1" },

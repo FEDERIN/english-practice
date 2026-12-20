@@ -18,8 +18,10 @@ import {
   durationsForVerb,
   isVerbCompatibleWithSubject,
   isVerbLevelAllowed,
+  resolveComplementRules,
+  areComplementsLoadedForVerb,
 } from '../data/sentenceBuilder.js'
-import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity } from './builderRules.js'
+import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity, isTimeBlockedByVerbComplementRule, isDurationBlockedByVerbComplementRule } from './builderRules.js'
 
 var CONTINUOUS_TENSES = ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
 
@@ -28,6 +30,8 @@ export function expandComplement(item, subject) {
     var out = []
     var articles = Array.isArray(item.articles) ? item.articles : null
     item.value.forEach(function (value) {
+      var valueRules = resolveComplementRules(item.id, value)
+      var noTimeWithArticles = valueRules ? valueRules.noTimeWithArticles : item.noTimeWithArticles
       if (item.applyArticle) {
         var computed = articleFor(value)
         var prefix = complementValueId(item.id, value)
@@ -45,12 +49,14 @@ export function expandComplement(item, subject) {
             label: item.label,
             context: item.context,
             note: item.note,
-            noTimeWithArticles: item.noTimeWithArticles,
+            noTimeWithArticles: noTimeWithArticles,
+            verbRules: item.verbRules || null,
           })
         })
       } else if (articles && articles.length) {
         articles.forEach(function (art) {
-          var text = art ? (art + ' ' + value) : pluralize(value)
+          var resolvedArt = (art === 'a' || art === 'an') ? articleFor(value) : art
+          var text = resolvedArt ? (resolvedArt + ' ' + value) : pluralize(value)
           var baseId = item.value.length === 1 ? item.id : complementValueId(item.id, value)
           out.push({
             id: baseId + '__' + (art ? art : 'plural'),
@@ -59,11 +65,12 @@ export function expandComplement(item, subject) {
             countable: item.countable,
             plural_subjects: item.plural_subjects,
             baseId: item.id,
-            article: art,
+            article: resolvedArt,
             label: item.label,
             context: item.context,
             note: item.note,
-            noTimeWithArticles: item.noTimeWithArticles,
+            noTimeWithArticles: noTimeWithArticles,
+            verbRules: item.verbRules || null,
           })
         })
       } else {
@@ -77,7 +84,8 @@ export function expandComplement(item, subject) {
           label: item.label,
           context: item.context,
           note: item.note,
-          noTimeWithArticles: item.noTimeWithArticles,
+          noTimeWithArticles: noTimeWithArticles,
+          verbRules: item.verbRules || null,
         })
       }
       if (item.possessive) {
@@ -95,7 +103,8 @@ export function expandComplement(item, subject) {
           label: item.label,
           context: item.context,
           note: item.note,
-          noTimeWithArticles: item.noTimeWithArticles,
+          noTimeWithArticles: noTimeWithArticles,
+          verbRules: item.verbRules || null,
         })
       }
     })
@@ -105,9 +114,10 @@ export function expandComplement(item, subject) {
   var out2 = []
   if (Array.isArray(item.articles)) {
     item.articles.forEach(function (art) {
-      var text = art ? (art + ' ' + item.text) : pluralize(item.text)
+      var resolvedArt = (art === 'a' || art === 'an') ? articleFor(item.text) : art
+      var text = resolvedArt ? (resolvedArt + ' ' + item.text) : pluralize(item.text)
       var id = item.id + '__' + (art ? art : 'plural')
-      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles })
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: resolvedArt, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null })
     })
   }
   if (item.possessive) {
@@ -121,6 +131,7 @@ export function expandComplement(item, subject) {
       value: item.text,
       plural_subjects: item.plural_subjects,
       noTimeWithArticles: item.noTimeWithArticles,
+      verbRules: item.verbRules || null,
     })
   }
   return out2.length ? out2 : [item]
@@ -208,7 +219,8 @@ export function deriveBuilderState(input) {
 
   // Normalize complement if invalid (same order as original render logic)
   var complementId = combination.complementId || 'none'
-  if (!availableComplements.some(function (item) { return item.id === complementId })) {
+  var complementsReady = !complementVerb || areComplementsLoadedForVerb(complementVerb.id)
+  if (complementsReady && !availableComplements.some(function (item) { return item.id === complementId })) {
     var familyPrefix = complementId.replace(/__(plural|a|an|the|possessive)$/, '')
     var family = availableComplements.filter(function (item) {
       return item.id !== 'none' && item.id.indexOf(familyPrefix + '__') === 0
@@ -369,6 +381,32 @@ export function deriveBuilderState(input) {
     if (combination.durationId && combination.durationId !== 'none') {
       var selectedDurationObj = durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null
       if (selectedDurationObj && !isDurationCompatibleWithComplement(complement, selectedDurationObj)) {
+        combination.durationId = 'none'
+      }
+    }
+  }
+  if (complement && complementVerb) {
+    availableTimes = availableTimes.filter(function (t) {
+      return !isTimeBlockedByVerbComplementRule(complement, complementVerb.id, t)
+    })
+    if (time && isTimeBlockedByVerbComplementRule(complement, complementVerb.id, time)) {
+      combination.timeId = null
+      combination.timeText = ''
+      time = null
+      selectedTimeText = ''
+    }
+    availableDurations = availableDurations.filter(function (d) {
+      return !isDurationBlockedByVerbComplementRule(complement, complementVerb.id, d)
+    })
+    if (combination.durationId && combination.durationId !== 'none') {
+      var selectedDurationObj2 = durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null
+      if (selectedDurationObj2 && isDurationBlockedByVerbComplementRule(complement, complementVerb.id, selectedDurationObj2)) {
+        combination.durationId = 'none'
+      }
+    }
+    if (combination.durationId && combination.durationId !== 'none') {
+      var durationObjForTimeRef2 = durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null
+      if (durationObjForTimeRef2 && !isDurationTimeReferenceSatisfied(durationObjForTimeRef2, tenseId, combination.timeId)) {
         combination.durationId = 'none'
       }
     }

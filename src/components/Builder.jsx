@@ -42,7 +42,7 @@ export default function Builder({ onExit }) {
                   <input
                     type="checkbox"
                     checked={allLevelsSelected}
-                    onChange={function (e) { if (e.target.checked) b.setAllVerbLevels(true) }}
+                    onChange={function (e) { b.setAllVerbLevels(e.target.checked) }}
                   />
                   <span>All</span>
                 </label>

@@ -14,6 +14,9 @@ import {
   isTimeCompatibleWithPolarity,
 } from '../src/hooks/builderRules.js'
 import { deriveBuilderState, sameCombination } from '../src/hooks/builderDerived.js'
+import { getComplement, getTime, loadAllComplements } from '../src/data/sentenceBuilder.js'
+
+await loadAllComplements()
 
 var passed = 0
 function check(name, fn) {
@@ -250,6 +253,74 @@ check('complement article rules can block durationIds', function () {
   assert.equal(next.durationId, 'none')
 })
 
+check('city complement rule blocks configured time/duration categories and supports bool all-durations', function () {
+  var aCity = getComplement('city__a', { id: 'you' })
+  var cities = getComplement('city__plural', { id: 'you' })
+  var myCity = getComplement('city__possessive', { id: 'i' })
+  var theCity = getComplement('city__the', { id: 'you' })
+
+  var onceADay = getTime('once_a_day')
+  var everyMorning = getTime('every_morning')
+  var inTheMorning = getTime('in_the_morning')
+  var onMondayMorning = getTime('every_monday_morning')
+  var everyDay = getTime('every_day')
+  var tomorrow = getTime('tomorrow')
+
+  assert.deepEqual(aCity.noTimeWithArticles.a.durationCategoryIds, ['daily_duration_long', 'daily_duration_short', 'general_duration_short', 'general_duration_long'])
+
+  // timeCategoryIds / timeExpressionIds blocking
+  assert.equal(isTimeCompatibleWithComplement(aCity, onceADay), false)
+  assert.equal(isTimeCompatibleWithComplement(cities, onceADay), false)
+  assert.equal(isTimeCompatibleWithComplement(myCity, onceADay), false)
+  assert.equal(isTimeCompatibleWithComplement(aCity, inTheMorning), false)
+  assert.equal(isTimeCompatibleWithComplement(aCity, onMondayMorning), false)
+  assert.equal(isTimeCompatibleWithComplement(cities, everyMorning), false)
+  assert.equal(isTimeCompatibleWithComplement(aCity, everyDay), false) // daily_frequency
+
+  // allowed examples
+  assert.equal(isTimeCompatibleWithComplement(aCity, tomorrow), true)
+  assert.equal(isTimeCompatibleWithComplement(cities, tomorrow), true)
+  assert.equal(isTimeCompatibleWithComplement(myCity, tomorrow), true)
+
+  // durationCategoryIds blocking
+  assert.equal(isDurationCompatibleWithComplement(aCity, { id: 'for_several_hours', categoryId: 'daily_duration_long' }), false)
+  assert.equal(isDurationCompatibleWithComplement(cities, { id: 'for_two_hours', categoryId: 'daily_duration_short' }), false)
+  assert.equal(isDurationCompatibleWithComplement(myCity, { id: 'for_three_days', categoryId: 'general_duration_short' }), false)
+  assert.equal(isDurationCompatibleWithComplement(aCity, { id: 'for_several_months', categoryId: 'general_duration_long' }), false)
+  // outside blocked categories
+  assert.equal(isDurationCompatibleWithComplement(aCity, { id: 'all_morning', categoryId: 'past_duration' }), true)
+  assert.equal(isDurationCompatibleWithComplement(cities, { id: 'one_morning', categoryId: 'specific_time_of_day' }), true)
+  assert.equal(isDurationCompatibleWithComplement(theCity, { id: 'for_two_hours', categoryId: 'daily_duration_short' }), false) // the.durationCategoryIds: true bloquea todas
+
+  // bool true means block all durations
+  var blockAll = { id: 'x__a', article: 'a', noTimeWithArticles: { a: { durationCategoryIds: true } } }
+  assert.equal(isDurationCompatibleWithComplement(blockAll, { id: 'one_morning', categoryId: 'specific_time_of_day' }), false)
+  var blockAllByIds = { id: 'x__a', article: 'a', noTimeWithArticles: { a: { durationIds: true } } }
+  assert.equal(isDurationCompatibleWithComplement(blockAllByIds, { id: 'one_morning', categoryId: 'specific_time_of_day' }), false)
+})
+
+check('complementRules apply by value slug for multi-value complements', function () {
+  var aHotel = getComplement('place__hotel__a', { id: 'you' })
+  var hotels = getComplement('place__hotel__plural', { id: 'you' })
+  var theHotel = getComplement('place__hotel__the', { id: 'you' })
+  var aPark = getComplement('place__park__a', { id: 'you' })
+  var onceADay = getTime('once_a_day')
+  var inTheMorning = getTime('in_the_morning')
+  var tomorrow = getTime('tomorrow')
+
+  assert.ok(aHotel && aHotel.noTimeWithArticles, 'hotel rule merged')
+  assert.equal(isTimeCompatibleWithComplement(aHotel, onceADay), false)
+  assert.equal(isTimeCompatibleWithComplement(hotels, onceADay), false)
+  assert.equal(isTimeCompatibleWithComplement(theHotel, onceADay), false)
+  assert.equal(isTimeCompatibleWithComplement(aHotel, inTheMorning), false)
+  assert.equal(isTimeCompatibleWithComplement(aHotel, tomorrow), true)
+  assert.equal(isTimeCompatibleWithComplement(hotels, tomorrow), true)
+
+  // sibling value in same category must not inherit hotel rule
+  assert.equal(!!(aPark && aPark.noTimeWithArticles), false)
+  assert.equal(isTimeCompatibleWithComplement(aPark, onceADay), true)
+})
+
 check('requiresTimeReference blocks duration without time expression', function () {
   var duration = { id: 'for_eight_hours', requiresTimeReference: { present_simple: true } }
   assert.equal(isDurationTimeReferenceSatisfied(duration, 'present_simple', null), false)
@@ -355,6 +426,15 @@ check('deriveBuilderState exposes compatible time ids when a duration is selecte
     if (!t) return
     assert.equal(isDurationCompatibleWithTime(t, 'past_continuous', 'for_15_minutes', out.duration.categoryId || null, 'study'), true)
   })
+})
+
+check('compatible.idsVerb allows only listed duration IDs for that verb', function () {
+  var time = { expressionRules: { global: { duration: { compatible: { idsVerb: { run: ['for_two_hours'] }, categories: ['daily_duration_long'] } } } } }
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_two_hours', 'daily_duration_short', 'run'), true)
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_one_hour', 'daily_duration_short', 'run'), false)
+  // other verbs fall back to categories
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_nine_hours', 'daily_duration_long', 'study'), true)
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_two_hours', 'daily_duration_short', 'study'), false)
 })
 
 console.log('\n' + passed + ' tests passed.')

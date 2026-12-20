@@ -19,7 +19,7 @@ export const durationCategories = [
       "simple_past"
     ],
     excludedVerbs: {
-      present_simple: ["meet"],
+      present_simple: ["meet", "run"],
       present_perfect_continuous: ["study"],
     },
     requiresTimeReference: {
@@ -74,6 +74,7 @@ export const durationCategories = [
     label: "General Duration Short",
     expressions: ["for three days", "for a week"],
     allowedTenses: [
+      "present_simple",
       "simple_past",
       "past_continuous",
       "past_perfect",
@@ -99,9 +100,43 @@ export const durationCategories = [
     note: "Used to express how long an action or situation lasts. The tense depends on whether the period is habitual, completed or ongoing.",
   },
   {
+    id: "month_duration_long",
+    label: "Long Duration (Months)",
+    expressions: [
+      "for a month",
+      "for two months",
+      "for three months"
+    ],
+    allowedTenses: [
+      "present_simple",
+      "simple_past",
+      "past_continuous",
+      "past_perfect",
+      "past_perfect_continuous",
+      "present_perfect",
+      "present_perfect_continuous",
+    ],
+    excludedVerbs: {
+      present_simple: ["sleep", "meet"],
+      present_continuous: ["sleep", "meet"],
+      simple_past: ["sleep", "meet"],
+      past_continuous: ["sleep", "meet"],
+      present_perfect: ["sleep", "meet"],
+      present_perfect_continuous: ["sleep", "meet"],
+      past_perfect: ["sleep", "meet"],
+      past_perfect_continuous: ["sleep", "meet"],
+      simple_future: ["sleep", "meet"],
+      future_continuous: ["sleep", "meet"],
+      future_perfect: ["sleep", "meet"],
+      future_perfect_continuous: ["sleep", "meet"],
+    },
+    context: "time_duration",
+    note: "Expresses durations measured in months. Can describe habitual, completed or ongoing situations depending on the tense and context."
+  },
+  {
     id: "general_duration_long",
     label: "General Duration",
-    expressions: ["for several months", "for a long time", "for a month"],
+    expressions: ["for several months", "for a long time"],
     allowedTenses: [
       "simple_past",
       "past_continuous",
