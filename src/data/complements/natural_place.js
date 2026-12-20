@@ -29,11 +29,7 @@
   ],
   "verbRules": {
     "visit": {
-      "duration": false, 
-      //  {
-      //   "blockCategories": ["daily_duration_long", "daily_duration_short"],
-      //   "blockIds": []
-      // },
+      "duration": true, 
       "timeExpression": 
       {
         "allowCategories": [
