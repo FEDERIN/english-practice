@@ -7,8 +7,6 @@ export var complement = {
     "restaurant",
     "library",
     "theater",
-    "beach",
-    "mountain",
     "village",
     "hospital",
     "school",
@@ -17,8 +15,6 @@ export var complement = {
     "mall",
     "zoo",
     "farm",
-    "island",
-    "hotel",
     "church"
   ],
   "countable": true,

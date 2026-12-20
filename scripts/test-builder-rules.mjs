@@ -300,9 +300,9 @@ check('city complement rule blocks configured time/duration categories and suppo
 })
 
 check('complementRules apply by value slug for multi-value complements', function () {
-  var aHotel = getComplement('place__hotel__a', { id: 'you' })
-  var hotels = getComplement('place__hotel__plural', { id: 'you' })
-  var theHotel = getComplement('place__hotel__the', { id: 'you' })
+  var aHotel = getComplement('hotel__a', { id: 'you' })
+  var hotels = getComplement('hotel__plural', { id: 'you' })
+  var theHotel = getComplement('hotel__the', { id: 'you' })
   var aPark = getComplement('place__park__a', { id: 'you' })
   var onceADay = getTime('once_a_day')
   var inTheMorning = getTime('in_the_morning')

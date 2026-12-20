@@ -10,6 +10,8 @@ export var complementManifest = [
   { id: "food", verbs: ["eat","cook","prepare","buy","order"], load: function () { return import('./food.js').then(function (m) { return m.complement }) } },
   { id: "subject", verbs: ["study","teach","learn"], load: function () { return import('./subject.js').then(function (m) { return m.complement }) } },
   { id: "place", verbs: ["visit","explore"], load: function () { return import('./place.js').then(function (m) { return m.complement }) } },
+  { id: "natural_place", verbs: ["visit","explore"], load: function () { return import('./natural_place.js').then(function (m) { return m.complement }) } },
+  { id: "hotel", verbs: ["visit","explore"], load: function () { return import('./hotel.js').then(function (m) { return m.complement }) } },
   { id: "city", verbs: ["visit","explore"], load: function () { return import('./city.js').then(function (m) { return m.complement }) } },
   { id: "book", verbs: ["need","read","write","buy","open","finish"], load: function () { return import('./book.js').then(function (m) { return m.complement }) } },
   { id: "newspaper", verbs: ["read","buy"], load: function () { return import('./newspaper.js').then(function (m) { return m.complement }) } },
