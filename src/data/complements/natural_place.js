@@ -45,13 +45,14 @@
     },
     "explore": {
       "duration": {
-        "blockCategories": ["daily_duration_long", "daily_duration_short"],
+        "blockCategories": ["daily_duration_long", "daily_duration_medium", "daily_duration_short"],
         "blockIds": []
       },
       "timeExpression": {
         "blockCategories": [
           "sleep_daily",
           "daily_frequency",
+          "daily_count_frequency",
           "time_of_day_habitual",
           "once_daily",
           "weekday_frequency",

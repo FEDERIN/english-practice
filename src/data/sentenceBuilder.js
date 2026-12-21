@@ -289,6 +289,12 @@ export function timesForVerb(verbId, tenseId) {
 }
 
 export function durationsForVerb(verbId, tenseId) {
+  var verb = null
+  for (var vi = 0; vi < verbs.length; vi++) {
+    if (verbs[vi].id === verbId) { verb = verbs[vi]; break }
+  }
+  if (verb && verb.excludeDuration === true) return []
+
   var allowedTenses = durationsList.filter(function (item) {
     return (item.allowedTenses || []).indexOf(tenseId) !== -1
   })
@@ -1377,6 +1383,15 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
   } else {
     natural = true
     naturalMessage = 'No time expression selected.'
+  }
+
+  // Duration naturalness: verb-level exclusion is the first block.
+  if (durationObj) {
+    var durationVerb = infinitiveVerb || verb
+    if (durationVerb && durationVerb.excludeDuration === true) {
+      natural = false
+      naturalMessage = 'This verb does not allow a duration.'
+    }
   }
 
   // Duration naturalness: the selected tense must be in the duration's

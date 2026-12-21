@@ -1,3 +1,6 @@
+var WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+var DAYPARTS = ["morning", "night", "afternoon", "evening"]
+
 export const timeExpressionCategories = [
   {
     "id": "sleep_daily",
@@ -15,11 +18,19 @@ export const timeExpressionCategories = [
     "expressions": [
       "every morning",
       "every afternoon",
-      "every evening",
-      "twice a day"
+      "every evening"
     ],
     "context": "daily_repetition",
     "note": "Used to describe habits and actions that occur regularly or multiple times within a single day."
+  },
+  {
+    "id": "daily_count_frequency",
+    "label": "Daily Count Frequency",
+    "expressions": [
+      "twice a day"
+    ],
+    "context": "daily_repetition",
+    "note": "Used to describe actions that occur a specific number of times within a single day."
   },
   {
     "id": "time_of_day_habitual",
@@ -60,15 +71,7 @@ export const timeExpressionCategories = [
   {
     "id": "weekday_frequency",
     "label": "Weekday Frequency",
-    "expressions": [
-      "every Monday",
-      "every Tuesday",
-      "every Wednesday",
-      "every Thursday",
-      "every Friday",
-      "every Saturday",
-      "every Sunday"
-    ],
+    "expressions": WEEKDAYS.map(function (day) { return "every " + day }),
     "context": "recurring_action",
     "note": "Used to describe actions that repeat on a specific weekday."
   },
@@ -86,12 +89,9 @@ export const timeExpressionCategories = [
   {
     "id": "weekday_daypart_frequency",
     "label": "Weekday Daypart Frequency",
-    "expressions": [
-      "every Monday morning",
-      "every Monday night",
-      "every Monday afternoon",
-      "every Monday evening"
-    ],
+    "expressions": WEEKDAYS.flatMap(function (day) {
+      return DAYPARTS.map(function (part) { return "every " + day + " " + part })
+    }),
     "context": "recurring_action",
     "note": "Used to describe actions that repeat on a specific weekday and part of day."
   },
@@ -144,9 +144,27 @@ export const timeExpressionCategories = [
       "next week",
       "next month",
       "next year",
-      "next Monday",
       "next weekend"
     ],
+    "allowedVerbs": {
+      "present_simple": [
+        "leave",
+        "depart",
+        "start",
+        "open",
+        "arrive",
+        "begin",
+        "close",
+        "finish"
+      ]
+    },
+    "context": "planned_future_event",
+    "note": "Used for future events, predictions, arrangements and fixed schedules."
+  },
+  {
+    "id": "specific_future_weekday",
+    "label": "Specific Future Weekday",
+    "expressions": WEEKDAYS.map(function (day) { return "next " + day }),
     "allowedVerbs": {
       "present_simple": [
         "leave",
@@ -246,7 +264,6 @@ export const timeExpressionCategories = [
     "expressions": [
       "by yesterday",
       "by last night",
-      "by last Monday",
       "by last weekend",
       "by last week",
       "by last month",
@@ -254,6 +271,13 @@ export const timeExpressionCategories = [
     ],
     "context": "past_action_completion",
     "note": "Used to indicate that an action was completed before a specific point in the past."
+  },
+  {
+    "id": "past_deadline_weekday",
+    "label": "Past Deadline Weekday",
+    "expressions": WEEKDAYS.map(function (day) { return "by last " + day }),
+    "context": "past_action_completion",
+    "note": "Used to indicate that an action was completed before a specific weekday in the past."
   },
   {
     "id": "previously",
@@ -328,7 +352,6 @@ export const timeExpressionCategories = [
     "expressions": [
       "yesterday",
       "last night",
-      "last Monday",
       "last weekend",
       "last week",
       "last month",
@@ -339,6 +362,13 @@ export const timeExpressionCategories = [
     ],
     "context": "completed_past_event",
     "note": "Used to refer to a specific time or completed period in the past."
+  },
+  {
+    "id": "specific_past_weekday",
+    "label": "Specific Past Weekday",
+    "expressions": WEEKDAYS.map(function (day) { return "last " + day }),
+    "context": "completed_past_event",
+    "note": "Used to refer to a specific weekday in the past."
   },
   {
     "id": "general_past",
@@ -354,10 +384,16 @@ export const timeExpressionCategories = [
     "label": "Starting Point",
     "expressions": [
       "since 2020",
-      "since Monday",
       "since last year",
       "since the beginning of the month"
     ],
+    "context": "continuing_from_past",
+    "note": "Used to indicate when an action or situation began and continues up to a reference point."
+  },
+  {
+    "id": "starting_point_weekday",
+    "label": "Starting Point Weekday",
+    "expressions": WEEKDAYS.map(function (day) { return "since " + day }),
     "context": "continuing_from_past",
     "note": "Used to indicate when an action or situation began and continues up to a reference point."
   },

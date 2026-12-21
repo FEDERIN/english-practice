@@ -273,7 +273,7 @@ Groups duration compatibility and ordering:
 ```js
 duration: {
   compatible: {
-    categories: ["daily_duration_short"],                 // default allow-list (ausente/true = todas)
+    categories: ["daily_duration_medium", "daily_duration_short"], // default allow-list (ausente/true = todas)
     categoriesVerb: { sleep: ["daily_duration_long"] },  // override mandante por verbo (categorías)
     idsVerb: { run: ["for_two_hours"] }                  // override mandante por verbo (duration IDs)
   },
@@ -282,7 +282,7 @@ duration: {
 
   order: {
     after: true | ["general_duration_long"],   // duration goes after time
-    either: true | ["daily_duration_short"]     // both orders accepted
+    either: true | ["daily_duration_medium", "daily_duration_short"] // both orders accepted
   }
 }
 ```

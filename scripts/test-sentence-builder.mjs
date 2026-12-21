@@ -526,17 +526,20 @@ check('timeExpression rule overrides deep-merge duration (inherit compatible, ov
 
   // Inherits default compatible categories from daily_frequency.expressions.global.duration
   assert.deepEqual(duration.compatible, {
+    idsVerb: {
+      run: ['for_30_minutes', 'for_15_minutes', 'for_a_few_minutes'],
+    },
     categories: [
+      'daily_duration_medium',
       'daily_duration_short',
       'general_duration_short',
       'general_duration_long',
-      'past_duration',
     ],
   })
   assert.equal((duration.compatible.categories || []).indexOf('daily_duration_long') !== -1, false)
 
   // Keeps its own order override
-  assert.deepEqual(duration.order, { either: ['daily_duration_short'] })
+  assert.deepEqual(duration.order, { either: ['daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'general_duration_long'] })
 })
 
 check('builds a sentence with would like', function () {
@@ -637,6 +640,61 @@ check('builds a sentence with duration and no time expression', function () {
     'for two hours'
   )
   assert.equal(result.text, 'I read a book for two hours.')
+})
+
+check('durationsForVerb returns [] when verb.excludeDuration is true (first block)', function () {
+  var verb = getVerb('work')
+  var original = verb.excludeDuration
+  verb.excludeDuration = true
+  try {
+    var result = durationsForVerb('work', 'simple_past')
+    assert.deepEqual(result, [])
+  } finally {
+    if (original === undefined) delete verb.excludeDuration
+    else verb.excludeDuration = original
+  }
+})
+
+check('durationsForVerb keeps normal behavior when excludeDuration is false/absent', function () {
+  var verb = getVerb('work')
+  var original = verb.excludeDuration
+  verb.excludeDuration = false
+  try {
+    var result = durationsForVerb('work', 'simple_past')
+    assert.ok(Array.isArray(result))
+    // should not be blocked by the verb flag itself (may still be filtered by duration rules)
+    assert.ok(result.length >= 0)
+  } finally {
+    if (original === undefined) delete verb.excludeDuration
+    else verb.excludeDuration = original
+  }
+})
+
+check('evaluateSentence marks duration as unnatural when verb.excludeDuration is true', function () {
+  var verb = getVerb('work')
+  var original = verb.excludeDuration
+  verb.excludeDuration = true
+  try {
+    var result = evaluateSentence(
+      'simple_past',
+      getSubject('i'),
+      getVerb('work'),
+      null,
+      'I worked for two hours.',
+      'affirmative',
+      null,
+      '',
+      null,
+      'for two hours'
+    )
+    assert.equal(result.grammatical, true)
+    assert.equal(result.combinationNatural, false)
+    assert.equal(result.natural, false)
+    assert.match(result.naturalMessage, /does not allow a duration/i)
+  } finally {
+    if (original === undefined) delete verb.excludeDuration
+    else verb.excludeDuration = original
+  }
 })
 
 check('puts "currently" in mid position (affirmative)', function () {

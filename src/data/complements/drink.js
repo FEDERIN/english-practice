@@ -6,9 +6,6 @@ export var complement = {
     "tea",
     "juice",
     "mate",
-    "smoothie",
-    "cocktail",
-    "milkshake"
   ],
   "countable": false,
   "verbs": [

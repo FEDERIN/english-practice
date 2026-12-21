@@ -42,12 +42,13 @@
           "weekday_daypart_frequency",
           "sleep_daily",
           "daily_frequency",
+          "daily_count_frequency",
           "once_daily",
         ],
-        durationIds: ["daily_duration_long", "daily_duration_short"]
+        durationIds: ["daily_duration_long", "daily_duration_medium", "daily_duration_short"]
       },
       possessive: {
-        durationCategoryIds: ['daily_duration_long', 'daily_duration_short', 'general_duration_short', 'general_duration_long'],
+        durationCategoryIds: ['daily_duration_long', 'daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'general_duration_long'],
         timeExpressionIds: ["every_other_night", "every_two_days"],
         timeCategoryIds: [
           "time_of_day",
@@ -57,11 +58,12 @@
           "weekday_daypart_frequency",
           "sleep_daily",
           "daily_frequency",
+          "daily_count_frequency",
           "once_daily"
         ],
       },
       a: {
-        durationCategoryIds: ['daily_duration_long', 'daily_duration_short', 'general_duration_short', 'general_duration_long'],
+        durationCategoryIds: ['daily_duration_long', 'daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'general_duration_long'],
         timeExpressionIds: ["every_week", "every_weekend", "every_other_night", "every_two_days"],
         timeCategoryIds: [
           "weekday_frequency",
@@ -72,12 +74,13 @@
           "weekday_daypart_frequency",
           "sleep_daily",
           "daily_frequency",
+          "daily_count_frequency",
           "once_daily",
           "repeated_frequency"
         ],
       },
       plural: {
-        durationCategoryIds: ['daily_duration_long', 'daily_duration_short', 'general_duration_short', 'general_duration_long'],
+        durationCategoryIds: ['daily_duration_long', 'daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'general_duration_long'],
         timeExpressionIds: ["every_week", "every_weekend"],
         timeCategoryIds: [
           "weekday_frequency",
@@ -88,6 +91,7 @@
           "weekday_daypart_frequency",
           "sleep_daily",
           "daily_frequency",
+          "daily_count_frequency",
           "once_daily",
           "repeated_frequency"
         ],
@@ -108,9 +112,10 @@
           "weekday_daypart_frequency",
           "sleep_daily",
           "daily_frequency",
+          "daily_count_frequency",
           "once_daily",
         ],
-        durationIds: ["daily_duration_long", "daily_duration_short"]
+        durationIds: ["daily_duration_long", "daily_duration_medium", "daily_duration_short"]
       },
       possessive: {
         durationCategoryIds: true,
@@ -123,6 +128,7 @@
           "weekday_daypart_frequency",
           "sleep_daily",
           "daily_frequency",
+          "daily_count_frequency",
           "once_daily"
         ],
       },
@@ -138,12 +144,13 @@
           "weekday_daypart_frequency",
           "sleep_daily",
           "daily_frequency",
+          "daily_count_frequency",
           "once_daily",
           "repeated_frequency"
         ],
       },
       plural: {
-        durationCategoryIds: ['daily_duration_long', 'daily_duration_short', 'general_duration_short', 'general_duration_long'],
+        durationCategoryIds: ['daily_duration_long', 'daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'general_duration_long'],
         timeExpressionIds: ["every_other_night", "every_two_days"],
         timeCategoryIds: [
           "weekday_frequency",
@@ -154,6 +161,7 @@
           "weekday_daypart_frequency",
           "sleep_daily",
           "daily_frequency",
+          "daily_count_frequency",
           "once_daily",
           "repeated_frequency"
         ],

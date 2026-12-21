@@ -14,7 +14,7 @@ import {
   isTimeCompatibleWithPolarity,
 } from '../src/hooks/builderRules.js'
 import { deriveBuilderState, sameCombination } from '../src/hooks/builderDerived.js'
-import { getComplement, getTime, loadAllComplements } from '../src/data/sentenceBuilder.js'
+import { getComplement, getTime, getVerb, loadAllComplements } from '../src/data/sentenceBuilder.js'
 
 await loadAllComplements()
 
@@ -179,7 +179,7 @@ check('duration category compatibility blocks only non-matching duration categor
 })
 
 check('expressionRules appliesTo.notVerbs skips rule for that main verb', function () {
-  var time = { expressionRules: { global: { appliesTo: { notVerbs: ['sleep'] }, duration: { compatible: { categories: ['daily_duration_short', 'general_duration_short', 'general_duration_long', 'past_duration', 'specific_time_of_day', 'occurrence_frequency'] } } } } }
+  var time = { expressionRules: { global: { appliesTo: { notVerbs: ['sleep'] }, duration: { compatible: { categories: ['daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'general_duration_long', 'past_duration', 'specific_time_of_day', 'occurrence_frequency'] } } } } }
   assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_nine_hours', 'daily_duration_long', 'sleep'), true)
   assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_nine_hours', 'daily_duration_long', 'study'), false)
   var combo = { timeId: 'once_a_day', durationId: 'for_nine_hours', complementId: 'none' }
@@ -266,7 +266,7 @@ check('city complement rule blocks configured time/duration categories and suppo
   var everyDay = getTime('every_day')
   var tomorrow = getTime('tomorrow')
 
-  assert.deepEqual(aCity.noTimeWithArticles.a.durationCategoryIds, ['daily_duration_long', 'daily_duration_short', 'general_duration_short', 'general_duration_long'])
+  assert.deepEqual(aCity.noTimeWithArticles.a.durationCategoryIds, ['daily_duration_long', 'daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'general_duration_long'])
 
   // timeCategoryIds / timeExpressionIds blocking
   assert.equal(isTimeCompatibleWithComplement(aCity, onceADay), false)
@@ -284,13 +284,13 @@ check('city complement rule blocks configured time/duration categories and suppo
 
   // durationCategoryIds blocking
   assert.equal(isDurationCompatibleWithComplement(aCity, { id: 'for_several_hours', categoryId: 'daily_duration_long' }), false)
-  assert.equal(isDurationCompatibleWithComplement(cities, { id: 'for_two_hours', categoryId: 'daily_duration_short' }), false)
+  assert.equal(isDurationCompatibleWithComplement(cities, { id: 'for_two_hours', categoryId: 'daily_duration_medium' }), false)
   assert.equal(isDurationCompatibleWithComplement(myCity, { id: 'for_three_days', categoryId: 'general_duration_short' }), false)
   assert.equal(isDurationCompatibleWithComplement(aCity, { id: 'for_several_months', categoryId: 'general_duration_long' }), false)
   // outside blocked categories
   assert.equal(isDurationCompatibleWithComplement(aCity, { id: 'all_morning', categoryId: 'past_duration' }), true)
   assert.equal(isDurationCompatibleWithComplement(cities, { id: 'one_morning', categoryId: 'specific_time_of_day' }), true)
-  assert.equal(isDurationCompatibleWithComplement(theCity, { id: 'for_two_hours', categoryId: 'daily_duration_short' }), false) // the.durationCategoryIds: true bloquea todas
+  assert.equal(isDurationCompatibleWithComplement(theCity, { id: 'for_two_hours', categoryId: 'daily_duration_medium' }), false) // the.durationCategoryIds: true bloquea todas
 
   // bool true means block all durations
   var blockAll = { id: 'x__a', article: 'a', noTimeWithArticles: { a: { durationCategoryIds: true } } }
@@ -334,7 +334,7 @@ check('requiresTimeReference blocks duration without time expression', function 
 })
 
 check('scoped requiresComplement applies only to allowed verbs', function () {
-  var time = { id: 'this_month', expressionRules: { global: { complement: { required: { verbs: ['study'] } }, duration: { compatible: { categories: ['daily_duration_long', 'daily_duration_short', 'general_duration_short', 'past_duration', 'specific_time_of_day', 'occurrence_frequency'] } } } } }
+  var time = { id: 'this_month', expressionRules: { global: { complement: { required: { verbs: ['study'] } }, duration: { compatible: { categories: ['daily_duration_long', 'daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'past_duration', 'specific_time_of_day', 'occurrence_frequency'] } } } } }
   assert.equal(requiresComplementFor(time, 'present_continuous', 'study'), true)
   assert.equal(requiresComplementFor(time, 'present_continuous', 'work'), false)
 
@@ -359,10 +359,10 @@ check('pickTimeForDurationRequirement prefers available list, then complete list
   assert.equal(picked.id, 'every_day')
 
   var availableNoMatch = [
-    { id: 'blocked', categoryId: 'blocked_cat', allowedTenses: ['present_simple'], expressionRules: { global: { duration: { compatible: { categories: ['daily_duration_long', 'daily_duration_short', 'general_duration_long', 'past_duration', 'specific_time_of_day', 'occurrence_frequency'] } } } } },
+    { id: 'blocked', categoryId: 'blocked_cat', allowedTenses: ['present_simple'], expressionRules: { global: { duration: { compatible: { categories: ['daily_duration_long', 'daily_duration_medium', 'daily_duration_short', 'general_duration_long', 'past_duration', 'specific_time_of_day', 'occurrence_frequency'] } } } } },
   ]
   var completeWithFallback = [
-    { id: 'blocked', categoryId: 'blocked_cat', allowedTenses: ['present_simple'], expressionRules: { global: { duration: { compatible: { categories: ['daily_duration_long', 'daily_duration_short', 'general_duration_long', 'past_duration', 'specific_time_of_day', 'occurrence_frequency'] } } } } },
+    { id: 'blocked', categoryId: 'blocked_cat', allowedTenses: ['present_simple'], expressionRules: { global: { duration: { compatible: { categories: ['daily_duration_long', 'daily_duration_medium', 'daily_duration_short', 'general_duration_long', 'past_duration', 'specific_time_of_day', 'occurrence_frequency'] } } } } },
     { id: 'every_week', categoryId: 'periodic_frequency', allowedTenses: ['present_simple'] },
   ]
   var fallback = pickTimeForDurationRequirement(availableNoMatch, completeWithFallback, 'present_simple', 'for_two_hours', 'general_duration_short', 'study', null)
@@ -374,7 +374,7 @@ check('pickTimeForDurationRequirement prefers available list, then complete list
 
 check('specific_time_of_day duration is blocked for conflicting frequency time expressions', function () {
   var repeated = { id: 'twice_a_week', categoryId: 'repeated_frequency', expressionRules: { global: { duration: { compatible: { categories: ['daily_duration_long', 'general_duration_short', 'general_duration_long', 'past_duration', 'occurrence_frequency'] } } } } }
-  var onceDaily = { id: 'once_a_day', categoryId: 'once_daily', expressionRules: { global: { duration: { compatible: { categories: ['daily_duration_short', 'general_duration_short', 'general_duration_long', 'past_duration', 'occurrence_frequency'] } } } } }
+  var onceDaily = { id: 'once_a_day', categoryId: 'once_daily', expressionRules: { global: { duration: { compatible: { categories: ['daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'general_duration_long', 'past_duration', 'occurrence_frequency'] } } } } }
   assert.equal(isDurationCompatibleWithTime(repeated, 'present_simple', 'one_morning', 'specific_time_of_day', 'study'), false)
   assert.equal(isDurationCompatibleWithTime(onceDaily, 'present_simple', 'one_morning', 'specific_time_of_day', 'study'), false)
 })
@@ -394,8 +394,8 @@ check('deriveBuilderState exposes compatible duration ids when a time is selecte
   assert.equal(!!out.time, true)
   assert.equal(!!out.compatibleDurationIds, true)
   assert.equal(out.compatibleDurationIds.none, true)
-  // in_the_evening (time_of_day default) allows daily_duration_short
-  var hasShort = out.availableDurations.some(function (d) { return out.compatibleDurationIds[d.id] === true && d.categoryId === 'daily_duration_short' })
+  // in_the_evening (time_of_day default) allows daily_duration_short and daily_duration_medium
+  var hasShort = out.availableDurations.some(function (d) { return out.compatibleDurationIds[d.id] === true && (d.categoryId === 'daily_duration_short' || d.categoryId === 'daily_duration_medium') })
   assert.equal(hasShort, true)
   // daily_duration_long should not be marked compatible for in_the_evening default rule
   var hasLongMarked = out.availableDurations.some(function (d) { return out.compatibleDurationIds[d.id] === true && d.categoryId === 'daily_duration_long' })
@@ -430,11 +430,37 @@ check('deriveBuilderState exposes compatible time ids when a duration is selecte
 
 check('compatible.idsVerb allows only listed duration IDs for that verb', function () {
   var time = { expressionRules: { global: { duration: { compatible: { idsVerb: { run: ['for_two_hours'] }, categories: ['daily_duration_long'] } } } } }
-  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_two_hours', 'daily_duration_short', 'run'), true)
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_two_hours', 'daily_duration_medium', 'run'), true)
   assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_one_hour', 'daily_duration_short', 'run'), false)
   // other verbs fall back to categories
   assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_nine_hours', 'daily_duration_long', 'study'), true)
-  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_two_hours', 'daily_duration_short', 'study'), false)
+  assert.equal(isDurationCompatibleWithTime(time, 'present_simple', 'for_two_hours', 'daily_duration_medium', 'study'), false)
+})
+
+check('deriveBuilderState blocks duration when verb.excludeDuration is true (first block)', function () {
+  var verb = getVerb('work')
+  var original = verb.excludeDuration
+  verb.excludeDuration = true
+  try {
+    var out = deriveBuilderState({
+      tenseId: 'simple_past',
+      polarity: 'affirmative',
+      combination: {
+        subjectId: 'i',
+        verbId: 'work',
+        timeId: null,
+        timeText: '',
+        complementId: 'none',
+        durationId: 'for_two_hours',
+        infinitiveVerbId: null,
+      },
+    })
+    assert.equal(out.combination.durationId, 'none')
+    assert.deepEqual(out.availableDurations, [])
+  } finally {
+    if (original === undefined) delete verb.excludeDuration
+    else verb.excludeDuration = original
+  }
 })
 
 console.log('\n' + passed + ' tests passed.')

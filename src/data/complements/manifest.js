@@ -3,6 +3,7 @@ export var complementManifest = [
   { id: "country", verbs: ["visit","travel","fly","move","return"], load: function () { return import('./country.js').then(function (m) { return m.complement }) } },
   { id: "instrument", verbs: ["play","learn","practice"], load: function () { return import('./instrument.js').then(function (m) { return m.complement }) } },
   { id: "drink", verbs: ["drink","make","brew","pour","buy","want"], load: function () { return import('./drink.js').then(function (m) { return m.complement }) } },
+  { id: "drink_countable", verbs: ["drink","make","brew","pour","buy","want"], load: function () { return import('./drink_countable.js').then(function (m) { return m.complement }) } },
   { id: "uncountable_drink", verbs: ["drink","pour","buy","want"], load: function () { return import('./uncountable_drink.js').then(function (m) { return m.complement }) } },
   { id: "food_time", verbs: ["eat","make","prepare","cook","have","skip"], load: function () { return import('./food_time.js').then(function (m) { return m.complement }) } },
   { id: "state_being", verbs: ["be"], load: function () { return import('./state_being.js').then(function (m) { return m.complement }) } },

@@ -105,7 +105,7 @@ export var verbs = [
   { id: "have", base: "have", level: "A1" },
   { id: "order", base: "order", excludedSubjects: ["it"], level: "A1" },
   { id: "brew", base: "brew", excludedSubjects: ["it"], level: "B1" },
-  { id: "drink", base: "drink", level: "A1" },
+  { id: "drink", base: "drink", level: "A1", excludeDuration: true },
   { id: "pour", base: "pour", level: "A2" },
   { id: "skip", base: "skip", level: "A2" },
 

@@ -6,6 +6,13 @@ export const timeExpressionForbidden = {
       ]
     }
   },
+  "daily_count_frequency": {
+    "excludedVerbs": {
+      "present_simple": [
+        "sleep"
+      ]
+    }
+  },
   "periodic_frequency": {
     "excludedVerbs": {
       "present_simple": [
@@ -56,6 +63,16 @@ export const timeExpressionForbidden = {
     }
   },
   "specific_future": {
+    "excludedVerbs": {
+      "present_simple": [
+        "sleep"
+      ],
+      "present_continuous": [
+        "study"
+      ]
+    }
+  },
+  "specific_future_weekday": {
     "excludedVerbs": {
       "present_simple": [
         "sleep"

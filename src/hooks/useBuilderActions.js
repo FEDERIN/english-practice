@@ -164,8 +164,17 @@ export function useBuilderActions(params) {
       }
     }
     if (part === 'durationId' && id && id !== 'none') {
-      var selectedDurationObjForRule = durationsList.filter(function (d) { return d.id === id })[0] || null
       var complementVerbIdForDuration = next.infinitiveVerbId || next.verbId
+      var activeVerbForDuration = null
+      for (var avd = 0; avd < verbs.length; avd++) {
+        if (verbs[avd].id === complementVerbIdForDuration) { activeVerbForDuration = verbs[avd]; break }
+      }
+      if (activeVerbForDuration && activeVerbForDuration.excludeDuration === true) {
+        setRuleNotice('This verb does not allow a duration.')
+        return
+      }
+
+      var selectedDurationObjForRule = durationsList.filter(function (d) { return d.id === id })[0] || null
       var selectedComplementObjForDuration = null
       for (var scd = 0; scd < (availableComplements || []).length; scd++) {
         if (availableComplements[scd].id === (next.complementId || 'none')) { selectedComplementObjForDuration = availableComplements[scd]; break }
