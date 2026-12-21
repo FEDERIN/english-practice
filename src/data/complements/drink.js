@@ -16,6 +16,15 @@ export var complement = {
     "buy",
     "want"
   ],
+  verbRules: {
+    drink: {
+      timeExpression: 
+      {
+        blockCategories: ["yearly_frequency"],
+        blockIds: ["every_month"]
+      },
+    }
+  },
   "context": "beverage",
   "note": "Drinks are liquids consumed for hydration, refreshment, or enjoyment. They can be drunk, made, brewed, poured, bought, and desired."
 }

@@ -20,6 +20,15 @@ export var complement = {
     "want"
   ],
   applyArticle: true,
+  verbRules: {
+    drink: {
+      timeExpression: 
+      {
+        blockCategories: ["yearly_frequency"],
+        blockIds: ["every_month"]
+      },
+    }
+  },
   context: "beverage",
   note: "Countable beverages refer to individual drinks or servings. Singular forms require an article or another determiner."
 };
