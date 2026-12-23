@@ -54,6 +54,37 @@ check('deriveBuilderState clears time incompatible with polarity', function () {
   assert.equal(out.combination.timeId, null)
 })
 
+check('plural subject keeps possessive complement option for plural_subjects complements', function () {
+  var outWe = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'we', verbId: 'drive', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  var weCarPoss = outWe.availableComplements.filter(function (c) { return c.id === 'car__possessive' })[0]
+  assert.ok(weCarPoss)
+  assert.equal(weCarPoss.text, 'our car')
+  assert.ok(outWe.availableComplements.some(function (c) { return c.id === 'car__car__plural' }))
+  assert.equal(outWe.availableComplements.some(function (c) { return c.id === 'car__car__a' }), false)
+
+  var outThey = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'they', verbId: 'drive', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  var theyCarPoss = outThey.availableComplements.filter(function (c) { return c.id === 'car__possessive' })[0]
+  assert.ok(theyCarPoss)
+  assert.equal(theyCarPoss.text, 'their car')
+
+  var outI = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'i', verbId: 'drive', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(outI.availableComplements.some(function (c) { return c.id === 'car__possessive' }))
+  assert.ok(outI.availableComplements.some(function (c) { return c.id === 'car__car__a' }))
+  assert.equal(outI.availableComplements.some(function (c) { return c.id === 'car__car__plural' }), false)
+})
+
 check('applyExpressionRules clears duration when not compatible (global)', function () {
   var time = { expressionRules: { global: { duration: { compatible: false } } } }
   var combo = { timeId: 'currently', durationId: 'for_2_hours', complementId: 'book__a' }

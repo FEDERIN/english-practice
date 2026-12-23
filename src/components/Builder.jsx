@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useBuilder } from '../hooks/useBuilder.js'
 import SubjectSection from './builder/SubjectSection.jsx'
 import VerbSection from './builder/VerbSection.jsx'
@@ -14,6 +14,25 @@ export default function Builder({ onExit }) {
   var [playingKey, setPlayingKey] = useState('')
   var [copiedKey, setCopiedKey] = useState('')
   var [showLevels, setShowLevels] = useState(false)
+  var levelsRef = useRef(null)
+
+  useEffect(function () {
+    if (!showLevels) return
+    function handlePointerDown(event) {
+      if (levelsRef.current && !levelsRef.current.contains(event.target)) {
+        setShowLevels(false)
+      }
+    }
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setShowLevels(false)
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return function () {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [showLevels])
 
   var allLevelsSelected = b.selectedVerbLevels.length === b.VERB_LEVELS.length
   var levelLabel = allLevelsSelected ? 'All' : b.selectedVerbLevels.join(',')
@@ -26,7 +45,7 @@ export default function Builder({ onExit }) {
           <h2>Combine the pieces</h2>
         </div>
         <div className="screen-heading-actions">
-          <div className="level-dropdown">
+          <div className="level-dropdown" ref={levelsRef}>
             <button
               type="button"
               className="secondary-button"
@@ -65,29 +84,33 @@ export default function Builder({ onExit }) {
       </div>
 
       <div className="builder-toolbar">
-        <label className="search-label" htmlFor="builder-tense">Target tense</label>
-        <select
-          id="builder-tense"
-          className="select-input"
-          value={b.tenseId}
-          onChange={function (event) { b.reset(event.target.value) }}
-        >
-          {b.tenses.map(function (item) {
-            return <option key={item.id} value={item.id}>{item.title}</option>
-          })}
-        </select>
-        <label className="search-label" htmlFor="builder-polarity">Polarity</label>
-        <select
-          id="builder-polarity"
-          className="select-input"
-          value={b.polarity}
-          onChange={function (event) { b.setPolarity(event.target.value) }}
-        >
-          <option value="affirmative">Affirmative</option>
-          <option value="negative">Negative</option>
-          <option value="question">Question</option>
-          <option value="question_negative">Question (negative)</option>
-        </select>
+        <div className="builder-field">
+          <label className="search-label" htmlFor="builder-tense">Target tense</label>
+          <select
+            id="builder-tense"
+            className="select-input"
+            value={b.tenseId}
+            onChange={function (event) { b.reset(event.target.value) }}
+          >
+            {b.tenses.map(function (item) {
+              return <option key={item.id} value={item.id}>{item.title}</option>
+            })}
+          </select>
+        </div>
+        <div className="builder-field">
+          <label className="search-label" htmlFor="builder-polarity">Polarity</label>
+          <select
+            id="builder-polarity"
+            className="select-input"
+            value={b.polarity}
+            onChange={function (event) { b.setPolarity(event.target.value) }}
+          >
+            <option value="affirmative">Affirmative</option>
+            <option value="negative">Negative</option>
+            <option value="question">Question</option>
+            <option value="question_negative">Question (negative)</option>
+          </select>
+        </div>
         <button type="button" className="secondary-button" onClick={function () { b.reset(b.tenseId) }}>
           New combination
         </button>
@@ -115,6 +138,7 @@ export default function Builder({ onExit }) {
         var optionPiecesText = option.piecesText || b.piecesText
         var isPlaying = playingKey === optionKey
         var isCopied = copiedKey === optionKey
+        var formulaText = optionBuilt.roles && optionBuilt.roles.length ? optionBuilt.roles.join(' + ') : ''
         return (
           <div key={optionKey} className="piece-row" aria-label={optionIndex === 0 ? 'Selected pieces' : 'Selected pieces alternative order'}>
             <span className="piece-label">Selected pieces</span>
@@ -150,6 +174,7 @@ export default function Builder({ onExit }) {
             >
               {isCopied ? 'Copied!' : 'Copy pieces'}
             </button>
+            {formulaText ? <span className="piece-formula" aria-label="Formula">Formula: {formulaText}</span> : null}
           </div>
         )
       })}

@@ -25,6 +25,7 @@ export var complement = {
   ],
   "countable": true,
   "applyArticle": true,
+  "applyPlural": true,
   "plural_subjects": true,
   "verbs": [
     "be",

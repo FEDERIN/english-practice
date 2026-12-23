@@ -819,9 +819,6 @@ export var timeExpressionRules = {
         "duration": {
           "compatible": {
             "categories": [
-              "daily_duration_long",
-              "daily_duration_medium", 
-              "daily_duration_short",
               "general_duration_long",
               "month_duration_long"
             ]

@@ -90,7 +90,7 @@ export var verbs = [
   { id: "fix", base: "fix", level: "A1" },
   { id: "wash", base: "wash", level: "A1" },
   { id: "clean", base: "clean", level: "A1" },
-  { id: "drive", base: "drive", level: "A1" },
+  { id: "drive", base: "drive", level: "A1", excludedSubjects: ["it"],  },
   { id: "sell", base: "sell", excludedSubjects: ["it"], level: "A1" },
   { id: "paint", base: "paint", excludedSubjects: ["it"], level: "A1" },
   { id: "decorate", base: "decorate", level: "A2" },
@@ -99,7 +99,7 @@ export var verbs = [
   { id: "unlock", base: "unlock", level: "A2" },
   { id: "break", base: "break", level: "A1" },
 
-  { id: "eat", base: "eat", level: "A1" },
+  { id: "eat", base: "eat", level: "A1", excludeDuration: true },
   { id: "make", base: "make", level: "A1" },
   { id: "cook", base: "cook", excludedSubjects: ["it"], level: "A1" },
   { id: "have", base: "have", level: "A1" },

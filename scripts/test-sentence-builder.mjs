@@ -709,6 +709,7 @@ check('puts "currently" in mid position (affirmative)', function () {
   )
   assert.equal(result.text, 'I am currently studying.')
   assert.deepEqual(result.parts, ['I', 'am', 'currently', 'studying'])
+  assert.deepEqual(result.roles, ['subject', 'auxiliary', 'time expression', 'verb'])
   assert.equal(getTime('currently').position, 'mid')
   assert.equal(getTime('right_now').position, 'end')
 })
@@ -725,6 +726,7 @@ check('puts "currently" in mid position (negative)', function () {
   )
   assert.equal(result.text, 'I am not currently studying.')
   assert.deepEqual(result.parts, ['I', 'am not', 'currently', 'studying'])
+  assert.deepEqual(result.roles, ['subject', 'auxiliary', 'time expression', 'verb'])
 })
 
 check('puts "currently" in mid position (question)', function () {
@@ -739,6 +741,7 @@ check('puts "currently" in mid position (question)', function () {
   )
   assert.equal(result.text, 'Am I currently studying?')
   assert.deepEqual(result.parts, ['Am', 'I', 'currently', 'studying'])
+  assert.deepEqual(result.roles, ['auxiliary', 'subject', 'time expression', 'verb'])
 })
 
 check('evaluation accepts the mid-position sentence', function () {
@@ -760,8 +763,81 @@ check('end-position time expressions still close the sentence', function () {
   )
   assert.equal(result.text, 'I am studying right now.')
   assert.deepEqual(result.parts, ['I', 'am studying', 'right now'])
+  assert.deepEqual(result.roles, ['subject', 'verb', 'time expression'])
   var accepted = evaluate('present_continuous', 'i', 'study', 'right_now', 'I am studying right now')
   assert.equal(accepted.grammatical, true)
+})
+
+check('buildSentence returns roles aligned with parts (formula)', function () {
+  var simple = buildSentence(
+    'present_simple',
+    getSubject('i'),
+    getVerb('drink'),
+    getTime('once_a_week'),
+    'affirmative',
+    { id: 'drink_countable__smoothie__plural', text: 'smoothies' },
+    'once a week',
+    null,
+    ''
+  )
+  assert.deepEqual(simple.parts, ['I', 'drink', 'smoothies', 'once a week'])
+  assert.deepEqual(simple.roles, ['subject', 'verb', 'complement', 'time expression'])
+
+  var question = buildSentence(
+    'present_simple',
+    getSubject('i'),
+    getVerb('drink'),
+    getTime('once_a_week'),
+    'question',
+    { id: 'drink_countable__smoothie__plural', text: 'smoothies' },
+    'once a week',
+    null,
+    ''
+  )
+  assert.deepEqual(question.parts, ['Do', 'I', 'drink', 'smoothies', 'once a week'])
+  assert.deepEqual(question.roles, ['auxiliary', 'subject', 'verb', 'complement', 'time expression'])
+
+  var infinitive = buildSentence(
+    'present_simple',
+    getSubject('i'),
+    getVerb('want'),
+    null,
+    'affirmative',
+    { id: 'x', text: 'English' },
+    '',
+    getVerb('study'),
+    ''
+  )
+  assert.deepEqual(infinitive.parts, ['I', 'want', 'to', 'study', 'English'])
+  assert.deepEqual(infinitive.roles, ['subject', 'verb', 'to', 'infinitive verb', 'complement'])
+
+  var durationAfter = buildSentence(
+    'simple_past',
+    getSubject('you'),
+    getVerb('study'),
+    getTime('at_night'),
+    'affirmative',
+    { id: 'x', text: 'Indonesian' },
+    'at night',
+    null,
+    'for three days',
+    'time_duration'
+  )
+  assert.deepEqual(durationAfter.roles, ['subject', 'verb', 'complement', 'time expression', 'duration'])
+
+  var durationBefore = buildSentence(
+    'simple_past',
+    getSubject('you'),
+    getVerb('study'),
+    getTime('at_night'),
+    'affirmative',
+    { id: 'x', text: 'Indonesian' },
+    'at night',
+    null,
+    'for three days',
+    'duration_time'
+  )
+  assert.deepEqual(durationBefore.roles, ['subject', 'verb', 'complement', 'duration', 'time expression'])
 })
 
 check('duration naturalness: general duration with present simple is unnatural', function () {

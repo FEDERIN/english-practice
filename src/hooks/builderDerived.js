@@ -32,10 +32,11 @@ export function expandComplement(item, subject) {
     item.value.forEach(function (value) {
       var valueRules = resolveComplementRules(item.id, value)
       var noTimeWithArticles = valueRules ? valueRules.noTimeWithArticles : item.noTimeWithArticles
-      if (item.applyArticle) {
-        var computed = articleFor(value)
+      if (item.applyArticle || item.applyPlural) {
         var prefix = complementValueId(item.id, value)
-        var variants = [computed, '']
+        var variants = []
+        if (item.applyArticle) variants.push(articleFor(value))
+        if (item.applyPlural) variants.push('')
         variants.forEach(function (art) {
           var text = art ? (art + ' ' + value) : pluralize(value)
           out.push({
@@ -110,9 +111,18 @@ export function expandComplement(item, subject) {
     })
     return out
   }
-  if (item.id === 'none' || (!item.articles || !item.articles.length) && !item.possessive) return [item]
+  if (item.id === 'none' || (!item.articles || !item.articles.length) && !item.possessive && !item.applyArticle && !item.applyPlural) return [item]
   var out2 = []
-  if (Array.isArray(item.articles)) {
+  if (item.applyArticle || item.applyPlural) {
+    var nonArrayVariants = []
+    if (item.applyArticle) nonArrayVariants.push(articleFor(item.text))
+    if (item.applyPlural) nonArrayVariants.push('')
+    nonArrayVariants.forEach(function (art) {
+      var text = art ? (art + ' ' + item.text) : pluralize(item.text)
+      var id = item.id + '__' + (art ? art : 'plural')
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null })
+    })
+  } else if (Array.isArray(item.articles)) {
     item.articles.forEach(function (art) {
       var resolvedArt = (art === 'a' || art === 'an') ? articleFor(item.text) : art
       var text = resolvedArt ? (resolvedArt + ' ' + item.text) : pluralize(item.text)
@@ -151,6 +161,7 @@ export function getAvailableComplements(subject, complementVerb) {
   if (!ambiguousSubject) {
     available = available.filter(function (item) {
       if (!item.plural_subjects) return true
+      if (item.article === 'possessive') return true
       var isPluralVariant = item.article === ''
       return pluralSubject ? isPluralVariant : !isPluralVariant
     })

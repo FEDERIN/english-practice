@@ -1,7 +1,7 @@
 export var complement = {
-  "id": "food_time",
-  "label": "Food Time",
-  "value": [
+  id: "food_time",
+  label: "Food Time",
+  value: [
     "breakfast",
     "lunch",
     "dinner",
@@ -10,17 +10,11 @@ export var complement = {
     "meal",
     "brunch",
     "supper",
-    "midnight snack"
+    "midnight snack",
   ],
-  "countable": false,
-  "verbs": [
-    "eat",
-    "make",
-    "prepare",
-    "cook",
-    "have",
-    "skip"
-  ],
-  "context": "meal",
-  "note": "Meals and eating occasions refer to the different times and occasions when people eat during the day. They can be eaten, prepared, cooked, made, had, or skipped."
-}
+  countable: false,
+  applyArticle: true,
+  verbs: ["eat", "make", "prepare", "cook", "have", "skip"],
+  context: "meal",
+  note: "Meals and eating occasions refer to the different times and occasions when people eat during the day. They can be eaten, prepared, cooked, made, had, or skipped.",
+};

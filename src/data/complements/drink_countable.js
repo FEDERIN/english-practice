@@ -20,6 +20,7 @@ export var complement = {
     "want"
   ],
   applyArticle: true,
+  applyPlural: true,
   verbRules: {
     drink: {
       timeExpression: 
