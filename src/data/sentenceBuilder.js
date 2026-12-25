@@ -103,7 +103,7 @@ export function complementsForVerb(verbId) {
   var out = [NONE_COMPLEMENT]
   for (var i = 0; i < complementManifest.length; i++) {
     var entry = complementManifest[i]
-    if (verbId && entry.verbs.indexOf(verbId) !== -1) continue
+    if (verbId && entry.verbs.indexOf(verbId) === -1) continue
     var item = complementCache[entry.id]
     if (item) out.push(item)
   }

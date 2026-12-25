@@ -90,7 +90,7 @@ export var verbs = [
   { id: "fix", base: "fix", level: "A1" },
   { id: "wash", base: "wash", level: "A1" },
   { id: "clean", base: "clean", level: "A1" },
-  { id: "drive", base: "drive", level: "A1", excludedSubjects: ["it"],  },
+  { id: "drive", base: "drive", level: "A1", excludedSubjects: ["it"] },
   { id: "sell", base: "sell", excludedSubjects: ["it"], level: "A1" },
   { id: "paint", base: "paint", excludedSubjects: ["it"], level: "A1" },
   { id: "decorate", base: "decorate", level: "A2" },
@@ -102,7 +102,7 @@ export var verbs = [
   { id: "eat", base: "eat", level: "A1", excludeDuration: true },
   { id: "make", base: "make", level: "A1" },
   { id: "cook", base: "cook", excludedSubjects: ["it"], level: "A1" },
-  { id: "have", base: "have", level: "A1" },
+  { id: "have", base: "have", level: "A1", requiresComplement: true },
   { id: "order", base: "order", excludedSubjects: ["it"], level: "A1" },
   { id: "brew", base: "brew", excludedSubjects: ["it"], level: "B1" },
   { id: "drink", base: "drink", level: "A1", excludeDuration: true },
@@ -276,17 +276,17 @@ export var verbs = [
   { id: "update", base: "update", level: "A2" },
   { id: "achieve", base: "achieve", excludedSubjects: ["it"], level: "B1" },
   {
-    "id": "undermine",
-    "base": "undermine",
-    "level": "C1",
-    "stative": false,
-    "transitivity": ["transitive"]
+    id: "undermine",
+    base: "undermine",
+    level: "C1",
+    stative: false,
+    transitivity: ["transitive"],
   },
   {
-  "id": "exacerbate",
-  "base": "exacerbate",
-  "level": "C2",
-  "stative": false,
-  "transitivity": ["transitive"]
-}
+    id: "exacerbate",
+    base: "exacerbate",
+    level: "C2",
+    stative: false,
+    transitivity: ["transitive"],
+  },
 ];

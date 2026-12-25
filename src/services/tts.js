@@ -1,7 +1,7 @@
 // Text-to-speech using VoiceRSS (free tier, personal use).
 // The key is injected at build time from VOICERSS_KEY in .env.local or Vercel.
 
-var TTS_ENDPOINT = 'https://api.voicerss.org/'
+var TTS_ENDPOINT = '/api/tts'
 var MAX_CHARS = 500
 // en-gb = British English, en-us = American English.
 var VOICE_LANG = 'en-gb'
@@ -9,10 +9,6 @@ var VOICE_LANG = 'en-gb'
 var VOICE_RATE = 0
 // Voice name for VoiceRSS. Harry = British male.
 var VOICE_NAME = 'Harry'
-
-function apiKey() {
-  return typeof __VOICERSS_KEY__ !== 'undefined' ? __VOICERSS_KEY__ : ''
-}
 
 // VoiceRSS needs full codes such as en-us; a bare "en" is rejected.
 function voiceLang(lang) {
@@ -23,12 +19,8 @@ function voiceLang(lang) {
 export function ttsUrl(text, lang) {
   var q = String(text || '').slice(0, MAX_CHARS)
   return TTS_ENDPOINT +
-    '?key=' + encodeURIComponent(apiKey()) +
-    '&hl=' + voiceLang(lang) +
-    '&v=' + VOICE_NAME +
-    '&r=' + VOICE_RATE +
-    '&c=MP3' +
-    '&src=' + encodeURIComponent(q)
+    '?src=' + encodeURIComponent(q) +
+    '&hl=' + encodeURIComponent(voiceLang(lang))
 }
 
 export function speak(text, options) {
@@ -42,7 +34,7 @@ export function speak(text, options) {
     if (opts.onEnd) opts.onEnd()
   }
 
-  if (!clean || !apiKey()) {
+  if (!clean) {
     finish()
     return
   }

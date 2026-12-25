@@ -6,9 +6,6 @@ export default defineConfig(function ({ mode }) {
   return {
     base: './',
     plugins: [react()],
-    define: {
-      __VOICERSS_KEY__: JSON.stringify(env.VOICERSS_KEY || ''),
-    },
     build: {
       target: 'safari12',
       cssTarget: 'safari12',
