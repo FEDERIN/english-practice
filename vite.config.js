@@ -10,6 +10,13 @@ export default defineConfig(function ({ mode }) {
       target: 'safari12',
       cssTarget: 'safari12',
       outDir: 'dist',
+      rollupOptions: {
+        output: {
+          manualChunks: function (id) {
+            if (id.indexOf('/src/data/complements/') !== -1) return 'complements'
+          }
+        }
+      }
     },
   }
 })

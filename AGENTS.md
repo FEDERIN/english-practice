@@ -39,7 +39,7 @@ Personal notes stay uncommitted: `present_simple.md`, `vocabulario.md`, `reglas_
 - Duration only applies to whitelisted verbs (sleep); `durationsForVerb` returns `[]` for others (no fallback). Duration hidden when only `none`/empty.
 - Time expression defaults to `none`; resets to `none` on tense change.
 - Builder state is NOT persisted (intentional).
-- Picker caps: Verb 9, Time 14, Complement 10, Duration 10 (with refresh).
+- Picker caps: Verb 9, Time 9, Complement 9, Duration 9 (with refresh).
 
 ## Testing
 
