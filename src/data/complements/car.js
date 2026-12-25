@@ -3,11 +3,12 @@ export var complement = {
   label: "Car",
   value: ["car"],
   countable: true,
-  verbs: ["fix", "wash", "clean", "drive", "buy"],
+  verbs: ["fix", "wash", "clean", "drive", "buy", "have"],
   applyArticle: true,
   applyPlural: true,
   plural_subjects: true,
   possessive: true,
+  sense: "possession",
   verbRules: {
     drive: {
       timeExpression: {
@@ -17,6 +18,12 @@ export var complement = {
       duration: {
         blockCategories: ["daily_duration_short"],
       },
+    },
+    have: {
+      duration: {
+        blockCategories: ["daily_duration_short", "daily_duration_medium", "daily_duration_long", "general_duration_short", "general_duration_long", "month_duration_long", "past_duration", "specific_time_of_day", "occurrence_frequency"],
+      },
+      timeExpression: true,
     },
   },
   context: "household",

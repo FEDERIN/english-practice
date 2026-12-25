@@ -44,7 +44,7 @@ export const timeExpressionForbidden = {
   "yearly_frequency": {
     "excludedVerbs": {
       "present_simple": [
-        "study", "run"
+        "study", "run", "cook"
       ]
     }
   },
@@ -117,8 +117,7 @@ export const timeExpressionForbidden = {
         "remember",
         "mean",
         "own",
-        "belong",
-        "have"
+        "belong"
       ]
     }
   },

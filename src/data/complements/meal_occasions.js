@@ -1,3 +1,53 @@
+import { timeExpressionIdsForBlockedDayparts } from '../timeExpressionDayparts.js'
+
+var MEAL_DAYPARTS = {
+  breakfast: ["morning"],
+  lunch: ["afternoon"],
+  dinner: ["evening", "night"],
+  brunch: ["morning"],
+  supper: ["evening", "night"],
+}
+
+function buildTimeExpressionRules() {
+  var out = {}
+  var meals = Object.keys(MEAL_DAYPARTS)
+  for (var m = 0; m < meals.length; m++) {
+    var meal = meals[m]
+    out[meal] = {
+      blockCategories: meal === "brunch" ? ["daily_frequency", "special_occasions"] : (meal === "dinner" ? [] : ["special_occasions"]),
+      blockIds: timeExpressionIdsForBlockedDayparts(MEAL_DAYPARTS[meal], ["three_times_a_month", "twice_a_day"]),
+    }
+  }
+  return out
+}
+
+var STANDARD_MEAL_DURATION = {
+  allowCategories: ["daily_duration_short", "daily_duration_medium"],
+  blockIds: ["for_15_minutes", "for_a_few_minutes", "for_three_hours", "for_four_hours", "for_two_hours"],
+}
+
+var SHORT_MEAL_DURATION = {
+  allowCategories: ["daily_duration_short"],
+  blockIds: ["for_15_minutes", "for_a_few_minutes"],
+}
+
+function copyDurationRule(rule) {
+  return {
+    allowCategories: rule.allowCategories.slice(),
+    blockIds: rule.blockIds.slice(),
+  }
+}
+
+function buildDurationRules() {
+  return {
+    breakfast: copyDurationRule(STANDARD_MEAL_DURATION),
+    lunch: copyDurationRule(STANDARD_MEAL_DURATION),
+    dinner: copyDurationRule(STANDARD_MEAL_DURATION),
+    brunch: copyDurationRule(STANDARD_MEAL_DURATION),
+    supper: copyDurationRule(SHORT_MEAL_DURATION),
+  }
+}
+
 export var complement = {
   id: "meal_occasions",
   label: "Meal Occasions",
@@ -8,37 +58,46 @@ export var complement = {
   verbRules: {
     have: {
       timeExpression: {
-        allowCategories: [],
+        blockCategories: ["yearly_frequency"],
+        blockIds: ["every_month"],
+      },
+    },
+    cook: {
+      timeExpression: {
+        blockCategories: ["yearly_frequency"],
+        blockIds: ["every_month"],
+      },
+    },
+    eat: {
+      timeExpression: {
+        blockCategories: ["yearly_frequency"],
+        blockIds: ["every_month"],
+      },
+    },
+    make: {
+      timeExpression: {
+        blockCategories: ["yearly_frequency"],
+        blockIds: ["every_month"],
+      },
+    },
+    prepare: {
+      timeExpression: {
+        blockCategories: ["yearly_frequency"],
+        blockIds: ["every_month"],
+      },
+    },
+    skip: {
+      timeExpression: {
         blockCategories: ["yearly_frequency"],
         blockIds: ["every_month"],
       },
     },
   },
   valueRules: {
-    timeExpression: {
-      breakfast: {
-        allowCategories: [],
-        blockCategories: [],
-        blockIds: [
-          "every_night",
-          "every_afternoon",
-          "every_evening",
-          "in_the_evenings",
-          "in_the_afternoons",
-          "in_the_afternoon",
-          "in_the_evening",
-          "at_night",
-          "every_other_night",
-          "on_weekend_afternoons",
-          "on_weekend_evenings",
-          "three_times_a_month",
-          "one_afternoon_a_week",
-          "one_evening_a_week",
-          "one_night_a_week"
-        ],
-      },
-    },
+    timeExpression: buildTimeExpressionRules(),
+    duration: buildDurationRules(),
   },
+  sense: "activity",
   context: "meal",
   note: "Meal occasions generally do not require an article when referring to meals in general.",
 };

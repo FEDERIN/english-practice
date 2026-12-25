@@ -105,6 +105,17 @@ export const timeExpressionCategories = [
     "note": "Used to describe actions that repeat once a year."
   },
   {
+    "id": "special_occasions",
+    "label": "Special Occasions",
+    "expressions": [
+      "on Thanksgiving every year",
+      "on Christmas every year",
+      "on New Year's Eve every year"
+    ],
+    "context": "annual_occasion",
+    "note": "Annual events tied to a specific holiday or occasion."
+  },
+  {
     "id": "once_daily",
     "label": "Once Daily",
     "expressions": [
@@ -128,10 +139,10 @@ export const timeExpressionCategories = [
     "id": "weekly_daypart_once",
     "label": "Weekly Daypart (Once)",
     "expressions": [
-      "one morning a week",
-      "one afternoon a week",
-      "one evening a week",
-      "one night a week"
+      "one morning every week",
+      "one afternoon every week",
+      "one evening every week",
+      "one night every week"
     ],
     "context": "repeated_action",
     "note": "Used to describe an action that happens once a week in a specific part of the day."
@@ -215,8 +226,7 @@ export const timeExpressionCategories = [
         "remember",
         "mean",
         "own",
-        "belong",
-        "have"
+        "belong"
       ]
     },
     "note": "Used to describe actions happening at the present moment and states or situations that are currently true."
@@ -233,7 +243,6 @@ export const timeExpressionCategories = [
     "allowedVerbs": {
       "present_simple": [
         "know",
-        "have",
         "own",
         "believe",
         "need",

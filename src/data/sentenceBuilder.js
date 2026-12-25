@@ -7,34 +7,13 @@ export { verbs } from './verbs.js'
 import { verbs } from './verbs.js'
 
 import { complementManifest } from './complements/manifest.js'
-import { complementRules } from './complementRules.js'
 
 export var NONE_COMPLEMENT = { id: 'none', text: '', verbs: [] }
-function mergeComplementRules(item) {
-  var rules = complementRules && complementRules[item.id]
-  if (!rules) return item
-  return Object.assign({}, item, rules)
-}
-
-function getComplementRulesForValue(baseId, value) {
-  if (!complementRules || value == null) return null
-  var valueSlug = slugify(value)
-  var specific = complementRules[baseId + '__' + valueSlug]
-  if (specific) return specific
-  return complementRules[valueSlug] || null
-}
-
-export function resolveComplementRules(baseId, value) {
-  var baseRules = (complementRules && complementRules[baseId]) || null
-  var valueRules = getComplementRulesForValue(baseId, value)
-  if (baseRules && valueRules) return Object.assign({}, baseRules, valueRules)
-  return valueRules || baseRules || null
-}
 var complementCache = {}
 export var complements = [NONE_COMPLEMENT]
 
 function registerComplement(item) {
-  var merged = mergeComplementRules(item)
+  var merged = item
   complementCache[merged.id] = merged
   var exists = false
   for (var i = 0; i < complements.length; i++) {
@@ -614,8 +593,23 @@ export function pluralize(text) {
   return head + word + 's'
 }
 
+export function resolveValueRules(base, value) {
+  if (!base || !base.valueRules || value == null) return null
+  var slug = slugify(value)
+  var out = null
+  var scopes = Object.keys(base.valueRules)
+  for (var i = 0; i < scopes.length; i++) {
+    var scope = scopes[i]
+    var byValue = base.valueRules[scope]
+    if (byValue && typeof byValue === 'object' && byValue[slug]) {
+      if (!out) out = {}
+      out[scope] = byValue[slug]
+    }
+  }
+  return out
+}
+
 function makeComplementFromValue(base, value, id) {
-  var rules = resolveComplementRules(base.id, value)
   return {
     id: id,
     text: value,
@@ -626,8 +620,9 @@ function makeComplementFromValue(base, value, id) {
     label: base.label,
     context: base.context,
     note: base.note,
-    noTimeWithArticles: rules ? rules.noTimeWithArticles : base.noTimeWithArticles,
+    noTimeWithArticles: base.noTimeWithArticles,
     verbRules: base.verbRules || null,
+    valueRules: resolveValueRules(base, value),
   }
 }
 
@@ -646,7 +641,6 @@ function makeArticleComplement(base, value, article, id, subject) {
   } else {
     text = article === 'plural' ? pluralText : (article ? (article + ' ' + value) : pluralText)
   }
-  var rules = resolveComplementRules(base.id, value)
   return {
     id: id,
     text: text,
@@ -660,8 +654,9 @@ function makeArticleComplement(base, value, article, id, subject) {
     label: base.label,
     context: base.context,
     note: base.note,
-    noTimeWithArticles: rules ? rules.noTimeWithArticles : base.noTimeWithArticles,
+    noTimeWithArticles: base.noTimeWithArticles,
     verbRules: base.verbRules || null,
+    valueRules: resolveValueRules(base, value),
   }
 }
 
@@ -704,8 +699,7 @@ export function getComplement(id, subject) {
       var resolvedFlatArt = flatArt
       if (resolvedFlatArt === 'a' || resolvedFlatArt === 'an') resolvedFlatArt = articleFor(base.text)
       var text = flatArt === 'plural' ? pluralText : (resolvedFlatArt + ' ' + base.text)
-      var flatRules = resolveComplementRules(base.id, flatValue)
-      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : resolvedFlatArt, plural_subjects: base.plural_subjects, noTimeWithArticles: flatRules ? flatRules.noTimeWithArticles : base.noTimeWithArticles, verbRules: base.verbRules || null }
+      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : resolvedFlatArt, plural_subjects: base.plural_subjects, noTimeWithArticles: base.noTimeWithArticles, verbRules: base.verbRules || null, valueRules: resolveValueRules(base, flatValue) }
     }
   }
   if (parts.length === 3) {

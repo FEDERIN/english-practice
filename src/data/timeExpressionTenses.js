@@ -43,6 +43,9 @@ export const timeExpressionAllowedTenses = {
     "present_simple",
     "simple_past"
   ],
+  "special_occasions": [
+    "present_simple"
+  ],
   "once_daily": [
     "present_simple"
   ],

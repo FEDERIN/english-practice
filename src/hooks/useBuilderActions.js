@@ -1,7 +1,7 @@
 import { verbs, timeExpressions, getTime, randomCombination, timesForVerb, thirdPersonForm, ingForm } from '../data/sentenceBuilder.js'
 import { durations as durationsList } from '../data/durations.js'
 import { VERB_CAP } from '../data/pickerCaps.js'
-import { requiresComplementFor, applyExpressionRules, applyDurationRules, applyComplementTimeRules, isTimeCompatibleWithComplement, applyComplementDurationRules, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity, isTimeBlockedByVerbComplementRule, isDurationBlockedByVerbComplementRule } from './builderRules.js'
+import { requiresComplementFor, applyExpressionRules, applyDurationRules, applyComplementTimeRules, isTimeCompatibleWithComplement, applyComplementDurationRules, isDurationCompatibleWithComplement, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity, isTimeBlockedByVerbComplementRule, isDurationBlockedByVerbComplementRule, isTimeBlockedByValueComplementRule, isDurationBlockedByValueComplementRule } from './builderRules.js'
 import { shuffleVerbs, shuffleTimes } from './builderPickers.js'
 import { generateSentenceBatch, sentenceBatchToTxt, sentenceBatchToJson } from '../utils/generateSentenceBatch.js'
 
@@ -136,6 +136,10 @@ export function useBuilderActions(params) {
         setRuleNotice('This verb+complement rule blocks that time expression.')
         return
       }
+      if (selectedTimeObj && selectedComplementObjForTime && isTimeBlockedByValueComplementRule(selectedComplementObjForTime, selectedTimeObj)) {
+        setRuleNotice('This complement rule blocks that time expression.')
+        return
+      }
     }
     if (part === 'verbId') {
       next.complementId = 'none'
@@ -183,6 +187,10 @@ export function useBuilderActions(params) {
         setRuleNotice('This verb+complement rule blocks that duration.')
         return
       }
+      if (selectedDurationObjForRule && selectedComplementObjForDuration && isDurationBlockedByValueComplementRule(selectedComplementObjForDuration, selectedDurationObjForRule)) {
+        setRuleNotice('This complement rule blocks that duration.')
+        return
+      }
     }
     var updated
     var nextDurationCategoryId = durationCategoryIdOf(next.durationId)
@@ -213,9 +221,19 @@ export function useBuilderActions(params) {
     if (blockedVerbCompTimeObj && updatedComplementObj && isTimeBlockedByVerbComplementRule(updatedComplementObj, complementVerbIdForRule, blockedVerbCompTimeObj)) {
       updated = Object.assign({}, updated, { timeId: null, timeText: '' })
     }
+    var beforeValueCompTimeRule = updated.timeId
+    var blockedValueCompTimeObj = getTime(updated.timeId)
+    if (blockedValueCompTimeObj && updatedComplementObj && isTimeBlockedByValueComplementRule(updatedComplementObj, blockedValueCompTimeObj)) {
+      updated = Object.assign({}, updated, { timeId: null, timeText: '' })
+    }
     var beforeVerbCompDurationRule = updated.durationId
     var blockedVerbCompDurationObj = (updated.durationId && updated.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === updated.durationId })[0] || null) : null
     if (blockedVerbCompDurationObj && updatedComplementObj && isDurationBlockedByVerbComplementRule(updatedComplementObj, complementVerbIdForRule, blockedVerbCompDurationObj)) {
+      updated = Object.assign({}, updated, { durationId: 'none' })
+    }
+    var beforeValueCompDurationRule = updated.durationId
+    var blockedValueCompDurationObj = (updated.durationId && updated.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === updated.durationId })[0] || null) : null
+    if (blockedValueCompDurationObj && updatedComplementObj && isDurationBlockedByValueComplementRule(updatedComplementObj, blockedValueCompDurationObj)) {
       updated = Object.assign({}, updated, { durationId: 'none' })
     }
 
@@ -287,9 +305,13 @@ export function useBuilderActions(params) {
     }
     if (beforeVerbCompTimeRule && !updated.timeId && updatedComplementObj && isTimeBlockedByVerbComplementRule(updatedComplementObj, complementVerbIdForRule, blockedVerbCompTimeObj)) {
       notice = 'This verb+complement rule blocks that time expression, so the time was cleared.'
+    } else if (beforeValueCompTimeRule && !updated.timeId && updatedComplementObj && isTimeBlockedByValueComplementRule(updatedComplementObj, blockedValueCompTimeObj)) {
+      notice = 'This complement rule blocks that time expression, so the time was cleared.'
     }
     if (beforeVerbCompDurationRule && beforeVerbCompDurationRule !== 'none' && updated.durationId === 'none' && updatedComplementObj && isDurationBlockedByVerbComplementRule(updatedComplementObj, complementVerbIdForRule, blockedVerbCompDurationObj)) {
       notice = 'This verb+complement rule blocks that duration, so the duration was cleared.'
+    } else if (beforeValueCompDurationRule && beforeValueCompDurationRule !== 'none' && updated.durationId === 'none' && updatedComplementObj && isDurationBlockedByValueComplementRule(updatedComplementObj, blockedValueCompDurationObj)) {
+      notice = 'This complement rule blocks that duration, so the duration was cleared.'
     }
     if (timeRefAutoPicked) {
       notice = 'This duration requires a time expression, so a time was selected.'

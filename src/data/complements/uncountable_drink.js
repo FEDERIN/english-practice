@@ -27,6 +27,16 @@ export var complement = {
       },
     }
   },
+  valueRules: {
+    timeExpression: {
+      water: {
+        allowCategories: ["sleep_daily", "daily_frequency", "daily_count_frequency", "time_of_day_habitual", "time_of_day", "once_daily"],
+      },
+      mineral_water: {
+        allowCategories: ["sleep_daily", "daily_frequency", "daily_count_frequency", "time_of_day_habitual", "time_of_day", "once_daily"],
+      },
+    },
+  },
   "context": "beverage",
   "note": "These drinks are commonly consumed directly. They can be drunk, poured, bought, and desired."
 }

@@ -58,7 +58,6 @@ export var timeExpressionRules = {
           },
           "order": {
             "either": [
-              "daily_duration_medium", "daily_duration_short",
               "general_duration_long"
             ]
           }
@@ -79,7 +78,6 @@ export var timeExpressionRules = {
           "order": {
             "after": ["general_duration_short"],
             "either": [
-              "daily_duration_medium", "daily_duration_short",
               "general_duration_long"
             ]
           }
@@ -102,8 +100,7 @@ export var timeExpressionRules = {
             ]
           },
           "order": {
-            "either": [
-              "daily_duration_medium", "daily_duration_short",
+            "after": [
               "general_duration_short",
               "general_duration_long"
             ]
@@ -142,8 +139,7 @@ export var timeExpressionRules = {
             ]
           },
           "order": {
-            "after": [],
-            "either": [
+            "after": [
               "general_duration_short",
               "general_duration_long"
             ]
@@ -819,8 +815,7 @@ export var timeExpressionRules = {
         "duration": {
           "compatible": {
             "categories": [
-              "general_duration_long",
-              "month_duration_long"
+              "general_duration_long"
             ]
           },
           "excludeIds": [

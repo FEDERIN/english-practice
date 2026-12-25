@@ -277,7 +277,8 @@ check('excludedVerbs removes verbs without listing the rest', function () {
   var result = verbsForTime(getTime('right_now'), 'present_continuous')
   var ids = result.map(function (item) { return item.id })
   assert.equal(ids.indexOf('know'), -1)
-  assert.equal(ids.indexOf('have'), -1)
+  // "have" is allowed (e.g. "is having breakfast at the moment")
+  assert.ok(ids.indexOf('have') !== -1)
   assert.ok(ids.indexOf('work') !== -1)
   assert.ok(ids.indexOf('study') !== -1)
 })
@@ -298,6 +299,14 @@ check('time expressions expose excludedVerbs for the selected tense', function (
   var rightNow = getTime('right_now')
   assert.ok(Array.isArray(rightNow.excludedVerbs.present_continuous))
   assert.equal(rightNow.excludedVerbs.present_continuous.indexOf('know') !== -1, true)
+})
+
+check('weekly daypart once expressions use "every week" phrasing', function () {
+  assert.ok(getTime('one_morning_every_week'))
+  assert.ok(getTime('one_afternoon_every_week'))
+  assert.ok(getTime('one_evening_every_week'))
+  assert.ok(getTime('one_night_every_week'))
+  assert.equal(getTime('one_morning_a_week'), null)
 })
 
 check('time expression data references only known ids and has no duplicates', function () {
@@ -517,14 +526,14 @@ check('timeExpressionRules uses only known category ids and expression slugs', f
   })
 })
 
-check('timeExpression rule overrides deep-merge duration (inherit compatible, override order)', function () {
+check('timeExpression rule inherits compatible categories (daily_count_frequency)', function () {
   var twiceADay = getTime('twice_a_day')
   assert.ok(twiceADay, 'twice_a_day expression exists')
   var rules = twiceADay.expressionRules || {}
   var global = rules.global || {}
   var duration = global.duration || {}
 
-  // Inherits default compatible categories from daily_frequency.expressions.global.duration
+  // Inherits default compatible categories from daily_count_frequency.expressions.global.duration
   assert.deepEqual(duration.compatible, {
     idsVerb: {
       run: ['for_30_minutes', 'for_15_minutes', 'for_a_few_minutes'],
@@ -538,8 +547,9 @@ check('timeExpression rule overrides deep-merge duration (inherit compatible, ov
   })
   assert.equal((duration.compatible.categories || []).indexOf('daily_duration_long') !== -1, false)
 
-  // Keeps its own order override
-  assert.deepEqual(duration.order, { either: ['daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'general_duration_long'] })
+  // For count frequency, duration-before-frequency is natural for short daily durations.
+  // General durations read better after the frequency (e.g. "twice a day for a week").
+  assert.deepEqual(duration.order, { after: ["general_duration_short", "general_duration_long"] })
 })
 
 check('builds a sentence with would like', function () {
@@ -653,6 +663,18 @@ check('durationsForVerb returns [] when verb.excludeDuration is true (first bloc
     if (original === undefined) delete verb.excludeDuration
     else verb.excludeDuration = original
   }
+})
+
+check('durationsForVerb excludes long continuous durations for drive in present_simple', function () {
+  var ids = durationsForVerb('drive', 'present_simple').map(function (d) { return d.id })
+  assert.equal(ids.indexOf('for_three_months'), -1)
+  assert.equal(ids.indexOf('for_a_month'), -1)
+  assert.equal(ids.indexOf('for_a_week'), -1)
+  assert.equal(ids.indexOf('for_three_days'), -1)
+  assert.ok(ids.indexOf('for_an_hour') !== -1)
+  var studyIds = durationsForVerb('study', 'present_simple').map(function (d) { return d.id })
+  assert.ok(studyIds.indexOf('for_three_months') !== -1)
+  assert.ok(studyIds.indexOf('for_a_week') !== -1)
 })
 
 check('durationsForVerb keeps normal behavior when excludeDuration is false/absent', function () {
@@ -825,7 +847,7 @@ check('buildSentence returns roles aligned with parts (formula)', function () {
   )
   assert.deepEqual(durationAfter.roles, ['subject', 'verb', 'complement', 'time expression', 'duration'])
 
-  var durationBefore = buildSentence(
+  var durationForcedAfter = buildSentence(
     'simple_past',
     getSubject('you'),
     getVerb('study'),
@@ -837,7 +859,7 @@ check('buildSentence returns roles aligned with parts (formula)', function () {
     'for three days',
     'duration_time'
   )
-  assert.deepEqual(durationBefore.roles, ['subject', 'verb', 'complement', 'duration', 'time expression'])
+  assert.deepEqual(durationForcedAfter.roles, ['subject', 'verb', 'complement', 'time expression', 'duration'])
 })
 
 check('duration naturalness: general duration with present simple is unnatural', function () {
@@ -876,7 +898,7 @@ check('timesForVerb does not leak times from other tenses when tense has limited
   }
 })
 
-check('durationEitherOrder: at_night allows both orders for listed duration categories (default after)', function () {
+check('durationAfterTime: at_night keeps time before general duration categories', function () {
   var result = buildSentence(
     'simple_past',
     getSubject('you'),
@@ -892,7 +914,7 @@ check('durationEitherOrder: at_night allows both orders for listed duration cate
   assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'at night', 'for three days'])
 })
 
-check('durationEitherOrder: at_night explicit duration_time order', function () {
+check('durationAfterTime: at_night keeps time before duration even if duration_time is requested', function () {
   var result = buildSentence(
     'simple_past',
     getSubject('you'),
@@ -904,23 +926,6 @@ check('durationEitherOrder: at_night explicit duration_time order', function () 
     null,
     'for three days',
     'duration_time'
-  )
-  assert.equal(result.text, 'You studied Indonesian for three days at night.')
-  assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'for three days', 'at night'])
-})
-
-check('durationEitherOrder: at_night explicit time_duration order', function () {
-  var result = buildSentence(
-    'simple_past',
-    getSubject('you'),
-    getVerb('study'),
-    getTime('at_night'),
-    'affirmative',
-    { id: 'indonesian', text: 'Indonesian' },
-    'at night',
-    null,
-    'for three days',
-    'time_duration'
   )
   assert.equal(result.text, 'You studied Indonesian at night for three days.')
   assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'at night', 'for three days'])
@@ -958,7 +963,7 @@ check('durationAfterTime: default order keeps duration before time for other exp
   assert.deepEqual(result.parts, ['You', 'studied', 'Indonesian', 'for three days', 'last week'])
 })
 
-check('evaluateSentence accepts durationEitherOrder default order (time + duration)', function () {
+check('evaluateSentence accepts at_night time-before-duration order for general durations', function () {
   var result = evaluateSentence(
     'simple_past',
     getSubject('you'),
@@ -975,7 +980,7 @@ check('evaluateSentence accepts durationEitherOrder default order (time + durati
   assert.equal(result.expected, 'You studied Indonesian at night for three days.')
 })
 
-check('evaluateSentence accepts durationEitherOrder alternate order (duration + time)', function () {
+check('evaluateSentence rejects at_night duration-before-time order for general durations', function () {
   var result = evaluateSentence(
     'simple_past',
     getSubject('you'),
@@ -988,11 +993,10 @@ check('evaluateSentence accepts durationEitherOrder alternate order (duration + 
     null,
     'for three days'
   )
-  assert.equal(result.grammatical, true)
-  assert.equal(result.expected, 'You studied Indonesian for three days at night.')
+  assert.equal(result.grammatical, false)
 })
 
-check('generateSentenceBatch emits both duration orders for durationEitherOrder cases', function () {
+check('generateSentenceBatch uses fixed at_night order for general durations', function () {
   var batch = generateSentenceBatch({
     tenseId: 'simple_past',
     subjectId: 'you',
@@ -1005,10 +1009,8 @@ check('generateSentenceBatch emits both duration orders for durationEitherOrder 
     return item.timeId === 'at_night' && item.timeText === 'at night' && item.complementId === 'language__indonesian' && item.durationId === 'for_three_days'
   })
   var texts = matches.map(function (item) { return item.text })
-  assert.equal(texts.indexOf('You studied Indonesian at night for three days.') !== -1, true)
-  assert.equal(texts.indexOf('You studied Indonesian for three days at night.') !== -1, true)
-  var orders = matches.map(function (item) { return item.durationOrder }).sort()
-  assert.deepEqual(orders, ['duration_time', 'time_duration'])
+  assert.deepEqual(texts, ['You studied Indonesian at night for three days.'])
+  assert.deepEqual(matches.map(function (item) { return item.durationOrder }), ['default'])
 })
 
 check('generateSentenceBatch keeps single order for non-either duration cases', function () {

@@ -121,7 +121,7 @@ export const durationCategories = [
       "present_perfect_continuous",
     ],
     excludedVerbs: {
-      present_simple: ["sleep", "meet"],
+      present_simple: ["sleep", "meet", "drive"],
       present_continuous: ["sleep", "meet"],
       simple_past: ["sleep", "meet"],
       past_continuous: ["sleep", "meet"],
@@ -155,7 +155,7 @@ export const durationCategories = [
       "present_perfect_continuous",
     ],
     excludedVerbs: {
-      present_simple: ["sleep", "meet"],
+      present_simple: ["sleep", "meet", "drive"],
       present_continuous: ["sleep", "meet"],
       simple_past: ["sleep", "meet"],
       past_continuous: ["sleep", "meet"],
@@ -184,7 +184,7 @@ export const durationCategories = [
       "present_perfect_continuous",
     ],
     excludedVerbs: {
-      present_simple: ["sleep", "meet"],
+      present_simple: ["sleep", "meet", "drive"],
       present_continuous: ["sleep", "meet"],
       simple_past: ["sleep", "meet"],
       past_continuous: ["sleep", "meet"],

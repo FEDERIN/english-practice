@@ -178,12 +178,36 @@ export function isDurationTimeReferenceSatisfied(duration, tenseId, timeId) {
   return !!(timeId && timeId !== 'none')
 }
 
+function timeAllowsVerbForTense(time, tenseId, verbId) {
+  if (!time || !verbId) return true
+  if (time.allowedVerbs) {
+    var g = time.allowedVerbs.global
+    var tv = time.allowedVerbs[tenseId]
+    if (Array.isArray(g) || Array.isArray(tv)) {
+      var merged = []
+      if (Array.isArray(g)) merged = merged.concat(g)
+      if (Array.isArray(tv)) merged = merged.concat(tv)
+      var seen = {}
+      var allowed = []
+      for (var i = 0; i < merged.length; i++) {
+        if (!seen[merged[i]]) { seen[merged[i]] = true; allowed.push(merged[i]) }
+      }
+      if (allowed.length && allowed.indexOf(verbId) === -1) return false
+    }
+  }
+  var excluded = time.excludedVerbs ? time.excludedVerbs[tenseId] : null
+  if (Array.isArray(excluded) && excluded.length && excluded.indexOf(verbId) !== -1) return false
+  return true
+}
+
 export function pickTimeForDurationRequirement(availableTimes, allTimesForTense, tenseId, durationId, durationCategoryId, verbId, complement, polarity) {
   function isOk(t) {
     if (!t) return false
     if (tenseId && Array.isArray(t.allowedTenses) && t.allowedTenses.indexOf(tenseId) === -1) return false
+    if (verbId && !timeAllowsVerbForTense(t, tenseId, verbId)) return false
     if (complement && !isTimeCompatibleWithComplement(complement, t)) return false
     if (complement && isTimeBlockedByVerbComplementRule(complement, verbId, t)) return false
+    if (complement && isTimeBlockedByValueComplementRule(complement, t)) return false
     if (!isDurationCompatibleWithTime(t, tenseId, durationId, durationCategoryId, verbId)) return false
     if (polarity && !isTimeCompatibleWithPolarity(t, tenseId, polarity)) return false
     return true
@@ -230,6 +254,24 @@ export function isDurationBlockedByVerbComplementRule(complement, verbId, durati
   var rule = getVerbComplementRule(complement, verbId)
   if (!rule) return false
   return isBlockedByRule(rule.duration, duration ? duration.id : null, duration ? (duration.categoryId || duration.category || null) : null)
+}
+
+export function getValueComplementRule(complement, scope) {
+  if (!complement || !complement.valueRules) return null
+  var rule = complement.valueRules[scope]
+  return rule && typeof rule === 'object' ? rule : null
+}
+
+export function isTimeBlockedByValueComplementRule(complement, time) {
+  var rule = getValueComplementRule(complement, 'timeExpression')
+  if (!rule) return false
+  return isBlockedByRule(rule, time ? time.id : null, time ? (time.categoryId || null) : null)
+}
+
+export function isDurationBlockedByValueComplementRule(complement, duration) {
+  var rule = getValueComplementRule(complement, 'duration')
+  if (!rule) return false
+  return isBlockedByRule(rule, duration ? duration.id : null, duration ? (duration.categoryId || duration.category || null) : null)
 }
 
 function getComplementArticleRule(complement) {
