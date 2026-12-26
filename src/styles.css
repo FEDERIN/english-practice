@@ -1090,3 +1090,38 @@ h3 {
   .level-dropdown-panel { margin: -2px; }
 }
 
+
+/* Responsive breakpoints: tablet 10", iPad mini 2 and 14" laptop */
+@media (min-width: 768px) {
+  .app-main { max-width: 1040px; padding: 32px 28px 48px; }
+  .piece { font-size: 16px; }
+  .option-button { min-height: 42px; }
+}
+
+@media (min-width: 1024px) {
+  .app-main { max-width: 1120px; padding: 34px 32px 52px; }
+  h1 { font-size: 46px; }
+  .rule-strip strong { font-size: 19px; }
+  .option-button { min-height: 44px; }
+}
+
+@media (min-width: 1280px) {
+  body { font-size: 18px; }
+  .app-header { padding-left: 36px; padding-right: 36px; }
+  .app-main { max-width: 1240px; padding: 38px 36px 56px; }
+  h1 { font-size: 50px; }
+  h2 { font-size: 34px; }
+  .hero-text { font-size: 20px; max-width: 760px; }
+  .builder-panel { flex: 1 1 260px; padding: 14px 16px 18px; }
+  .option-button { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+  .select-input { font-size: 19px; }
+  .piece { font-size: 17px; }
+  .prompt { font-size: 26px; }
+  .rule-strip strong { font-size: 20px; }
+  .rule-strip span { font-size: 15px; }
+}
+
+@media (min-width: 1600px) {
+  .app-main { max-width: 1360px; padding: 42px 44px 64px; }
+  .builder-panel { flex: 1 1 280px; }
+}
