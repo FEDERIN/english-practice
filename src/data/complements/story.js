@@ -1,3 +1,5 @@
+import { noTimeWithDefiniteHabitual } from '../habitualArticleRules.js'
+
 export var complement = {
   "id": "story",
   "label": "Story",
@@ -8,13 +10,15 @@ export var complement = {
   "verbs": [
     "read",
     "write",
-    "tell"
+    "tell",
+    "believe"
   ],
   "articles": [
     "a",
     "the",
     ""
   ],
+  "noTimeWithArticles": noTimeWithDefiniteHabitual,
   "context": "reading",
   "note": "Stories are accounts of events that can be read, written, and told."
 }

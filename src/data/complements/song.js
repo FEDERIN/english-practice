@@ -1,3 +1,5 @@
+import { noTimeWithDefiniteHabitual } from '../habitualArticleRules.js'
+
 export var complement = {
   "id": "song",
   "label": "Song",
@@ -16,6 +18,7 @@ export var complement = {
     "the",
     ""
   ],
+  "noTimeWithArticles": noTimeWithDefiniteHabitual,
   "context": "entertainment",
   "note": "Songs are musical compositions that can be sung, written, composed, and recorded."
 }

@@ -421,16 +421,7 @@ export var timeExpressionRules = {
     "expressions": {
       "global": {
         "duration": {
-          "compatible": {
-            "categories": [
-              "daily_duration_long",
-              "daily_duration_medium", "daily_duration_short",
-              "general_duration_short",
-              "general_duration_long",
-              "past_duration",
-              "occurrence_frequency"
-            ]
-          }
+          "compatible": false
         }
       }
     }
@@ -805,6 +796,24 @@ export var timeExpressionRules = {
           "excludeIds": [
             "for_several_months"
           ]
+        }
+      }
+    }
+  },
+  "special_occasions": {
+    "expressions": {
+      "global": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_medium",
+              "daily_duration_short",
+              "past_duration",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
         }
       }
     }

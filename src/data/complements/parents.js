@@ -2,16 +2,19 @@ export var complement = {
   "id": "parents",
   "label": "Parents",
   "value": [
-    "my parents",
-    "my father",
-    "my mother"
+    "parents",
+    "father",
+    "mother"
   ],
   "countable": false,
+  "possessive": true,
+  "possessiveOnly": true,
   "verbs": [
     "visit",
     "call",
-    "help"
+    "help",
+    "love"
   ],
   "context": "people",
-  "note": "Parents are family members that can be visited, called, and helped."
+  "note": "Parents are family members that can be visited, called, helped, and loved."
 }

@@ -1,3 +1,5 @@
+import { noTimeWithDefiniteHabitual } from '../habitualArticleRules.js'
+
 export var complement = {
   "id": "document",
   "label": "Document",
@@ -11,13 +13,15 @@ export var complement = {
     "create",
     "edit",
     "review",
-    "save"
+    "save",
+    "update"
   ],
   "articles": [
     "a",
     "the",
     ""
   ],
+  "noTimeWithArticles": noTimeWithDefiniteHabitual,
   "context": "work",
   "note": "Documents are files that can be written, read, created, edited, reviewed, and saved."
 }

@@ -8,7 +8,8 @@ export var complement = {
   "verbs": [
     "play",
     "enjoy",
-    "compose"
+    "compose",
+    "love"
   ],
   "context": "entertainment",
   "note": "Music is an art form that can be played, enjoyed, and composed."

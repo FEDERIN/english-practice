@@ -19,10 +19,20 @@ If the report is missing, ask the user to paste it.
 
 Block or constrain the combinations that produced `natural: false` / incorrect results, without over-blocking valid sentences. Prefer data-rule fixes over engine changes.
 
+## Infinitive sentences: validate both verbs
+
+When a sentence has the shape `main verb + to + infinitive` (e.g. `She loves to travel...`), validate the combination for both verbs:
+
+1. **Main verb**: tense, auxiliary, agreement, polarity and its own verb-level requirements.
+2. **Infinitive verb treated as the main verb**: complement valency (`requiresComplement`), `excludeDuration`, `blockedArticles`, complement `verbRules`, time-expression `allowedVerbs`/`excludedVerbs`, duration compatibility and duration/time order.
+
+The complement, time expression and duration belong to `complementVerb = infinitiveVerb || verb`. A rule that would reject `She travels to Kenya every week.` must also reject `She loves to travel to Kenya every week.` unless there is an explicit documented exception.
+
 ## Workflow
 
 1. **Read and normalize the report**
    - Keep only actionable items (`natural: false`, grammar errors, or explicit "NO NATURAL"/invalid states).
+   - Detect infinitive sentences (`infinitiveVerbId` or `to + verb` structure) and mark them for dual validation.
    - Group by recurring pattern (same complement value, same duration class, same time expression, same order issue).
    - Ignore one-off style preferences unless they reveal a real semantic contradiction.
 
@@ -33,6 +43,7 @@ Block or constrain the combinations that produced `natural: false` / incorrect r
      - time expression: `src/data/timeExpressionCategories.js`, `src/data/timeExpressionTenses.js`, `src/data/timeExpressionForbidden.js`, `src/data/timeExpressionRules.js`
      - duration: `src/data/durations.js`
      - engine/filtering (only if data cannot express it): `src/hooks/builderRules.js`, `src/hooks/builderDerived.js`, `src/hooks/useBuilderActions.js`, `src/utils/generateSentenceBatch.js`, `src/data/sentenceBuilder.js`
+   - For infinitive sentences, inspect both `verbId` and `infinitiveVerbId`; build the "infinitive as main verb" equivalent with the same complement, time expression and duration and check it against the same rules.
 
 3. **Map each problem to the right rule**
 
@@ -41,6 +52,7 @@ Block or constrain the combinations that produced `natural: false` / incorrect r
    | Complement value conflicts with time/daypart (`midnight snack` + afternoon/morning/evening) | `src/data/complements/<complement>.js` → `valueRules.timeExpression.<value_slug>.blockIds` (or `blockCategories` / `allowCategories`). For dayparts use `timeExpressionIdsForBlockedDayparts` from `src/data/timeExpressionDayparts.js`. |
    | Complement value conflicts with duration (`snack for three days`, `dessert for an hour`) | same complement file → `valueRules.duration.<value_slug>` (`allowCategories` + `blockIds`) |
    | Verb + complement conflicts with time/duration for all values of that complement | same complement file → `verbRules.<verb>.timeExpression` / `verbRules.<verb>.duration` |
+   | Error comes from the infinitive verb in a `main verb + to + infinitive` sentence | Apply the rule to the verb that governs complement/time/duration (`infinitiveVerb \|\| verb`) and verify the same rule holds when that verb is the main verb. Do not fix only the main verb. |
    | Verb conflicts with a time expression globally (e.g. `have` + `as of today` in present simple) | `src/data/timeExpressionCategories.js` (`allowedVerbs`) and/or `src/data/timeExpressionForbidden.js` (`excludedVerbs`); keep tense semantics in mind |
    | Duration/time order is unnatural but both are valid | `src/data/timeExpressionRules.js` → `duration.order.after` / `duration.order.either` (default order is duration before time when no rule applies) |
    | Duration incompatible with a time-expression category/verb | `src/data/timeExpressionRules.js` → `duration.compatible` / `excludeIds` / `appliesTo` |
@@ -72,6 +84,7 @@ Block or constrain the combinations that produced `natural: false` / incorrect r
    - `scripts/test-builder-rules.mjs`: rule filtering (`isTimeBlockedByVerbComplementRule`, `isTimeBlockedByValueComplementRule`, `isDurationBlockedByValueComplementRule`, `deriveBuilderState`).
    - `scripts/test-sentence-builder.mjs`: time-expression/verb compatibility, order, batch generation behavior.
    - Add assertions for the exact reported pattern and one nearby allowed case (to avoid over-blocking).
+   - For infinitive sentences, test both forms: `verbId: mainVerb` with `infinitiveVerbId` and `verbId: infinitiveVerb` as the main verb.
 
 6. **Verify**
 
@@ -84,6 +97,7 @@ Block or constrain the combinations that produced `natural: false` / incorrect r
      const batch = generateSentenceBatch({ tenseId, polarity, subjectId, verbId, count: 20000 })
      ```
    - Confirm the reported bad patterns are absent and plausible alternatives still exist.
+   - For infinitive sentences, verify both the infinitive form and the equivalent sentence with the infinitive as the main verb.
 
 7. **Report back**
 
@@ -99,6 +113,7 @@ Block or constrain the combinations that produced `natural: false` / incorrect r
 - Tense/time-expression mismatch (data rule): `have` + `at the moment`/`as of today` in present simple.
 - Order preference (order rule): prefer duration-before-time when `every morning for a few minutes` reads unnatural.
 - Frequency plausibility: do not block only because uncommon; block when semantically odd for the specific item (`breakfast twice a day`, `midnight snack twice a day`).
+- Infinitive rule parity: if the infinitive-as-main sentence is invalid, the infinitive form must also be invalid (and vice versa unless explicitly exempted).
 
 ## Output to user
 

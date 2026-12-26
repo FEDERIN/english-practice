@@ -64,6 +64,7 @@ export function useBuilder() {
     activeCombination: activeCombination,
     selectedTimeText: derived.selectedTimeText,
     availableVerbs: derived.availableVerbs,
+    availableInfinitiveVerbs: derived.availableInfinitiveVerbs,
     availableComplements: derived.availableComplements,
     polarity: state.polarity,
     selectedVerbLevels: state.selectedVerbLevels,

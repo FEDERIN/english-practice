@@ -188,7 +188,7 @@ export default function Builder({ onExit }) {
         <button type="button" className="secondary-button" disabled={!b.generatedBatch || !b.generatedBatch.items || !b.generatedBatch.items.length} onClick={function () { b.downloadGeneratedJson() }}>
           Download JSON
         </button>
-        {b.generatedBatch ? <span className="small-note">Generated {b.generatedBatch.items.length} sentences (fixed: tense, polarity, subject, verb, infinitive).</span> : null}
+        {b.generatedBatch ? <span className="small-note">Generated {b.generatedBatch.items.length} sentences (fixed: tense, polarity, subject, main verb).</span> : null}
       </div>
       {b.time && b.time.appliesTo ? (
         <p className="small-note">{b.time.appliesTo}</p>

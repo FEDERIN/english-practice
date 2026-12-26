@@ -29,9 +29,8 @@ export var complement = {
   "plural_subjects": true,
   "verbs": [
     "be",
-    "work as",
-    "train as",
-    "study to become"
+    "work_as",
+    "train_as"
   ],
   "context": "profession",
   "note": "Professions are types of jobs or careers that people pursue."

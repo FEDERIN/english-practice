@@ -8,7 +8,8 @@ export var complement = {
   "verbs": [
     "watch",
     "enjoy",
-    "rent"
+    "rent",
+    "love"
   ],
   "articles": [
     "a",

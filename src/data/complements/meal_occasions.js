@@ -4,7 +4,6 @@ var MEAL_DAYPARTS = {
   breakfast: ["morning"],
   lunch: ["afternoon"],
   dinner: ["evening", "night"],
-  brunch: ["morning"],
   supper: ["evening", "night"],
 }
 
@@ -14,7 +13,7 @@ function buildTimeExpressionRules() {
   for (var m = 0; m < meals.length; m++) {
     var meal = meals[m]
     out[meal] = {
-      blockCategories: meal === "brunch" ? ["daily_frequency", "special_occasions"] : (meal === "dinner" ? [] : ["special_occasions"]),
+      blockCategories: meal === "dinner" ? [] : ["special_occasions"],
       blockIds: timeExpressionIdsForBlockedDayparts(MEAL_DAYPARTS[meal], ["three_times_a_month", "twice_a_day"]),
     }
   }
@@ -43,7 +42,6 @@ function buildDurationRules() {
     breakfast: copyDurationRule(STANDARD_MEAL_DURATION),
     lunch: copyDurationRule(STANDARD_MEAL_DURATION),
     dinner: copyDurationRule(STANDARD_MEAL_DURATION),
-    brunch: copyDurationRule(STANDARD_MEAL_DURATION),
     supper: copyDurationRule(SHORT_MEAL_DURATION),
   }
 }
@@ -51,10 +49,10 @@ function buildDurationRules() {
 export var complement = {
   id: "meal_occasions",
   label: "Meal Occasions",
-  value: ["breakfast", "lunch", "dinner", "brunch", "supper"],
+  value: ["breakfast", "lunch", "dinner", "supper"],
   countable: false,
   applyArticle: false,
-  verbs: ["eat", "make", "prepare", "cook", "have", "skip"],
+  verbs: ["eat", "make", "prepare", "cook", "have", "skip", "love"],
   verbRules: {
     have: {
       timeExpression: {

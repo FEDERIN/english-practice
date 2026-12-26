@@ -3,6 +3,7 @@ import { timeExpressionAllowedTenses } from './timeExpressionTenses.js'
 import { timeExpressionForbidden } from './timeExpressionForbidden.js'
 import { timeExpressionRules as timeExpressionRulesByCategory } from './timeExpressionRules.js'
 import { durations as durationsList, durationCategories } from './durations.js'
+import { isDurationCompatibleWithTime } from '../hooks/builderRules.js'
 export { verbs } from './verbs.js'
 import { verbs } from './verbs.js'
 
@@ -230,8 +231,11 @@ export function verbsForTime(time, tenseId) {
   if (Array.isArray(excluded) && excluded.length) {
     pool = pool.filter(function (item) { return excluded.indexOf(item.id) === -1 })
   }
-  // Never leave the picker empty because of a bad exclusion list.
-  return pool.length ? pool : (base.length ? base : verbs)
+  if (pool.length) return pool
+  // Never leave the picker empty because of a bad whitelist.
+  // Intentional excludedVerbs may legitimately empty the list.
+  if (!base.length) return verbs
+  return []
 }
 
 // Time expressions offered for a verb and tense. allowedVerbs is a whitelist,
@@ -262,9 +266,30 @@ export function timesForVerb(verbId, tenseId) {
     if (Array.isArray(excluded) && excluded.length && excluded.indexOf(verbId) !== -1) return false
     return true
   })
-  // Never leave the picker empty because of a bad verb whitelist/exclusion list.
-  // Do not fall back to time expressions outside the tense's allowedTenses.
-  return filtered.length ? filtered : pool
+  if (filtered.length) return filtered
+  // Never leave the picker empty because of a bad verb whitelist.
+  // Intentional excludedVerbs may legitimately empty the list.
+  var whitelistFiltered = pool.filter(function (item) {
+    var allowed = null
+    if (item.allowedVerbs) {
+      var g2 = item.allowedVerbs.global
+      var t2 = item.allowedVerbs[tenseId]
+      if (Array.isArray(g2) || Array.isArray(t2)) {
+        var merged2 = []
+        if (Array.isArray(g2)) merged2 = merged2.concat(g2)
+        if (Array.isArray(t2)) merged2 = merged2.concat(t2)
+        var seen2 = {}
+        allowed = []
+        for (var j = 0; j < merged2.length; j++) {
+          if (!seen2[merged2[j]]) { seen2[merged2[j]] = true; allowed.push(merged2[j]) }
+        }
+      }
+    }
+    if (Array.isArray(allowed) && allowed.length && allowed.indexOf(verbId) === -1) return false
+    return true
+  })
+  if (!whitelistFiltered.length) return pool
+  return []
 }
 
 export function durationsForVerb(verbId, tenseId) {
@@ -1391,6 +1416,7 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
     }
     // Allowed combination check: verb must be in time's allowedVerbs (if any)
     // and not in excludedVerbs for this tense.
+    var timeRuleVerb = infinitiveVerb || verb
     var allowedList = null
     if (time.allowedVerbs) {
       var g = time.allowedVerbs.global
@@ -1408,8 +1434,8 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
     }
     var excluded = time.excludedVerbs ? time.excludedVerbs[tenseId] : null
     var verbAllowed = true
-    if (Array.isArray(allowedList) && allowedList.length && allowedList.indexOf(verb.id) === -1) verbAllowed = false
-    if (Array.isArray(excluded) && excluded.length && excluded.indexOf(verb.id) !== -1) verbAllowed = false
+    if (Array.isArray(allowedList) && allowedList.length && allowedList.indexOf(timeRuleVerb.id) === -1) verbAllowed = false
+    if (Array.isArray(excluded) && excluded.length && excluded.indexOf(timeRuleVerb.id) !== -1) verbAllowed = false
     if (!verbAllowed) {
       natural = false
       naturalMessage = 'This verb is not allowed with this time expression. Allowed verbs: ' + (Array.isArray(allowedList) && allowedList.length ? allowedList.join(', ') : 'see time expression rules') + '. ' + (time.note || '')
@@ -1434,6 +1460,14 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
     if (durationObj.allowedTenses.indexOf(tenseId) === -1) {
       natural = false
       naturalMessage = 'This is understandable, but not the most natural pairing. ' + (durationObj.note || '')
+    }
+  }
+
+  if (durationObj && time) {
+    var durationRuleVerb = infinitiveVerb || verb
+    if (!isDurationCompatibleWithTime(time, tenseId, durationObj.id, durationObj.categoryId || durationObj.category || null, durationRuleVerb ? durationRuleVerb.id : null)) {
+      natural = false
+      naturalMessage = 'This duration is not compatible with this time expression.'
     }
   }
 
@@ -1537,13 +1571,16 @@ export function randomCombination(tenseId, selectedVerbLevels) {
   var chosenVerb = compatibleVerbs[Math.floor(Math.random() * compatibleVerbs.length)]
   var chosenInfinitive = null
   if (chosenVerb.takesInfinitive) {
+    var excludedInfinitives = (chosenVerb && chosenVerb.infinitiveExcluded) || []
     var ivPool = verbs.filter(function (item) {
-      return item.id !== 'read' && isVerbCompatibleWithSubject(item, chosenSubject.id) && isVerbLevelAllowed(item, selectedVerbLevels)
+      return !item.noInfinitive && excludedInfinitives.indexOf(item.id) === -1 && item.id !== 'read' && isVerbCompatibleWithSubject(item, chosenSubject.id) && isVerbLevelAllowed(item, selectedVerbLevels)
     })
     if (!ivPool.length) ivPool = verbs.filter(function (item) {
-      return item.id !== 'read' && isVerbCompatibleWithSubject(item, chosenSubject.id)
+      return !item.noInfinitive && excludedInfinitives.indexOf(item.id) === -1 && item.id !== 'read' && isVerbCompatibleWithSubject(item, chosenSubject.id)
     })
-    if (!ivPool.length) ivPool = verbs.filter(function (item) { return item.id !== 'read' })
+    if (!ivPool.length) ivPool = verbs.filter(function (item) {
+      return !item.noInfinitive && excludedInfinitives.indexOf(item.id) === -1 && item.id !== 'read'
+    })
     chosenInfinitive = ivPool[Math.floor(Math.random() * ivPool.length)].id
   }
   return {

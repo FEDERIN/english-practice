@@ -2,8 +2,7 @@ export var complement = {
   "id": "friend",
   "label": "Friend",
   "value": [
-    "my friend",
-    "a friend"
+    "friend"
   ],
   "countable": true,
   "verbs": [
@@ -12,6 +11,12 @@ export var complement = {
     "help",
     "invite"
   ],
+  "articles": [
+    "a",
+    "the",
+    ""
+  ],
+  "possessive": true,
   "context": "people",
   "note": "Friends are people that can be called, visited, helped, and invited."
 }

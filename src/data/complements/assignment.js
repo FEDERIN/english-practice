@@ -1,3 +1,5 @@
+import { noTimeWithDefiniteHabitual } from '../habitualArticleRules.js'
+
 export var complement = {
   "id": "assignment",
   "label": "Assignment",
@@ -17,6 +19,7 @@ export var complement = {
     "the",
     ""
   ],
+  "noTimeWithArticles": noTimeWithDefiniteHabitual,
   "context": "work",
   "note": "Assignments are tasks that can be done, finished, completed, submitted, and checked."
 }

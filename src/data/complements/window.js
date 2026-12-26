@@ -14,8 +14,9 @@ export var complement = {
   "articles": [
     "a",
     "the",
-    "my"
+    ""
   ],
+  "possessive": true,
   "context": "household",
   "note": "Windows are openings that can be opened, closed, cleaned, and broken."
 }

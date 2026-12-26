@@ -208,11 +208,7 @@ export var complement = {
   ],
   "countable": false,
   "verbs": [
-    "visit",
-    "travel",
-    "fly",
-    "move",
-    "return"
+    "visit"
   ],
   "verbRules": {
     "visit": {

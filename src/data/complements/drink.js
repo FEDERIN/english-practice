@@ -14,7 +14,8 @@ export var complement = {
     "brew",
     "pour",
     "buy",
-    "want"
+    "want",
+    "love"
   ],
   verbRules: {
     drink: {

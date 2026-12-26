@@ -1002,6 +1002,7 @@ check('generateSentenceBatch uses fixed at_night order for general durations', f
     subjectId: 'you',
     verbId: 'study',
     polarity: 'affirmative',
+    infinitiveVerbId: null,
     count: 999999,
     randomFn: function () { return 0 }
   })
@@ -1019,6 +1020,7 @@ check('generateSentenceBatch keeps single order for non-either duration cases', 
     subjectId: 'you',
     verbId: 'study',
     polarity: 'affirmative',
+    infinitiveVerbId: null,
     count: 999999,
     randomFn: function () { return 0 }
   })
@@ -1042,6 +1044,7 @@ check('generateSentenceBatch respects time-expression polarity rules', function 
     subjectId: 'i',
     verbId: 'study',
     polarity: 'affirmative',
+    infinitiveVerbId: null,
     count: 999999,
     randomFn: function () { return 0 }
   })
@@ -1050,6 +1053,7 @@ check('generateSentenceBatch respects time-expression polarity rules', function 
     subjectId: 'i',
     verbId: 'study',
     polarity: 'negative',
+    infinitiveVerbId: null,
     count: 999999,
     randomFn: function () { return 0 }
   })

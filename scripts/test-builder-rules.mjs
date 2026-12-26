@@ -14,6 +14,7 @@ import {
   isTimeCompatibleWithPolarity,
   isTimeBlockedByVerbComplementRule,
   isTimeBlockedByValueComplementRule,
+  isDurationBlockedByVerbComplementRule,
   isDurationBlockedByValueComplementRule,
 } from '../src/hooks/builderRules.js'
 import { deriveBuilderState, sameCombination } from '../src/hooks/builderDerived.js'
@@ -387,7 +388,7 @@ check('meal_occasions duration valueRules replicate standard and shorten supper'
   function blockedDuration(value, id, categoryId) {
     return isDurationBlockedByValueComplementRule(getComplement('meal_occasions__' + value, { id: 'i' }), { id: id, categoryId: categoryId })
   }
-  ;['breakfast', 'lunch', 'dinner', 'brunch'].forEach(function (value) {
+  ;['breakfast', 'lunch', 'dinner'].forEach(function (value) {
     assert.equal(blockedDuration(value, 'for_15_minutes', 'daily_duration_short'), true)
     assert.equal(blockedDuration(value, 'for_a_few_minutes', 'daily_duration_short'), true)
     assert.equal(blockedDuration(value, 'for_three_hours', 'daily_duration_medium'), true)
@@ -404,6 +405,12 @@ check('meal_occasions duration valueRules replicate standard and shorten supper'
   assert.equal(blockedDuration('supper', 'for_four_hours', 'daily_duration_medium'), true)
   assert.equal(blockedDuration('supper', 'for_an_hour', 'daily_duration_short'), false)
   assert.equal(blockedDuration('supper', 'for_30_minutes', 'daily_duration_short'), false)
+
+  var brunch = getComplement('brunch', { id: 'i' })
+  assert.equal(isDurationBlockedByValueComplementRule(brunch, { id: 'for_15_minutes', categoryId: 'daily_duration_short' }), true)
+  assert.equal(isDurationBlockedByValueComplementRule(brunch, { id: 'for_two_hours', categoryId: 'daily_duration_medium' }), true)
+  assert.equal(isDurationBlockedByValueComplementRule(brunch, { id: 'for_four_hours', categoryId: 'daily_duration_medium' }), true)
+  assert.equal(isDurationBlockedByValueComplementRule(brunch, { id: 'for_30_minutes', categoryId: 'daily_duration_short' }), false)
 })
 
 check('meal_occasions valueRules match each meal time window', function () {
@@ -436,15 +443,18 @@ check('meal_occasions valueRules match each meal time window', function () {
   assert.equal(blocked('supper', 'in_the_morning'), true)
   assert.equal(blocked('supper', 'in_the_afternoon'), true)
   // brunch: morning allowed (not generic daily_frequency); afternoon/evening/night blocked
-  assert.equal(blocked('brunch', 'in_the_morning'), false)
-  assert.equal(blocked('brunch', 'every_morning'), true)
-  assert.equal(blocked('brunch', 'in_the_afternoon'), true)
-  assert.equal(blocked('brunch', 'every_afternoon'), true)
-  assert.equal(blocked('brunch', 'in_the_evening'), true)
-  assert.equal(blocked('brunch', 'every_evening'), true)
-  assert.equal(blocked('brunch', 'at_night'), true)
-  assert.equal(blocked('brunch', 'every_night'), true)
-  assert.equal(blocked('brunch', 'every_day'), false)
+  function blockedBrunch(timeId) {
+    return isTimeBlockedByValueComplementRule(getComplement('brunch', { id: 'i' }), getTime(timeId))
+  }
+  assert.equal(blockedBrunch('in_the_morning'), false)
+  assert.equal(blockedBrunch('every_morning'), true)
+  assert.equal(blockedBrunch('in_the_afternoon'), true)
+  assert.equal(blockedBrunch('every_afternoon'), true)
+  assert.equal(blockedBrunch('in_the_evening'), true)
+  assert.equal(blockedBrunch('every_evening'), true)
+  assert.equal(blockedBrunch('at_night'), true)
+  assert.equal(blockedBrunch('every_night'), true)
+  assert.equal(blockedBrunch('every_day'), false)
   // weekday + daypart expressions are covered by the const
   assert.equal(blocked('breakfast', 'every_monday_morning'), false)
   assert.equal(blocked('breakfast', 'every_friday_night'), true)
@@ -454,21 +464,25 @@ check('meal_occasions valueRules match each meal time window', function () {
   assert.equal(blocked('dinner', 'every_friday_night'), false)
   assert.equal(blocked('dinner', 'every_monday_evening'), false)
   assert.equal(blocked('dinner', 'every_monday_morning'), true)
-  assert.equal(blocked('brunch', 'every_monday_morning'), false)
-  assert.equal(blocked('brunch', 'every_monday_afternoon'), true)
-  assert.equal(blocked('brunch', 'every_friday_evening'), true)
-  assert.equal(blocked('brunch', 'every_friday_night'), true)
+  assert.equal(blockedBrunch('every_monday_morning'), false)
+  assert.equal(blockedBrunch('every_monday_afternoon'), true)
+  assert.equal(blockedBrunch('every_friday_evening'), true)
+  assert.equal(blockedBrunch('every_friday_night'), true)
   assert.equal(blocked('supper', 'every_monday_evening'), false)
   assert.equal(blocked('supper', 'every_monday_night'), false)
   assert.equal(blocked('supper', 'every_monday_afternoon'), true)
   assert.equal(blocked('breakfast', 'twice_a_day'), true)
   assert.equal(blocked('lunch', 'twice_a_day'), true)
+  assert.equal(blockedBrunch('twice_a_day'), true)
   // blocked ids must exist and have no duplicates
-  ;['breakfast', 'lunch', 'dinner', 'brunch', 'supper'].forEach(function (value) {
+  ;['breakfast', 'lunch', 'dinner', 'supper'].forEach(function (value) {
     var ids = getComplement('meal_occasions__' + value, { id: 'i' }).valueRules.timeExpression.blockIds
     assert.equal(new Set(ids).size, ids.length, 'duplicate blockIds for ' + value)
     ids.forEach(function (id) { assert.ok(getTime(id), 'unknown time expression ' + id + ' for ' + value) })
   })
+  var brunchIds = getComplement('brunch', { id: 'i' }).valueRules.timeExpression.blockIds
+  assert.equal(new Set(brunchIds).size, brunchIds.length, 'duplicate blockIds for brunch')
+  brunchIds.forEach(function (id) { assert.ok(getTime(id), 'unknown time expression ' + id + ' for brunch') })
 })
 
 check('food_items valueRules block unnatural meal durations and midnight snack dayparts', function () {
@@ -813,6 +827,380 @@ check('deriveBuilderState blocks duration when verb.excludeDuration is true (fir
     if (original === undefined) delete verb.excludeDuration
     else verb.excludeDuration = original
   }
+})
+
+check('belong excludes duration', function () {
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'love', timeId: 'every_wednesday_evening', timeText: 'every Wednesday evening', complementId: 'none', durationId: 'for_thirty_minutes', infinitiveVerbId: 'belong' },
+  })
+  assert.equal(out.combination.durationId, 'none')
+  assert.deepEqual(out.availableDurations, [])
+})
+
+check('know excludes duration', function () {
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'love', timeId: 'every_tuesday_afternoon', timeText: 'every Tuesday afternoon', complementId: 'none', durationId: 'for_three_hours', infinitiveVerbId: 'know' },
+  })
+  assert.equal(out.combination.durationId, 'none')
+  assert.deepEqual(out.availableDurations, [])
+})
+
+check('believe requires complement, excludes duration, and is excluded as love infinitive', function () {
+  var believe = getVerb('believe')
+  assert.equal(believe.requiresComplement, true)
+  assert.equal(believe.excludeDuration, true)
+  assert.ok((getVerb('love').infinitiveExcluded || []).indexOf('believe') !== -1)
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'love', timeId: null, timeText: '', complementId: 'none', durationId: 'for_a_few_minutes', infinitiveVerbId: 'believe' },
+  })
+  assert.equal(out.availableComplements.some(function (c) { return c.id === 'none' }), false)
+  assert.ok(out.availableComplements.some(function (c) { return c.baseId === 'story' }))
+  assert.equal(out.combination.durationId, 'none')
+  assert.equal(out.combination.timeId, null)
+})
+
+check('prefer requires complement and excludes duration', function () {
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'prefer', timeId: 'every_day', timeText: 'every day', complementId: 'none', durationId: 'for_three_hours', infinitiveVerbId: null },
+  })
+  assert.equal(out.availableComplements.some(function (c) { return c.id === 'none' }), false)
+  assert.ok(out.availableComplements.some(function (c) { return c.baseId === 'hobbies' }))
+  assert.equal(out.combination.durationId, 'none')
+  assert.deepEqual(out.availableDurations, [])
+})
+
+check('main verb is not filtered by time when infinitive carries the time rule', function () {
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: {
+      subjectId: 'he',
+      verbId: 'love',
+      timeId: 'every_day',
+      timeText: 'every day',
+      complementId: 'meal_occasions__breakfast',
+      durationId: 'for_an_hour',
+      infinitiveVerbId: 'cook',
+    },
+  })
+  assert.equal(out.combination.verbId, 'love')
+  assert.equal(out.combination.infinitiveVerbId, 'cook')
+  assert.equal(out.combination.complementId, 'meal_occasions__breakfast')
+  assert.ok(out.availableVerbs.some(function (v) { return v.id === 'love' }))
+})
+
+check('love takes infinitive and uses infinitive verb for time/complement rules', function () {
+  var love = getVerb('love')
+  assert.equal(love.takesInfinitive, true)
+  assert.equal(love.requiresComplement, true)
+
+  var withoutInf = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'i', verbId: 'love', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.equal(withoutInf.availableComplements.some(function (c) { return c.id === 'none' }), false)
+  assert.equal(withoutInf.availableTimes.length, 0)
+
+  var withInf = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'i', verbId: 'love', timeId: 'every_week', timeText: 'every week', complementId: 'none', durationId: 'none', infinitiveVerbId: 'travel' },
+  })
+  assert.equal(withInf.availableComplements.some(function (c) { return c.id === 'none' }), true)
+  assert.ok(withInf.availableTimes.some(function (t) { return t.id === 'every_week' }))
+  assert.equal(withInf.combination.timeId, 'every_week')
+})
+
+check('transitive verbs require and receive a complement', function () {
+  var required = ['cancel', 'see', 'want', 'tell', 'submit', 'receive', 'train_as', 'work_as', 'promise', 'refuse', 'know', 'own', 'belong', 'exacerbate']
+  required.forEach(function (id) {
+    assert.equal(getVerb(id).requiresComplement, true, id + ' should require a complement')
+    var out = deriveBuilderState({
+      tenseId: 'present_simple',
+      polarity: 'affirmative',
+      combination: { subjectId: 'she', verbId: id, timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+    })
+    assert.equal(out.availableComplements.some(function (c) { return c.id === 'none' }), false, id + ' should not allow none')
+    assert.ok(out.availableComplements.some(function (c) { return c.id !== 'none' }), id + ' should have a complement')
+  })
+})
+
+check('profession complement attaches to train_as and work_as IDs', function () {
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'train_as', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(out.availableComplements.some(function (c) { return c.text === 'a doctor' }))
+  assert.equal(out.availableComplements.some(function (c) { return c.id === 'none' }), false)
+})
+
+check('country destinations use to for travel/fly/return but not visit', function () {
+  ['travel', 'fly', 'move', 'return'].forEach(function (id) {
+    var out = deriveBuilderState({
+      tenseId: 'present_simple',
+      polarity: 'affirmative',
+      combination: { subjectId: 'she', verbId: id, timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+    })
+    var countryComps = out.availableComplements.filter(function (c) { return c.id !== 'none' })
+    assert.ok(countryComps.some(function (c) { return c.text === 'to Iceland' }), id + ' should offer to Iceland')
+    assert.equal(countryComps.some(function (c) { return c.text === 'Iceland' }), false, id + ' should not offer bare Iceland')
+  })
+  var visit = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'visit', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(visit.availableComplements.some(function (c) { return c.text === 'Iceland' }))
+  assert.equal(visit.availableComplements.some(function (c) { return c.text === 'to Iceland' }), false)
+})
+
+check('love blocks indefinite singular articles but keeps plural and definite forms', function () {
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'love', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.equal(out.availableComplements.some(function (c) { return c.id === 'movie__a' }), false)
+  assert.equal(out.availableComplements.some(function (c) { return c.id === 'book__a' }), false)
+  assert.ok(out.availableComplements.some(function (c) { return c.id === 'movie__the' }))
+  assert.ok(out.availableComplements.some(function (c) { return c.id === 'movie__plural' }))
+  assert.ok(out.availableComplements.some(function (c) { return c.baseId === 'music' }))
+})
+
+check('definite email/song are blocked with habitual time expressions', function () {
+  var emailThe = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'write', timeId: 'every_morning', timeText: 'every morning', complementId: 'email__the', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.equal(emailThe.availableTimes.some(function (t) { return t.id === 'every_morning' }), false)
+  var emailPlural = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'write', timeId: 'every_morning', timeText: 'every morning', complementId: 'email__plural', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(emailPlural.availableTimes.some(function (t) { return t.id === 'every_morning' }))
+  var songThe = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'compose', timeId: 'every_morning', timeText: 'every morning', complementId: 'song__the', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.equal(songThe.availableTimes.some(function (t) { return t.id === 'every_morning' }), false)
+})
+
+check('buy/sell house and buy car block short durations while other car verbs keep them', function () {
+  var sellHouse = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'sell', timeId: null, timeText: '', complementId: 'house__a', durationId: 'for_a_few_minutes', infinitiveVerbId: null },
+  })
+  assert.equal(sellHouse.combination.durationId, 'none')
+  assert.equal(sellHouse.availableDurations.some(function (d) { return d.id === 'for_a_few_minutes' }), false)
+
+  var buyCar = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'buy', timeId: null, timeText: '', complementId: 'car__a', durationId: 'for_an_hour', infinitiveVerbId: null },
+  })
+  assert.equal(buyCar.combination.durationId, 'none')
+  assert.equal(buyCar.availableDurations.some(function (d) { return d.id === 'for_an_hour' }), false)
+
+  var fixCar = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'fix', timeId: null, timeText: '', complementId: 'car__a', durationId: 'for_an_hour', infinitiveVerbId: null },
+  })
+  assert.ok(fixCar.availableDurations.some(function (d) { return d.id === 'for_an_hour' }))
+})
+
+check('depart, promise, refuse, own and want exclude durations', function () {
+  ;['depart', 'promise', 'refuse', 'own', 'want'].forEach(function (id) {
+    assert.equal(getVerb(id).excludeDuration, true, id + ' should exclude duration')
+  })
+})
+
+check('would_like is not offered as an infinitive', function () {
+  assert.equal(getVerb('would_like').noInfinitive, true)
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'they', verbId: 'love', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.equal(out.availableInfinitiveVerbs.some(function (v) { return v.id === 'would_like' }), false)
+})
+
+check('room possessive follows the subject instead of hardcoded my', function () {
+  var theyOut = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'they', verbId: 'decorate', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(theyOut.availableComplements.some(function (c) { return c.text === 'their room' }))
+  assert.equal(theyOut.availableComplements.some(function (c) { return c.text === 'my room' }), false)
+
+  var iOut = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'i', verbId: 'decorate', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(iOut.availableComplements.some(function (c) { return c.text === 'my room' }))
+})
+
+check('expect, mean, undermine, update and rent require and receive complements', function () {
+  ;['expect', 'mean', 'undermine', 'update', 'rent'].forEach(function (id) {
+    assert.equal(getVerb(id).requiresComplement, true, id + ' should require a complement')
+    var out = deriveBuilderState({
+      tenseId: 'present_simple',
+      polarity: 'affirmative',
+      combination: { subjectId: 'they', verbId: id, timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+    })
+    assert.equal(out.availableComplements.some(function (c) { return c.id === 'none' }), false, id + ' should not allow none')
+    assert.ok(out.availableComplements.some(function (c) { return c.id !== 'none' }), id + ' should have a complement')
+  })
+})
+
+check('receive excludes duration', function () {
+  assert.equal(getVerb('receive').excludeDuration, true)
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'they', verbId: 'receive', timeId: null, timeText: '', complementId: 'message__a', durationId: 'for_a_week', infinitiveVerbId: null },
+  })
+  assert.equal(out.combination.durationId, 'none')
+  assert.deepEqual(out.availableDurations, [])
+})
+
+check('complete task blocks long durations but keeps daily ones', function () {
+  var taskComp = getComplement('task__a')
+  assert.ok(taskComp)
+  assert.equal(isDurationBlockedByVerbComplementRule(taskComp, 'complete', { id: 'for_a_month', categoryId: 'month_duration_long' }), true)
+  assert.equal(isDurationBlockedByVerbComplementRule(taskComp, 'complete', { id: 'for_three_days', categoryId: 'general_duration_short' }), true)
+  assert.equal(isDurationBlockedByVerbComplementRule(taskComp, 'complete', { id: 'for_an_hour', categoryId: 'daily_duration_short' }), false)
+})
+
+check('special_occasions blocks multi-day durations but keeps same-day ones', function () {
+  var christmas = getTime('on_christmas_every_year')
+  assert.ok(christmas)
+  assert.equal(isDurationCompatibleWithTime(christmas, 'present_simple', 'for_three_days', 'general_duration_short', 'decide'), false)
+  assert.equal(isDurationCompatibleWithTime(christmas, 'present_simple', 'for_a_month', 'month_duration_long', 'plan'), false)
+  assert.equal(isDurationCompatibleWithTime(christmas, 'present_simple', 'for_nine_hours', 'daily_duration_long', 'sleep'), true)
+})
+
+check('country destinations block daily durations but keep multi-day ones', function () {
+  var destComp = getComplement('country_destination__to_cambodia')
+  assert.ok(destComp)
+  assert.equal(isDurationBlockedByVerbComplementRule(destComp, 'travel', { id: 'for_15_minutes', categoryId: 'daily_duration_short' }), true)
+  assert.equal(isDurationBlockedByVerbComplementRule(destComp, 'move', { id: 'for_two_hours', categoryId: 'daily_duration_medium' }), true)
+  assert.equal(isDurationBlockedByVerbComplementRule(destComp, 'travel', { id: 'for_three_days', categoryId: 'general_duration_short' }), false)
+})
+
+check('possessive complements follow the subject for window, family, friend, grandparents and relatives', function () {
+  ;[
+    { verbId: 'close', subjectId: 'he', expected: 'his window', forbidden: 'my window' },
+    { verbId: 'close', subjectId: 'she', expected: 'her window', forbidden: 'my window' },
+    { verbId: 'close', subjectId: 'they', expected: 'their window', forbidden: 'my window' },
+    { verbId: 'call', subjectId: 'he', expected: 'his grandparents', forbidden: 'my grandparents' },
+    { verbId: 'call', subjectId: 'i', expected: 'my family', forbidden: 'their family' },
+  ].forEach(function (testCase) {
+    var out = deriveBuilderState({
+      tenseId: 'present_simple',
+      polarity: 'affirmative',
+      combination: { subjectId: testCase.subjectId, verbId: testCase.verbId, timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+    })
+    assert.ok(out.availableComplements.some(function (c) { return c.text === testCase.expected }), testCase.expected)
+    assert.equal(out.availableComplements.some(function (c) { return c.text === testCase.forbidden }), false, testCase.forbidden)
+  })
+})
+
+check('remember, decide, answer, ask, listen, sell, repeat, fix, lock and unlock require complements', function () {
+  ;['remember', 'decide', 'answer', 'ask', 'listen', 'sell', 'repeat', 'fix', 'lock', 'unlock'].forEach(function (id) {
+    assert.equal(getVerb(id).requiresComplement, true, id + ' should require a complement')
+    var out = deriveBuilderState({
+      tenseId: 'present_simple',
+      polarity: 'affirmative',
+      combination: { subjectId: 'they', verbId: id, timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+    })
+    assert.equal(out.availableComplements.some(function (c) { return c.id === 'none' }), false, id + ' should not allow none')
+    assert.ok(out.availableComplements.some(function (c) { return c.id !== 'none' }), id + ' should have a complement')
+  })
+})
+
+check('arrive and send exclude duration', function () {
+  assert.equal(getVerb('arrive').excludeDuration, true)
+  assert.equal(getVerb('send').excludeDuration, true)
+  ;['arrive', 'send'].forEach(function (id) {
+    var out = deriveBuilderState({
+      tenseId: 'present_simple',
+      polarity: 'affirmative',
+      combination: { subjectId: 'they', verbId: id, timeId: null, timeText: '', complementId: 'message__a', durationId: 'for_an_hour', infinitiveVerbId: null },
+    })
+    assert.equal(out.combination.durationId, 'none', id + ' should clear duration')
+    assert.deepEqual(out.availableDurations, [], id + ' should have no durations')
+  })
+})
+
+check('decide excludes duration', function () {
+  assert.equal(getVerb('decide').excludeDuration, true)
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'they', verbId: 'decide', timeId: null, timeText: '', complementId: 'decision__on_a_plan', durationId: 'for_two_hours', infinitiveVerbId: null },
+  })
+  assert.equal(out.combination.durationId, 'none')
+  assert.deepEqual(out.availableDurations, [])
+})
+
+check('new complements for remember, decide and listen load correctly', function () {
+  var rememberOut = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'he', verbId: 'remember', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(rememberOut.availableComplements.some(function (c) { return c.text === 'his childhood' }))
+
+  var decideOut = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'they', verbId: 'decide', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(decideOut.availableComplements.some(function (c) { return c.text === 'on a plan' }))
+
+  var listenOut = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'listen', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(listenOut.availableComplements.some(function (c) { return c.text === 'to music' }))
+})
+
+check('love excludes unnatural infinitives but keeps natural activities', function () {
+  var love = getVerb('love')
+  var excluded = love.infinitiveExcluded || []
+  ;['want', 'need', 'know', 'understand', 'mean', 'own', 'belong', 'hope', 'expect', 'agree', 'wait', 'depart', 'enjoy', 'promise'].forEach(function (id) {
+    assert.ok(excluded.indexOf(id) !== -1, id + ' should be excluded from love infinitives')
+  })
+  var out = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'love', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  ;['want', 'need', 'know', 'understand', 'mean', 'own', 'belong', 'hope', 'expect', 'agree', 'wait', 'depart', 'enjoy', 'promise'].forEach(function (id) {
+    assert.equal(out.availableInfinitiveVerbs.some(function (v) { return v.id === id }), false, id + ' should not be a love infinitive')
+  })
+  ;['study', 'travel', 'read', 'write', 'swim', 'cook', 'have', 'be', 'plan', 'decide', 'remember', 'own'].forEach(function (id) {
+    if (id === 'own') return
+    assert.ok(out.availableInfinitiveVerbs.some(function (v) { return v.id === id }), id + ' should remain available')
+  })
 })
 
 console.log('\n' + passed + ' tests passed.')

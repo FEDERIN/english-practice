@@ -3,7 +3,8 @@ export var complement = {
   "label": "On the Computer",
   "value": [
     "on the computer",
-    "on my computer"
+    "on a computer",
+    "on computers"
   ],
   "countable": false,
   "verbs": [

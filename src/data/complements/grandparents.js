@@ -2,11 +2,13 @@ export var complement = {
   "id": "grandparents",
   "label": "Grandparents",
   "value": [
-    "my grandparents",
-    "my grandmother",
-    "my grandfather"
+    "grandparents",
+    "grandmother",
+    "grandfather"
   ],
   "countable": false,
+  "possessive": true,
+  "possessiveOnly": true,
   "verbs": [
     "visit",
     "call",

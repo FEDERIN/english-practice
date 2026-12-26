@@ -92,8 +92,11 @@ export function useBuilderPickers(params) {
     setTimeSearch('')
     setComplementSearch('')
     setDurationSearch('')
-    setInfinitiveVerbSearch('')
   }, [tenseId, (activeCombination && activeCombination.verbId), (activeCombination && activeCombination.infinitiveVerbId)])
+
+  useEffect(function () {
+    setInfinitiveVerbSearch('')
+  }, [tenseId, (activeCombination && activeCombination.verbId)])
 
   useEffect(function () {
     var v = verbs.filter(function (item) { return item.id === activeCombination.verbId })[0]

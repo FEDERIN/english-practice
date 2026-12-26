@@ -2,9 +2,11 @@ export var complement = {
   "id": "relatives",
   "label": "Relatives",
   "value": [
-    "my relatives"
+    "relatives"
   ],
   "countable": false,
+  "possessive": true,
+  "possessiveOnly": true,
   "verbs": [
     "visit",
     "call",

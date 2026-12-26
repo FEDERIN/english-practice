@@ -13,8 +13,9 @@ export var complement = {
   "articles": [
     "a",
     "the",
-    "my"
+    ""
   ],
+  "possessive": true,
   "context": "household",
   "note": "Rooms are spaces that can be cleaned, painted, and decorated."
 }

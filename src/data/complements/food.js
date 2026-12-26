@@ -9,7 +9,8 @@ export var complement = {
     "eat",
     "prepare",
     "buy",
-    "order"
+    "order",
+    "love"
   ],
   "valueRules": {
     "timeExpression": {

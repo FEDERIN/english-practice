@@ -1,3 +1,5 @@
+import { noTimeWithDefiniteHabitual } from '../habitualArticleRules.js'
+
 export var complement = {
   "id": "email",
   "label": "Email",
@@ -18,6 +20,7 @@ export var complement = {
     "the",
     ""
   ],
+  "noTimeWithArticles": noTimeWithDefiniteHabitual,
   "context": "work",
   "note": "Emails are electronic messages that can be written, read, sent, received, checked, and deleted."
 }

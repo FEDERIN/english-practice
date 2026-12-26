@@ -8,7 +8,7 @@ export var complement = {
   applyArticle: true,
   applyPlural: true,
   plural_subjects: true,
-  verbs: ["eat", "make", "prepare", "have", "skip"],
+  verbs: ["eat", "make", "prepare", "have", "skip", "love"],
   valueRules: {
     timeExpression: {
       snack: {
