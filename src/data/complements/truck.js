@@ -4,6 +4,7 @@ export var complement = {
   value: ["truck"],
   countable: true,
   verbs: ["drive", "wash", "clean", "buy"],
+  possessiveVerbs: ["drive", "wash", "clean"],
   applyArticle: true,
   applyPlural: true,
   plural_subjects: true,
@@ -17,6 +18,9 @@ export var complement = {
       duration: {
         blockCategories: ["daily_duration_short"],
       },
+    },
+    buy: {
+      timeExpression: true,
     },
   },
   context: "transportation",

@@ -7,7 +7,7 @@ export var complement = {
   verbs: ["cook", "make", "prepare", "eat", "have"],
   valueRules: {
     timeExpression: {
-      appetizers: { blockIds: ["on_thanksgiving_every_year", "on_christmas_every_year"] },
+      appetizers: { blockIds: ["on_thanksgiving_every_year", "at_christmas_every_year"] },
     },
     duration: {
       appetizers: { allowCategories: ["daily_duration_short"], blockIds: ["for_an_hour"] },

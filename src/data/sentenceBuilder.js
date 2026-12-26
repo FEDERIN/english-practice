@@ -337,7 +337,7 @@ export function durationsForVerb(verbId, tenseId) {
   })
   // Never leave the picker empty because of a bad verb whitelist/exclusion list.
   // Do not fall back to durations outside the tense's allowedTenses.
-  return filtered.length ? filtered : pool
+  return filtered
 }
 
 export function getDurationByText(text) {
@@ -598,6 +598,11 @@ var PLURAL_EXCEPTIONS = {
   focus: 'foci',
   fungus: 'fungi',
   nucleus: 'nuclei',
+  spinach: 'spinach',
+  lettuce: 'lettuce',
+  broccoli: 'broccoli',
+  tomato: 'tomatoes',
+  potato: 'potatoes',
   syllabus: 'syllabi'
 }
 
@@ -613,7 +618,8 @@ export function pluralize(text) {
     if (word[0] === word[0].toUpperCase()) known = known.charAt(0).toUpperCase() + known.slice(1)
     return head + known
   }
-  if (/(s|x|z|ch|sh)$/i.test(word)) return head + word + 'es'
+  if (/s$/i.test(word)) return head + word
+  if (/(x|z|ch|sh)$/i.test(word)) return head + word + 'es'
   if (/[^aeiou]y$/i.test(word)) return head + word.slice(0, -1) + 'ies'
   return head + word + 's'
 }

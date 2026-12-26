@@ -109,7 +109,7 @@ export const timeExpressionCategories = [
     "label": "Special Occasions",
     "expressions": [
       "on Thanksgiving every year",
-      "on Christmas every year",
+      "at Christmas every year",
       "on New Year's Eve every year"
     ],
     "context": "annual_occasion",

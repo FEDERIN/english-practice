@@ -19,7 +19,7 @@ export const durationCategories = [
       "simple_past"
     ],
     excludedVerbs: {
-      present_simple: ["meet", "run"],
+      present_simple: ["meet", "run", "fly", "teach"],
       present_perfect_continuous: ["study"],
     },
     requiresTimeReference: {
@@ -48,7 +48,7 @@ export const durationCategories = [
       "future_continuous",
     ],
     excludedVerbs: {
-      present_simple: ["meet", "sleep"],
+      present_simple: ["meet", "sleep", "fly", "teach"],
       present_continuous: ["sleep"],
       simple_past: ["sleep"],
       past_continuous: ["sleep"],
@@ -88,7 +88,7 @@ export const durationCategories = [
       "future_continuous",
     ],
     excludedVerbs: {
-      present_simple: ["meet", "sleep"],
+      present_simple: ["meet", "sleep", "fly", "teach"],
       present_continuous: ["sleep"],
       simple_past: ["sleep"],
       past_continuous: ["sleep"],
@@ -121,7 +121,7 @@ export const durationCategories = [
       "present_perfect_continuous",
     ],
     excludedVerbs: {
-      present_simple: ["sleep", "meet", "drive"],
+      present_simple: ["sleep", "meet", "drive", "fly", "teach"],
       present_continuous: ["sleep", "meet"],
       simple_past: ["sleep", "meet"],
       past_continuous: ["sleep", "meet"],
@@ -155,7 +155,7 @@ export const durationCategories = [
       "present_perfect_continuous",
     ],
     excludedVerbs: {
-      present_simple: ["sleep", "meet", "drive"],
+      present_simple: ["sleep", "meet", "drive", "fly", "teach"],
       present_continuous: ["sleep", "meet"],
       simple_past: ["sleep", "meet"],
       past_continuous: ["sleep", "meet"],
@@ -184,7 +184,7 @@ export const durationCategories = [
       "present_perfect_continuous",
     ],
     excludedVerbs: {
-      present_simple: ["sleep", "meet", "drive"],
+      present_simple: ["sleep", "meet", "drive", "fly", "teach"],
       present_continuous: ["sleep", "meet"],
       simple_past: ["sleep", "meet"],
       past_continuous: ["sleep", "meet"],
@@ -210,7 +210,10 @@ export const durationCategories = [
       "past_continuous",
       "simple_past",
     ],
-    context: "past_action_duration",
+    excludedVerbs: {
+    present_simple: ["fly", "teach"],
+  },
+  context: "past_action_duration",
     note: "Used to describe the duration of an action that occurred in the past.",
   },
   {
@@ -218,7 +221,10 @@ export const durationCategories = [
     label: "Specific Time of Day",
     expressions: ["one morning", "one afternoon", "one evening", "one night"],
     allowedTenses: ["past_continuous", "simple_past"],
-    context: "specific_past_occurrence",
+    excludedVerbs: {
+    present_simple: ["fly", "teach"],
+  },
+  context: "specific_past_occurrence",
     requiresTimeReference: {
       global: true
     }

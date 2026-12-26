@@ -4,6 +4,7 @@ export var complement = {
   value: ["car"],
   countable: true,
   verbs: ["fix", "wash", "clean", "drive", "buy", "have"],
+  possessiveVerbs: ["fix", "wash", "clean", "drive", "have"],
   applyArticle: true,
   applyPlural: true,
   plural_subjects: true,
@@ -26,6 +27,7 @@ export var complement = {
       timeExpression: true,
     },
     buy: {
+      timeExpression: true,
       duration: {
         blockCategories: ["daily_duration_short", "daily_duration_medium", "daily_duration_long", "general_duration_short"],
       },

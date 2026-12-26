@@ -6,7 +6,6 @@ export var complement = {
   ],
   "countable": false,
   "verbs": [
-    "eat",
     "prepare",
     "buy",
     "order",
@@ -15,7 +14,8 @@ export var complement = {
   "valueRules": {
     "timeExpression": {
       "food": {
-        "blockCategories": ["special_occasions"]
+        "blockCategories": ["special_occasions"],
+        "blockIds": ["every_month"]
       }
     }
   },

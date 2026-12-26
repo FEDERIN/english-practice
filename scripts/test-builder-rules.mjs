@@ -1089,7 +1089,7 @@ check('complete task blocks long durations but keeps daily ones', function () {
 })
 
 check('special_occasions blocks multi-day durations but keeps same-day ones', function () {
-  var christmas = getTime('on_christmas_every_year')
+  var christmas = getTime('at_christmas_every_year')
   assert.ok(christmas)
   assert.equal(isDurationCompatibleWithTime(christmas, 'present_simple', 'for_three_days', 'general_duration_short', 'decide'), false)
   assert.equal(isDurationCompatibleWithTime(christmas, 'present_simple', 'for_a_month', 'month_duration_long', 'plan'), false)

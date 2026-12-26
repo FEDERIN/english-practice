@@ -23,7 +23,7 @@ export var complement = {
           "weekday_daypart_frequency",
           "weekly_daypart_once",
         ],
-        blockIds: ["on_thanksgiving_every_year", "on_christmas_every_year"],
+        blockIds: ["on_thanksgiving_every_year", "at_christmas_every_year"],
       },
     },
     duration: {

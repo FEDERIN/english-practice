@@ -19,7 +19,7 @@ export var complement = {
     },
     "fly": {
       "duration": {
-        "blockCategories": ["daily_duration_short", "daily_duration_medium", "daily_duration_long"]
+        "blockCategories": ["daily_duration_short", "daily_duration_medium", "daily_duration_long", "general_duration_short", "general_duration_long"]
       }
     },
     "move": {

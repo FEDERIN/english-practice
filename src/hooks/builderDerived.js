@@ -58,7 +58,7 @@ export function expandComplement(item, subject) {
       if (item.applyArticle || item.applyPlural) {
         var prefix = complementValueId(item.id, value)
         var variants = []
-        if (item.applyArticle) variants.push(articleFor(value))
+        if (item.applyArticle && pluralize(value) !== value) variants.push(articleFor(value))
         if (item.applyPlural) variants.push('')
         variants.forEach(function (art) {
           var text = art ? (art + ' ' + value) : pluralize(value)
@@ -120,7 +120,7 @@ export function expandComplement(item, subject) {
         out.push({
           id: possBaseId + '__possessive',
           text: possessiveForSubject(subject) + ' ' + value,
-          verbs: item.verbs,
+          verbs: Array.isArray(item.possessiveVerbs) ? item.possessiveVerbs : item.verbs,
           countable: item.countable,
           plural_subjects: item.plural_subjects,
           baseId: item.id,
@@ -159,7 +159,7 @@ export function expandComplement(item, subject) {
   var flatValueRules = resolveValueRules(item, item.text)
   if (item.applyArticle || item.applyPlural) {
     var nonArrayVariants = []
-    if (item.applyArticle) nonArrayVariants.push(articleFor(item.text))
+    if (item.applyArticle && pluralize(item.text) !== item.text) nonArrayVariants.push(articleFor(item.text))
     if (item.applyPlural) nonArrayVariants.push('')
     nonArrayVariants.forEach(function (art) {
       var text = art ? (art + ' ' + item.text) : pluralize(item.text)
@@ -178,7 +178,7 @@ export function expandComplement(item, subject) {
     out2.push({
       id: item.id + '__possessive',
       text: possessiveForSubject(subject) + ' ' + item.text,
-      verbs: item.verbs,
+      verbs: Array.isArray(item.possessiveVerbs) ? item.possessiveVerbs : item.verbs,
       baseId: item.id,
       article: 'possessive',
       possessive: true,
@@ -200,6 +200,7 @@ export function getAvailableComplements(subject, complementVerb) {
       return item.verbs.indexOf(complementVerb.id) !== -1
     })
     .reduce(function (acc, item) { return acc.concat(expandComplement(item, subject)) }, [])
+    .filter(function (item) { return !item.verbs || !item.verbs.length || item.verbs.indexOf(complementVerb.id) !== -1 })
 
   var blockedArticles = complementVerb && Array.isArray(complementVerb.blockedArticles) ? complementVerb.blockedArticles : null
   if (blockedArticles && blockedArticles.length) {

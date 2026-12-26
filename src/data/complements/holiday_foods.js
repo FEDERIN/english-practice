@@ -3,14 +3,14 @@ export var complement = {
   label: "Holiday Foods",
   value: ["turkey", "roast", "ham"],
   countable: true,
-  applyArticle: true,
-  applyPlural: true,
+  applyArticle: false,
+  applyPlural: false,
   plural_subjects: true,
   verbs: ["cook", "eat", "prepare", "make"],
   valueRules: {
     timeExpression: {
       turkey: { blockIds: ["on_new_year_s_eve_every_year"] },
-      roast: { blockIds: ["on_christmas_every_year", "on_new_year_s_eve_every_year"] },
+      roast: { blockIds: ["at_christmas_every_year", "on_new_year_s_eve_every_year"] },
       ham: { blockIds: ["on_thanksgiving_every_year", "on_new_year_s_eve_every_year"] },
     },
     duration: {
