@@ -1070,3 +1070,23 @@ h3 {
 .screen-heading-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .level-dropdown { position: relative; }
 .level-dropdown-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.08); min-width: 220px; }
+
+/* Safari 12 fallback for flex gap (not supported until Safari 14.1) */
+@supports not (gap: 1px) {
+  .builder-toolbar > *,
+  .builder-field,
+  .builder-field > *,
+  .option-list > *,
+  .rule-strip > *,
+  .screen-heading-actions > *,
+  .level-dropdown-panel > *,
+  .level-check,
+  .level-filter-search,
+  .level-filter > * {
+    margin: 4px;
+  }
+  .builder-toolbar { margin: -4px; }
+  .option-list { margin: -2px; }
+  .level-dropdown-panel { margin: -2px; }
+}
+

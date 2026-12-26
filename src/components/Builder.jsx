@@ -14,6 +14,7 @@ export default function Builder({ onExit }) {
   var [playingKey, setPlayingKey] = useState('')
   var [copiedKey, setCopiedKey] = useState('')
   var [showLevels, setShowLevels] = useState(false)
+  var [generating, setGenerating] = useState(false)
   var levelsRef = useRef(null)
 
   useEffect(function () {
@@ -26,10 +27,12 @@ export default function Builder({ onExit }) {
     function handleKeyDown(event) {
       if (event.key === 'Escape') setShowLevels(false)
     }
-    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('touchstart', handlePointerDown, { passive: true })
     document.addEventListener('keydown', handleKeyDown)
     return function () {
-      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('touchstart', handlePointerDown)
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [showLevels])
@@ -77,9 +80,6 @@ export default function Builder({ onExit }) {
               </div>
             ) : null}
           </div>
-          <button type="button" className="secondary-button" onClick={onExit}>
-            Back
-          </button>
         </div>
       </div>
 
@@ -155,6 +155,7 @@ export default function Builder({ onExit }) {
               type="button"
               className="secondary-button piece-speak"
               disabled={isPlaying}
+               aria-label={isPlaying ? 'Playing audio' : 'Play audio'}
               onClick={function () {
                 setPlayingKey(optionKey)
                 speak(optionPiecesText, {
@@ -179,8 +180,8 @@ export default function Builder({ onExit }) {
         )
       })}
       <div className="batch-row">
-        <button type="button" className="secondary-button" onClick={function () { b.generateBatch() }}>
-          Generate 100
+        <button type="button" className="secondary-button" disabled={generating} onClick={function () { setGenerating(true); b.generateBatch().then(function () { setGenerating(false) }).catch(function () { setGenerating(false) }) }}>
+          {generating ? 'Generating...' : 'Generate 100'}
         </button>
         <button type="button" className="secondary-button" disabled={!b.generatedBatch || !b.generatedBatch.items || !b.generatedBatch.items.length} onClick={function () { b.downloadGeneratedTxt() }}>
           Download TXT
@@ -190,9 +191,8 @@ export default function Builder({ onExit }) {
         </button>
         {b.generatedBatch ? <span className="small-note">Generated {b.generatedBatch.items.length} sentences (fixed: tense, polarity, subject, main verb).</span> : null}
       </div>
-      {b.time && b.time.appliesTo ? (
-        <p className="small-note">{b.time.appliesTo}</p>
-      ) : null}
+
+
 
 
     </section>

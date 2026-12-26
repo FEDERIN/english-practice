@@ -1187,7 +1187,7 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
     if (verb && verb.modal) {
       text = "Would " + qSubject + (midTime ? " " + midTime : "") + " like" + infSuffix + (complement ? " " + complement : "") + tailText + "?";
       pushPart("Would", 'auxiliary')
-      pushPart(subject.text, 'subject')
+      pushPart(qSubject, 'subject')
       if (midTime) pushPart(midTime, 'time expression')
       pushPart("like", 'verb')
       pushParts(infPieces, infRoles)
@@ -1232,7 +1232,7 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
     if (verb && verb.modal) {
       text = "Wouldn't " + qSubject + (midTime ? " " + midTime : "") + " like" + infSuffix + (complement ? " " + complement : "") + tailText + "?";
       pushPart("Wouldn't", 'auxiliary')
-      pushPart(subject.text, 'subject')
+      pushPart(qSubject, 'subject')
       if (midTime) pushPart(midTime, 'time expression')
       pushPart("like", 'verb')
       pushParts(infPieces, infRoles)

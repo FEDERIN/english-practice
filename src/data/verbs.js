@@ -265,6 +265,7 @@ export var verbs = [
     stative: true,
     expression: true,
     noInfinitive: true,
+    modal: true,
     level: "A1",
   },
 

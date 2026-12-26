@@ -9,3 +9,11 @@ dist/
 .vercel
 .infigraph/
 .claude/
+
+# Personal notes / generated study data (do not commit)
+src/data/content.js
+present_simple.md
+vocabulario.md
+reglas_ingles.md
+personalities.md
+

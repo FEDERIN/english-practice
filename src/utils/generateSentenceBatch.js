@@ -290,13 +290,15 @@ export function generateSentenceBatch(options) {
 
     var seen = {}
     var unique = []
-    for (var k = 0; k < arr.length && unique.length < count; k++) {
+    var totalUnique = 0
+    for (var k = 0; k < arr.length; k++) {
       var key = arr[k].tenseId + '|' + arr[k].polarity + '|' + arr[k].text + '|' + arr[k].timeId + '|' + arr[k].timeText + '|' + arr[k].durationId + '|' + arr[k].complementId + '|' + arr[k].infinitiveVerbId
       if (seen[key]) continue
       seen[key] = true
-      unique.push(Object.assign({ index: unique.length + 1 }, arr[k]))
+      totalUnique++
+      if (unique.length < count) unique.push(Object.assign({ index: unique.length + 1 }, arr[k]))
     }
-    return { items: unique, totalAvailable: combos.length }
+    return { items: unique, totalAvailable: totalUnique }
   }
 
   // Generic mode: subject + main verb fixed, everything else sampled.

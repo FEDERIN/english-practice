@@ -13,7 +13,9 @@ var VOICE_NAME = 'Harry'
 // VoiceRSS needs full codes such as en-us; a bare "en" is rejected.
 function voiceLang(lang) {
   if (!lang) return VOICE_LANG
-  return lang.indexOf('-') === -1 ? lang + '-us' : lang
+  if (lang.indexOf('-') !== -1) return lang
+  if (lang.toLowerCase() === 'en') return VOICE_LANG
+  return lang + '-us'
 }
 
 export function ttsUrl(text, lang) {
@@ -23,6 +25,9 @@ export function ttsUrl(text, lang) {
     '&hl=' + encodeURIComponent(voiceLang(lang))
 }
 
+var currentAudio = null
+var currentTimer = null
+
 export function speak(text, options) {
   var opts = options || {}
   var clean = String(text || '').trim()
@@ -31,8 +36,19 @@ export function speak(text, options) {
   function finish() {
     if (done) return
     done = true
+    if (currentTimer) { clearTimeout(currentTimer); currentTimer = null }
+    if (currentAudio === audio) currentAudio = null
     if (opts.onEnd) opts.onEnd()
   }
+
+  // Cancel any in-flight playback.
+  if (currentAudio) {
+    try { currentAudio.pause() } catch (e) {}
+    currentAudio.onended = null
+    currentAudio.onerror = null
+    currentAudio = null
+  }
+  if (currentTimer) { clearTimeout(currentTimer); currentTimer = null }
 
   if (!clean) {
     finish()
@@ -40,15 +56,15 @@ export function speak(text, options) {
   }
 
   var audio = new Audio(ttsUrl(clean, opts.lang))
+  currentAudio = audio
   audio.onended = finish
   audio.onerror = finish
 
   var playing = audio.play()
   if (playing && typeof playing.catch === 'function') {
-    playing.catch(finish)
+    playing.catch(function () { finish() })
   }
 
-  // Safety net so the button never stays disabled.
   var words = clean.split(/\s+/).length
-  setTimeout(finish, Math.max(3000, words * 800))
+  currentTimer = setTimeout(finish, Math.max(3000, words * 800))
 }

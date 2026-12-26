@@ -69,6 +69,11 @@ self.addEventListener('fetch', function (event) {
     return
   }
 
+  // Never cache API routes (e.g. /api/tts): always go to the network.
+  if (url.pathname.indexOf('/api/') === 0) {
+    return
+  }
+
   event.respondWith(
     caches.match(request).then(function (cached) {
       if (cached) {

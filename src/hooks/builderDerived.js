@@ -314,6 +314,16 @@ export function deriveBuilderState(input) {
     combination.subjectId = availableSubjects[0].id
     subject = getSubject(combination.subjectId)
     availableComplements = getAvailableComplements(subject, combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : getVerb(combination.verbId))
+    // Re-normalize complement against the new subject's available list.
+    var currentComplementId = combination.complementId || 'none'
+    if (complementsReady && !availableComplements.some(function (item) { return item.id === currentComplementId })) {
+      var fp = currentComplementId.replace(/__(plural|a|an|the|possessive)$/, '')
+      var fam = availableComplements.filter(function (item) { return item.id !== 'none' && item.id.indexOf(fp + '__') === 0 })
+      var fm = fam.filter(function (item) { return item.article === '' })[0] || fam[0]
+      if (fm) combination.complementId = fm.id
+      else if (availableComplements.length && availableComplements[0].id !== 'none') combination.complementId = availableComplements[0].id
+      else combination.complementId = 'none'
+    }
   }
 
   var filterVerbId = infinitiveVerb ? infinitiveVerb.id : verb.id

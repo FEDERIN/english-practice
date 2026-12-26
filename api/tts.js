@@ -8,6 +8,10 @@ const buckets = new Map()
 
 function rateLimit(ip) {
   const now = Date.now()
+  // Drop expired buckets to avoid unbounded growth.
+  for (const [k, v] of buckets) {
+    if (now > v.reset) buckets.delete(k)
+  }
   const b = buckets.get(ip) || { count: 0, reset: now + RATE_WINDOW_MS }
   if (now > b.reset) { b.count = 0; b.reset = now + RATE_WINDOW_MS }
   b.count++
@@ -16,9 +20,24 @@ function rateLimit(ip) {
 }
 
 export default async function handler(req, res) {
+  if (req.method !== 'GET') { res.status(405).setHeader('Allow', 'GET').send('Method not allowed'); return }
+  res.setHeader('Cache-Control', 'no-store')
   const key = process.env.VOICERSS_KEY
   if (!key) { res.status(500).send('TTS not configured'); return }
-  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown'
+  const ip = (req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown'
+  // Basic same-origin check to reduce abuse when an Origin/Referer is present.
+  const origin = req.headers.origin || ''
+  const referer = req.headers.referer || ''
+  const host = req.headers.host || ''
+  if (origin && host && !origin.includes(host)) {
+    res.status(403).send('Forbidden')
+    return
+  }
+  if (referer && host) {
+    try {
+      if (new URL(referer).host !== host) { res.status(403).send('Forbidden'); return }
+    } catch (e) { /* ignore malformed referer */ }
+  }
   if (!rateLimit(ip)) { res.status(429).send('Too many requests'); return }
 
   const url = new URL(req.url, 'http://localhost')
@@ -33,7 +52,14 @@ export default async function handler(req, res) {
   try {
     const r = await fetch(upstream)
     const buf = Buffer.from(await r.arrayBuffer())
-    res.setHeader('Content-Type', r.headers.get('content-type') || 'audio/mpeg')
+    const ct = r.headers.get('content-type') || 'audio/mpeg'
+    // VoiceRSS reports failures as HTTP 200 with a text body starting with "ERROR:".
+    const text = ct.indexOf('text') !== -1 ? buf.toString('utf8') : ''
+    if (text && /^ERROR:/i.test(text.trim())) {
+      res.status(502).send(text.trim())
+      return
+    }
+    res.setHeader('Content-Type', ct)
     res.status(r.status).send(buf)
   } catch (e) {
     res.status(502).send('Upstream error')
