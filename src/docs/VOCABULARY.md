@@ -45,8 +45,8 @@ changing the components, as long as the data follows the contract below.
 | Property | Type | Purpose |
 | --- | --- | --- |
 | `id` | `string` | Unique, stable category identifier. |
-| `label` | `string` | Name shown in the category chips. |
-| `description` | `string` | Short line shown above the tree. |
+| `label` | `string` | Name shown in the topic list and submodule title. |
+| `description` | `string` | Short line shown on the topic card and above the tree. |
 | `defaultMemberId` | `string` | Optional member selected when the category opens. |
 | `generations` | `array` | Ordered rows of the tree, each with `id` and `label`. |
 | `members` | `array` | People/words shown inside the generations. |
@@ -62,8 +62,10 @@ Each member has:
 | `generation` | `string` | Id of the generation row where the member is placed. |
 | `emoji` | `string` | Simple emoji supported by iOS 12. |
 | `example` | `string` | Example sentence that contains the English word. |
+| `alternateExamples` | `array` | Optional additional example sentences that also contain the English word. |
 | `note` | `string` | Optional extra note. |
 | `anchor` | `boolean` | Optional flag to highlight the reference node (for example, "you"). |
+| `side` | `string` | Optional `paternal` or `maternal`; shown as `father's side` / `mother's side` on the card. |
 
 ## 4. Adding a category or member
 
@@ -77,7 +79,30 @@ Each member has:
 4. Run `npm.cmd test` to validate ids, fields, generations and examples.
 5. Bump the service worker cache version in `public/sw.js` when deploying.
 
-## 5. UI notes
+## 5. Family sides and examples
+
+The Family submodule uses `you` (the member with `anchor: true`) as the fixed
+reference person. The **Family side** filter offers **Paternal**, **Maternal**
+and **Both** and starts on **Paternal** each time the submodule opens (it is
+not persisted). Members without `side` (central family: parents, siblings,
+children, grandchildren) are always visible; members with a `side` are shown
+only when the filter matches or is **Both**.
+
+The Family data represents both sides of the family with separate people that
+share the same vocabulary words: `grandfather`/`grandmother`, `uncle`/`aunt` and
+`cousin` are the paternal members (`side: "paternal"`), while
+`grandfather_maternal`, `grandmother_maternal`, `uncle_maternal`,
+`aunt_maternal` and `cousin_maternal` are the maternal ones
+(`side: "maternal"`). For example, the two grandfather examples are
+“My father's father is my grandfather.” and
+“My mother's father is my grandfather.”.
+
+Grandchildren and nephews/nieces list extra possible phrases in
+`alternateExamples` (for example `granddaughter` shows “My daughter's daughter
+is my granddaughter.” plus **Also: “My son's daughter is my granddaughter.”**;
+`grandson`, `nephew` and `niece` work the same way).
+
+## 6. UI notes
 
 - Vocabulary opens on a topic list built from `vocabularyCategories`. Tapping a
   topic opens its submodule (for example, **Family** opens `FamilyTree`) with a
@@ -90,6 +115,8 @@ Each member has:
   panel. The preference is stored in `localStorage` under
   `english-practice-vocabulary-settings-v1`; if storage is unavailable it
   falls back to off.
+- The detail panel shows the selected member's word, translation, example and
+  any `alternateExamples` under **Also:**.
 - Selection and playback state are not persisted (intentional, like the
   Builder).
 - Keep CSS compatible with Safari 12: no flex `gap` without a fallback, no

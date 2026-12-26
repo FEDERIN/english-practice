@@ -1137,6 +1137,38 @@ h3 {
   color: #23604c;
 }
 
+.family-main-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 6px;
+}
+
+.family-side-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  margin: 0 14px 6px 0;
+}
+
+.family-side-filter .search-label {
+  margin: 0 8px 0 0;
+}
+
+.family-side-options {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -4px;
+}
+
+.family-side-chip {
+  min-height: 40px;
+  padding: 6px 12px;
+  margin: 4px;
+  font-size: 14px;
+}
+
 .family-layout {
   display: flex;
   flex-wrap: wrap;
@@ -1166,6 +1198,10 @@ h3 {
 
 .family-tree {
   min-width: 540px;
+}
+
+.family-tree.is-both {
+  min-width: 720px;
 }
 
 .family-generation {
@@ -1229,6 +1265,17 @@ h3 {
   margin-bottom: 4px;
 }
 
+.family-node-side {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
 .family-node-word {
   display: block;
   color: var(--navy);
@@ -1254,7 +1301,8 @@ h3 {
   color: #fff;
 }
 
-.family-node.is-active .family-node-es {
+.family-node.is-active .family-node-es,
+.family-node.is-active .family-node-side {
   color: #cfe0e7;
 }
 
@@ -1292,6 +1340,18 @@ h3 {
   font-size: 15px;
   font-style: italic;
   line-height: 1.45;
+}
+
+.family-detail-alts {
+  margin: 0 0 10px;
+}
+
+.family-detail-alt {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.4;
 }
 
 .family-detail-audio {

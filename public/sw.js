@@ -1,4 +1,4 @@
-var CACHE_NAME = 'english-practice-v10'
+var CACHE_NAME = 'english-practice-v11'
 var APP_SHELL = [
   './',
   './index.html',
