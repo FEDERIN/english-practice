@@ -9,6 +9,7 @@ The iPad mini 2 stops at **iOS 12.5.8**. Current React Native versions require i
 ## Features
 
 - **Sentence Builder** — combine a subject, a verb and a time expression across 12 tenses. The evaluator checks **grammar** (structure) and **naturalness** (time-marker fit) as two separate results, then offers an AI prompt for deeper feedback online.
+- **Vocabulary** — topic list that opens one submodule per topic; starts with **Family**, an interactive family tree with English word, example sentence and pronunciation. Spanish meanings are hidden by default and can be shown with the **Show translation** toggle (remembered on the device).
 - **Fill in the blank** — 24 exercises generated from personal grammar notes (the “Ejercicios / Ejemplos de práctica” sections).
 - **Flashcards** — 18 vocabulary entries from `vocabulario.md`, with a “Known” marker.
 - **Grammar notes** — 18 topic summaries from `reglas_ingles.md`, searchable and expandable.
@@ -64,6 +65,8 @@ Edit `src/data/sentenceBuilder.js` to extend the Sentence Builder:
 - `tenses` — rule, form, use, example and exceptions for each tense.
 - `stative` (in `src/data/verbs.js`) — marks stative verbs (know, like, want, need, have…). The Builder hides those verbs in continuous tenses (present, past, future, perfect continuous) to avoid sentences like *She will be wanting to study*. Does not affect simple or perfect tenses.
 
+Vocabulary categories live in `src/data/vocabulary/` and are registered in `src/data/vocabulary/index.js`; the Family tree data is in `src/data/vocabulary/family.js` (see `src/docs/VOCABULARY.md`).
+
 Add new practice sentences to the `.md` notes and use the `english-practice` MCP tools (`generate_exercise` + `check_answer`) to produce more fill-in-the-blank items.
 
 ## Grammar vs naturalness
@@ -73,5 +76,5 @@ The Sentence Builder deliberately returns two independent verdicts. A sentence c
 ## Notes
 
 - UI language is English; vocabulary meanings stay in Spanish because that is what the notes contain.
-- The service worker cache name is `english-practice-v8`. Bump it in `public/sw.js` when you deploy a new version so iPads refresh their cached files.
+- The service worker cache name is `english-practice-v10`. Bump it in `public/sw.js` when you deploy a new version so iPads refresh their cached files.
 - **TTS (optional):** the 🔊 button uses VoiceRSS. Get a free key at https://www.voicerss.org/ and set VOICERSS_KEY in .env.local (local) or as a Vercel environment variable. Without a key the button stays silent. Do not commit your key.

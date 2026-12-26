@@ -1125,3 +1125,175 @@ h3 {
   .app-main { max-width: 1360px; padding: 42px 44px 64px; }
   .builder-panel { flex: 1 1 280px; }
 }
+
+/* Vocabulary */
+.vocabulary-description {
+  margin: -6px 0 18px;
+}
+
+.translation-toggle.is-on {
+  border-color: var(--teal);
+  background: #e7f2ef;
+  color: #23604c;
+}
+
+.family-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin: 0 -8px;
+}
+
+.family-tree-panel,
+.family-detail {
+  margin: 8px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.family-tree-panel {
+  flex: 1 1 560px;
+  min-width: 0;
+  padding: 16px 14px 12px;
+}
+
+.family-tree-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.family-tree {
+  min-width: 540px;
+}
+
+.family-generation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.family-connector {
+  display: block;
+  width: 2px;
+  height: 18px;
+  margin: 2px 0 4px;
+  background: var(--line);
+}
+
+.family-generation-label {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.family-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  margin: -4px;
+}
+
+.family-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 112px;
+  max-width: 160px;
+  min-height: 92px;
+  margin: 4px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+}
+
+.family-node.is-anchor {
+  border-color: var(--amber);
+  background: #fff9ec;
+}
+
+.family-node-emoji {
+  display: block;
+  font-size: 24px;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.family-node-word {
+  display: block;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.family-node-es {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.family-node.is-active {
+  border-color: var(--navy);
+  background: var(--navy);
+}
+
+.family-node.is-active .family-node-word {
+  color: #fff;
+}
+
+.family-node.is-active .family-node-es {
+  color: #cfe0e7;
+}
+
+.family-tree-hint {
+  margin: 10px 4px 2px;
+  text-align: center;
+}
+
+.family-detail {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 18px 20px 20px;
+}
+
+.family-detail-word {
+  margin: 0;
+  color: var(--navy);
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.family-detail-es {
+  margin: 4px 0 14px;
+  color: var(--teal);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.family-detail-example {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f7f5f0;
+  color: var(--ink);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.family-detail-audio {
+  margin-top: 12px;
+}

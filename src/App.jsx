@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import Builder from './components/Builder.jsx'
+import Vocabulary from './components/vocabulary/Vocabulary.jsx'
 
 var views = [
   { id: 'builder', label: 'Builder' },
+  { id: 'vocabulary', label: 'Vocabulary' },
 ]
 
 export default function App() {
@@ -38,6 +40,7 @@ export default function App() {
         {view === 'builder' ? (
           <Builder onExit={function () { setView('builder') }} />
         ) : null}
+        {view === 'vocabulary' ? <Vocabulary /> : null}
       </main>
 
       <footer className="app-footer">

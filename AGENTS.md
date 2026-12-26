@@ -2,7 +2,7 @@
 
 ## Project
 
-React 18 + Vite 8 PWA, `build.target: safari12` (iOS 12 / Safari 12). Only the Builder module is wired into the UI (`src/App.jsx` views = `['builder']`).
+React 18 + Vite 8 PWA, `build.target: safari12` (iOS 12 / Safari 12). Two modules are wired into the UI (`src/App.jsx` views = `['builder']`, `'vocabulary'`): Builder and Vocabulary.
 
 ## Commands
 
@@ -10,13 +10,13 @@ React 18 + Vite 8 PWA, `build.target: safari12` (iOS 12 / Safari 12). Only the B
 - `npm.cmd run dev` — Vite dev server
 - `npm.cmd run build` — production build to `dist/`
 - `npm.cmd run preview`
-- `npm.cmd test` — runs builder/rules/actions/batch Node test scripts
+- `npm.cmd test` — runs builder/rules/actions/batch and vocabulary Node test scripts
 - `npm.cmd run icons` — regenerate PWA icons
 
 ## Environment
 
-- VoiceRSS key via `VOICERSS_KEY` in `.env.local` (gitignored) or Vercel env var; read at build time by `vite.config.js` → `__VOICERSS_KEY__`. Never commit/print the key.
-- `base: './'`, outDir `dist/`. Service worker cache name in `public/sw.js` (`english-practice-v8`) must be bumped on deploy.
+- VoiceRSS key via `VOICERSS_KEY` in `.env.local` (gitignored) or Vercel env var. Never commit/print the key. `api/tts.js` is the Vercel serverless wrapper; shared logic lives in `api/_ttsHandler.js` (also used by the Vite dev/preview middleware in `vite.config.js`, which loads the key from `.env.local` via `loadEnv`).
+- `base: './'`, outDir `dist/`. Service worker cache name in `public/sw.js` (`english-practice-v10`) must be bumped on deploy.
 
 ## Do Not Commit
 
@@ -29,6 +29,7 @@ Personal notes stay uncommitted: `present_simple.md`, `vocabulario.md`, `reglas_
 - Data: `src/data/timeExpressionCategories.js`, `complements.js`, `verbs.js`, `durations.js`; `sentenceBuilder.js` derives flat arrays + re-exports (`buildSentence`, `evaluateSentence`, `randomCombination`, `verbsForTime`, `timesForVerb`, `durationsForVerb`, `getDurationByText`).
 - Time-expression data contract and maintenance rules are documented in `src/docs/TIME_EXPRESSIONS.md`. Read this document before adding or changing categories, expressions, or their compatibility/positioning rules; keep the implementation, tests, and related documentation in sync.
 - `buildSentence`/`evaluateSentence` signature: `(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration, durationOrder?)` (`durationOrder` optional, used by `buildSentence` for `either` duration/time order).
+- Vocabulary: `src/components/vocabulary/Vocabulary.jsx` shows the topic list (from `vocabularyCategories`) and opens each submodule via `categoryModules` (currently `family: FamilyTree`), with the back button and "Show translation" toggle; `FamilyTree.jsx` renders generations and nodes; `FamilyDetail.jsx` shows word/Spanish (only when enabled)/example/audio; `src/hooks/useVocabulary.js` holds selection and playback state; `src/hooks/useVocabularySettings.js` persists `showTranslation` (default off) in `localStorage`. Data lives in `src/data/vocabulary/family.js` and is registered in `src/data/vocabulary/index.js`. Contract and maintenance rules are documented in `src/docs/VOCABULARY.md`; keep data, tests and docs in sync.
 
 ## Key Constraints
 
