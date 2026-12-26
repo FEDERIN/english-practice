@@ -3,22 +3,106 @@ import { timeExpressionAllowedTenses } from './timeExpressionTenses.js'
 import { timeExpressionForbidden } from './timeExpressionForbidden.js'
 import { timeExpressionRules as timeExpressionRulesByCategory } from './timeExpressionRules.js'
 import { durations as durationsList, durationCategories } from './durations.js'
+import { isDurationCompatibleWithTime } from '../hooks/builderRules.js'
 export { verbs } from './verbs.js'
 import { verbs } from './verbs.js'
 
-import { complementsNew } from './complementsNew.js'
-import { complementRules } from './complementRules.js'
+import { complementManifest } from './complements/manifest.js'
 
 export var NONE_COMPLEMENT = { id: 'none', text: '', verbs: [] }
-function mergeComplementRules(item) {
-  var rules = complementRules && complementRules[item.id]
-  if (!rules) return item
-  return Object.assign({}, item, rules)
+var complementCache = {}
+export var complements = [NONE_COMPLEMENT]
+
+function registerComplement(item) {
+  var merged = item
+  complementCache[merged.id] = merged
+  var exists = false
+  for (var i = 0; i < complements.length; i++) {
+    if (complements[i].id === merged.id) { complements[i] = merged; exists = true; break }
+  }
+  if (!exists) complements.push(merged)
+  return merged
 }
-export var complements = [NONE_COMPLEMENT].concat(complementsNew.map(mergeComplementRules))
+
+function manifestEntriesForVerb(verbId) {
+  var out = []
+  for (var i = 0; i < complementManifest.length; i++) {
+    var entry = complementManifest[i]
+    if (!verbId || entry.verbs.indexOf(verbId) !== -1) out.push(entry)
+  }
+  return out
+}
+
+export function loadComplementsForVerb(verbId) {
+  var entries = manifestEntriesForVerb(verbId)
+  var missing = []
+  for (var i = 0; i < entries.length; i++) {
+    if (!complementCache[entries[i].id]) missing.push(entries[i])
+  }
+  if (!missing.length) return Promise.resolve(complementsForVerb(verbId))
+  return Promise.all(missing.map(function (entry) {
+    return entry.load().then(function (item) {
+      registerComplement(item)
+      return item
+    })
+  })).then(function () { return complementsForVerb(verbId) })
+}
+
+export function loadComplementByBaseId(baseId) {
+  if (!baseId || baseId === 'none') return Promise.resolve(NONE_COMPLEMENT)
+  if (complementCache[baseId]) return Promise.resolve(complementCache[baseId])
+  var entry = null
+  for (var i = 0; i < complementManifest.length; i++) {
+    if (complementManifest[i].id === baseId) { entry = complementManifest[i]; break }
+  }
+  if (!entry) return Promise.resolve(null)
+  return entry.load().then(function (item) { return registerComplement(item) })
+}
+
+export function loadAllComplements() {
+  var missing = []
+  for (var i = 0; i < complementManifest.length; i++) {
+    if (!complementCache[complementManifest[i].id]) missing.push(complementManifest[i])
+  }
+  if (!missing.length) return Promise.resolve(complements.slice())
+  return Promise.all(missing.map(function (entry) {
+    return entry.load().then(function (item) { registerComplement(item); return item })
+  })).then(function () { return complements.slice() })
+}
+
+export function areComplementsLoadedForVerb(verbId) {
+  var entries = manifestEntriesForVerb(verbId)
+  if (!entries.length) return true
+  for (var i = 0; i < entries.length; i++) {
+    if (!complementCache[entries[i].id]) return false
+  }
+  return true
+}
+
+export function complementsForVerb(verbId) {
+  var out = [NONE_COMPLEMENT]
+  for (var i = 0; i < complementManifest.length; i++) {
+    var entry = complementManifest[i]
+    if (verbId && entry.verbs.indexOf(verbId) === -1) continue
+    var item = complementCache[entry.id]
+    if (item) out.push(item)
+  }
+  return out
+}
 
 // Data and evaluator for the Sentence Builder.
 // Everything here is plain JavaScript so it can also run in Node tests.
+
+export var VERB_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+
+export function normalizeVerbLevel(level) {
+  return VERB_LEVELS.indexOf(level) !== -1 ? level : 'A1'
+}
+
+export function isVerbLevelAllowed(verb, selectedLevels) {
+  if (!Array.isArray(selectedLevels) || selectedLevels.length === 0) return true
+  return selectedLevels.indexOf(normalizeVerbLevel(verb && verb.level)) !== -1
+}
 
 export var subjects = [
   { id: 'i', text: 'I', person: 1, plural: false, bePresent: 'am', bePast: 'was', have: 'have' },
@@ -147,8 +231,11 @@ export function verbsForTime(time, tenseId) {
   if (Array.isArray(excluded) && excluded.length) {
     pool = pool.filter(function (item) { return excluded.indexOf(item.id) === -1 })
   }
-  // Never leave the picker empty because of a bad exclusion list.
-  return pool.length ? pool : (base.length ? base : verbs)
+  if (pool.length) return pool
+  // Never leave the picker empty because of a bad whitelist.
+  // Intentional excludedVerbs may legitimately empty the list.
+  if (!base.length) return verbs
+  return []
 }
 
 // Time expressions offered for a verb and tense. allowedVerbs is a whitelist,
@@ -179,12 +266,39 @@ export function timesForVerb(verbId, tenseId) {
     if (Array.isArray(excluded) && excluded.length && excluded.indexOf(verbId) !== -1) return false
     return true
   })
-  // Never leave the picker empty because of a bad verb whitelist/exclusion list.
-  // Do not fall back to time expressions outside the tense's allowedTenses.
-  return filtered.length ? filtered : pool
+  if (filtered.length) return filtered
+  // Never leave the picker empty because of a bad verb whitelist.
+  // Intentional excludedVerbs may legitimately empty the list.
+  var whitelistFiltered = pool.filter(function (item) {
+    var allowed = null
+    if (item.allowedVerbs) {
+      var g2 = item.allowedVerbs.global
+      var t2 = item.allowedVerbs[tenseId]
+      if (Array.isArray(g2) || Array.isArray(t2)) {
+        var merged2 = []
+        if (Array.isArray(g2)) merged2 = merged2.concat(g2)
+        if (Array.isArray(t2)) merged2 = merged2.concat(t2)
+        var seen2 = {}
+        allowed = []
+        for (var j = 0; j < merged2.length; j++) {
+          if (!seen2[merged2[j]]) { seen2[merged2[j]] = true; allowed.push(merged2[j]) }
+        }
+      }
+    }
+    if (Array.isArray(allowed) && allowed.length && allowed.indexOf(verbId) === -1) return false
+    return true
+  })
+  if (!whitelistFiltered.length) return pool
+  return []
 }
 
 export function durationsForVerb(verbId, tenseId) {
+  var verb = null
+  for (var vi = 0; vi < verbs.length; vi++) {
+    if (verbs[vi].id === verbId) { verb = verbs[vi]; break }
+  }
+  if (verb && verb.excludeDuration === true) return []
+
   var allowedTenses = durationsList.filter(function (item) {
     return (item.allowedTenses || []).indexOf(tenseId) !== -1
   })
@@ -223,7 +337,7 @@ export function durationsForVerb(verbId, tenseId) {
   })
   // Never leave the picker empty because of a bad verb whitelist/exclusion list.
   // Do not fall back to durations outside the tense's allowedTenses.
-  return filtered.length ? filtered : pool
+  return filtered
 }
 
 export function getDurationByText(text) {
@@ -427,6 +541,17 @@ export function getTime(id) {
   return findById(timeExpressions, id)
 }
 
+export function isVerbCompatibleWithSubject(verb, subjectId) {
+  if (!verb || !subjectId) return true
+  if (Array.isArray(verb.excludedSubjects) && verb.excludedSubjects.indexOf(subjectId) !== -1) return false
+  if (Array.isArray(verb.allowedSubjects) && verb.allowedSubjects.length) return verb.allowedSubjects.indexOf(subjectId) !== -1
+  return true
+}
+
+export function isSubjectCompatibleWithVerb(subjectId, verb) {
+  return isVerbCompatibleWithSubject(verb, subjectId)
+}
+
 export function complementValueId(categoryId, value) {
   return categoryId + '__' + slugify(value)
 }
@@ -473,6 +598,11 @@ var PLURAL_EXCEPTIONS = {
   focus: 'foci',
   fungus: 'fungi',
   nucleus: 'nuclei',
+  spinach: 'spinach',
+  lettuce: 'lettuce',
+  broccoli: 'broccoli',
+  tomato: 'tomatoes',
+  potato: 'potatoes',
   syllabus: 'syllabi'
 }
 
@@ -488,9 +618,26 @@ export function pluralize(text) {
     if (word[0] === word[0].toUpperCase()) known = known.charAt(0).toUpperCase() + known.slice(1)
     return head + known
   }
-  if (/(s|x|z|ch|sh)$/i.test(word)) return head + word + 'es'
+  if (/s$/i.test(word)) return head + word
+  if (/(x|z|ch|sh)$/i.test(word)) return head + word + 'es'
   if (/[^aeiou]y$/i.test(word)) return head + word.slice(0, -1) + 'ies'
   return head + word + 's'
+}
+
+export function resolveValueRules(base, value) {
+  if (!base || !base.valueRules || value == null) return null
+  var slug = slugify(value)
+  var out = null
+  var scopes = Object.keys(base.valueRules)
+  for (var i = 0; i < scopes.length; i++) {
+    var scope = scopes[i]
+    var byValue = base.valueRules[scope]
+    if (byValue && typeof byValue === 'object' && byValue[slug]) {
+      if (!out) out = {}
+      out[scope] = byValue[slug]
+    }
+  }
+  return out
 }
 
 function makeComplementFromValue(base, value, id) {
@@ -505,6 +652,8 @@ function makeComplementFromValue(base, value, id) {
     context: base.context,
     note: base.note,
     noTimeWithArticles: base.noTimeWithArticles,
+    verbRules: base.verbRules || null,
+    valueRules: resolveValueRules(base, value),
   }
 }
 
@@ -537,6 +686,8 @@ function makeArticleComplement(base, value, article, id, subject) {
     context: base.context,
     note: base.note,
     noTimeWithArticles: base.noTimeWithArticles,
+    verbRules: base.verbRules || null,
+    valueRules: resolveValueRules(base, value),
   }
 }
 
@@ -548,9 +699,11 @@ export function getComplement(id, subject) {
     if (base) {
       if (Array.isArray(base.value)) {
         var articles = Array.isArray(base.articles) ? base.articles : null
-        if (base.applyArticle && base.value.length === 1) {
+        if ((base.applyArticle || base.applyPlural) && base.value.length === 1) {
           var autoToken = parts[1] === 'plural' ? '' : parts[1]
-          if (autoToken === 'a' || autoToken === 'an' || autoToken === 'the' || parts[1] === 'plural') {
+          var isArticleToken = autoToken === 'a' || autoToken === 'an' || autoToken === 'the'
+          var isPluralToken = parts[1] === 'plural'
+          if ((isArticleToken && base.applyArticle) || (isPluralToken && base.applyPlural)) {
             var resolved = (autoToken === 'a' || autoToken === 'an') ? articleFor(base.value[0]) : autoToken
             return makeArticleComplement(base, base.value[0], resolved, id, subject)
           }
@@ -569,12 +722,15 @@ export function getComplement(id, subject) {
         return null
       }
       var flatArt = parts[1]
+      var flatValue = base.text || base.value
       if (flatArt === 'possessive' && base.possessive) {
-        return makeArticleComplement(base, base.text || base.value, 'possessive', id, subject)
+        return makeArticleComplement(base, flatValue, 'possessive', id, subject)
       }
       var pluralText = pluralize(base.text)
-      var text = flatArt === 'plural' ? pluralText : (flatArt + ' ' + base.text)
-      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : flatArt, plural_subjects: base.plural_subjects, noTimeWithArticles: base.noTimeWithArticles }
+      var resolvedFlatArt = flatArt
+      if (resolvedFlatArt === 'a' || resolvedFlatArt === 'an') resolvedFlatArt = articleFor(base.text)
+      var text = flatArt === 'plural' ? pluralText : (resolvedFlatArt + ' ' + base.text)
+      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : resolvedFlatArt, plural_subjects: base.plural_subjects, noTimeWithArticles: base.noTimeWithArticles, verbRules: base.verbRules || null, valueRules: resolveValueRules(base, flatValue) }
     }
   }
   if (parts.length === 3) {
@@ -583,7 +739,7 @@ export function getComplement(id, subject) {
       var value3 = findCategoryValue(base3.value, parts[1])
       if (value3 != null) {
         var art3 = parts[2] === 'plural' ? '' : parts[2]
-        if (base3.applyArticle && (art3 === 'a' || art3 === 'an')) {
+        if (art3 === 'a' || art3 === 'an') {
           art3 = articleFor(value3)
         }
         return makeArticleComplement(base3, value3, art3, id, subject)
@@ -601,9 +757,12 @@ export function getComplement(id, subject) {
         var baseId = direct.value.length === 1 ? direct.id : complementValueId(direct.id, first)
         return makeArticleComplement(direct, first, firstArt, baseId + '__' + (firstArt ? firstArt : 'plural'), subject)
       }
-      if (direct.applyArticle) {
-        var autoArt = articleFor(first)
-        return makeArticleComplement(direct, first, autoArt, complementValueId(direct.id, first) + '__' + autoArt, subject)
+      if (direct.applyArticle || direct.applyPlural) {
+        if (direct.applyArticle) {
+          var autoArt = articleFor(first)
+          return makeArticleComplement(direct, first, autoArt, complementValueId(direct.id, first) + '__' + autoArt, subject)
+        }
+        return makeArticleComplement(direct, first, '', complementValueId(direct.id, first) + '__plural', subject)
       }
       return makeComplementFromValue(direct, first, complementValueId(direct.id, first))
     }
@@ -651,33 +810,205 @@ function negateAux(aux) {
   return a + " not"
 }
 
+var THIRD_PERSON_IRREGULARS = {
+  have: 'has',
+  be: 'is',
+}
+
+export function thirdPersonForm(verb) {
+  if (!verb) return ''
+  if (verb.modal) return verb.base
+  var base = String(verb.base || '')
+  var parts = base.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  if (Object.prototype.hasOwnProperty.call(THIRD_PERSON_IRREGULARS, head)) {
+    return THIRD_PERSON_IRREGULARS[head] + tail
+  }
+  if (/[^aeiou]y$/i.test(head)) return head.slice(0, -1) + 'ies' + tail
+  if (/(s|sh|ch|x|z|o)$/i.test(head)) return head + 'es' + tail
+  return head + 's' + tail
+}
+
+var ING_IRREGULARS = {
+  be: 'being',
+}
+
+// Doubling/variant that cannot be inferred from spelling alone (stress/dialect).
+var ING_STRESS_DOUBLING_OVERRIDES = {
+  begin: 'beginning',   // be-GIN
+  prefer: 'preferring', // pre-FER
+  submit: 'submitting', // sub-MIT
+}
+
+// Dialect/legacy spelling choices kept explicit (cannot be inferred reliably).
+var ING_VARIANT_OVERRIDES = {
+  travel: 'travelling', // UK spelling used by this dataset; US: traveling
+  // cancel intentionally follows default US form "canceling" in current dataset
+}
+
+// Rare spelling exceptions (prevent wrong silent-e handling, etc.).
+var ING_SPELLING_OVERRIDES = {
+  singe: 'singeing',
+}
+
+export function ingForm(verb) {
+  if (!verb) return ''
+  if (verb.modal) return 'would be liking'
+  var base = String(verb.base || '')
+  var parts = base.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  if (Object.prototype.hasOwnProperty.call(ING_IRREGULARS, head)) return ING_IRREGULARS[head] + tail
+  if (Object.prototype.hasOwnProperty.call(ING_STRESS_DOUBLING_OVERRIDES, head)) return ING_STRESS_DOUBLING_OVERRIDES[head] + tail
+  if (Object.prototype.hasOwnProperty.call(ING_VARIANT_OVERRIDES, head)) return ING_VARIANT_OVERRIDES[head] + tail
+  if (Object.prototype.hasOwnProperty.call(ING_SPELLING_OVERRIDES, head)) return ING_SPELLING_OVERRIDES[head] + tail
+  if (/ie$/i.test(head)) return head.slice(0, -2) + 'ying' + tail
+  if (/[^e]e$/i.test(head) && !/ee$|oe$|ye$/i.test(head)) return head.slice(0, -1) + 'ing' + tail
+  if (/[aeiou]c$/i.test(head)) return head + 'king' + tail
+  if (/^[^aeiou]*[aeiou][^aeiouwxy]$/i.test(head)) return head + head.slice(-1) + 'ing' + tail
+  return head + 'ing' + tail
+}
+
+var PAST_IRREGULARS = {
+  be: 'was',
+  begin: 'began',
+  break: 'broke',
+  buy: 'bought',
+  do: 'did',
+  drink: 'drank',
+  drive: 'drove',
+  eat: 'ate',
+  fly: 'flew',
+  give: 'gave',
+  have: 'had',
+  know: 'knew',
+  leave: 'left',
+  make: 'made',
+  mean: 'meant',
+  meet: 'met',
+  read: 'read',
+  run: 'ran',
+  see: 'saw',
+  sell: 'sold',
+  send: 'sent',
+  sing: 'sang',
+  sleep: 'slept',
+  speak: 'spoke',
+  swim: 'swam',
+  teach: 'taught',
+  tell: 'told',
+  understand: 'understood',
+  write: 'wrote',
+}
+
+var PARTICIPLE_IRREGULARS = {
+  be: 'been',
+  begin: 'begun',
+  break: 'broken',
+  buy: 'bought',
+  do: 'done',
+  drink: 'drunk',
+  drive: 'driven',
+  eat: 'eaten',
+  fly: 'flown',
+  give: 'given',
+  have: 'had',
+  know: 'known',
+  leave: 'left',
+  make: 'made',
+  mean: 'meant',
+  meet: 'met',
+  read: 'read',
+  run: 'run',
+  see: 'seen',
+  sell: 'sold',
+  send: 'sent',
+  sing: 'sung',
+  sleep: 'slept',
+  speak: 'spoken',
+  swim: 'swum',
+  teach: 'taught',
+  tell: 'told',
+  understand: 'understood',
+  write: 'written',
+}
+
+// Doubling/variant that cannot be inferred from spelling alone (stress/dialect).
+var ED_STRESS_DOUBLING_OVERRIDES = {
+  prefer: 'preferred', // pre-FER
+  submit: 'submitted', // sub-MIT
+}
+
+// Dialect/legacy spelling choices kept explicit.
+var ED_VARIANT_OVERRIDES = {
+  travel: 'travelled', // UK spelling used by this dataset; US: traveled
+  // cancel follows US "canceled" in current dataset
+}
+
+function regularEdForm(verb) {
+  var base = String((verb && verb.base) || '')
+  var parts = base.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  if (Object.prototype.hasOwnProperty.call(ED_STRESS_DOUBLING_OVERRIDES, head)) return ED_STRESS_DOUBLING_OVERRIDES[head] + tail
+  if (Object.prototype.hasOwnProperty.call(ED_VARIANT_OVERRIDES, head)) return ED_VARIANT_OVERRIDES[head] + tail
+  if (/e$/i.test(head)) return head + 'd' + tail
+  if (/[^aeiou]y$/i.test(head)) return head.slice(0, -1) + 'ied' + tail
+  if (/[aeiou]c$/i.test(head)) return head + 'ked' + tail
+  if (/^[^aeiou]*[aeiou][^aeiouwxy]$/i.test(head)) return head + head.slice(-1) + 'ed' + tail
+  return head + 'ed' + tail
+}
+
+export function pastForm(verb) {
+  if (!verb) return ''
+  if (verb.modal) return 'would have liked'
+  var base = String(verb.base || '')
+  var parts = base.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  if (Object.prototype.hasOwnProperty.call(PAST_IRREGULARS, head)) return PAST_IRREGULARS[head] + tail
+  return regularEdForm(verb)
+}
+
+export function participleForm(verb) {
+  if (!verb) return ''
+  if (verb.modal) return 'would have liked'
+  var base = String(verb.base || '')
+  var parts = base.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  if (Object.prototype.hasOwnProperty.call(PARTICIPLE_IRREGULARS, head)) return PARTICIPLE_IRREGULARS[head] + tail
+  return regularEdForm(verb)
+}
+
 export function verbPhrase(tenseId, subject, verb) {
   if (verb && verb.modal) return 'would like'
   switch (tenseId) {
     case 'present_simple':
-      return isThirdSingular(subject) ? verb.third : verb.base
+      return isThirdSingular(subject) ? thirdPersonForm(verb) : verb.base
     case 'present_continuous':
-      return subject.bePresent + ' ' + verb.ing
+      return subject.bePresent + ' ' + ingForm(verb)
     case 'simple_past':
-      return verb.past
+      return pastForm(verb)
     case 'past_continuous':
-      return (subject.plural || subject.person === 2 ? 'were' : 'was') + ' ' + verb.ing
+      return (subject.plural || subject.person === 2 ? 'were' : 'was') + ' ' + ingForm(verb)
     case 'present_perfect':
-      return subject.have + ' ' + verb.participle
+      return subject.have + ' ' + participleForm(verb)
     case 'present_perfect_continuous':
-      return subject.have + ' been ' + verb.ing
+      return subject.have + ' been ' + ingForm(verb)
     case 'past_perfect':
-      return 'had ' + verb.participle
+      return 'had ' + participleForm(verb)
     case 'past_perfect_continuous':
-      return 'had been ' + verb.ing
+      return 'had been ' + ingForm(verb)
     case 'simple_future':
       return 'will ' + verb.base
     case 'future_continuous':
-      return 'will be ' + verb.ing
+      return 'will be ' + ingForm(verb)
     case 'future_perfect':
-      return 'will have ' + verb.participle
+      return 'will have ' + participleForm(verb)
     case 'future_perfect_continuous':
-      return 'will have been ' + verb.ing
+      return 'will have been ' + ingForm(verb)
     default:
       return 'will ' + verb.base
   }
@@ -702,7 +1033,7 @@ function isAuxWord(word) {
 // Pieces of the verb phrase with the mid adverb split out as its own piece,
 // so the chip row shows the time expression the same way end-position ones do.
 function midPieces(phrase, adv) {
-  if (!adv) return [phrase]
+  if (!adv) return { parts: [phrase], roles: ['verb'] }
   var words = String(phrase).split(' ')
   for (var i = 0; i < words.length; i++) {
     if (isAuxWord(words[i])) {
@@ -712,15 +1043,16 @@ function midPieces(phrase, adv) {
       // "am not studying" -> "am not currently studying", not "am currently not..."
       if (words[at] && words[at].toLowerCase() === 'not') at++
       var out = []
+      var roles = []
       var before = words.slice(0, at).join(' ')
       var after = words.slice(at).join(' ')
-      if (before) out.push(before)
-      out.push(adv)
-      if (after) out.push(after)
-      return out
+      if (before) { out.push(before); roles.push('auxiliary') }
+      out.push(adv); roles.push('time expression')
+      if (after) { out.push(after); roles.push('verb') }
+      return { parts: out, roles: roles }
     }
   }
-  return [adv, phrase]
+  return { parts: [adv, phrase], roles: ['time expression', 'verb'] }
 }
 
 export function resolveDurationOrder(time, tenseId, durationId, durationCategoryId, durationText) {
@@ -758,6 +1090,7 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
   var middle = verbPhrase(tenseId, subject, verb);
   var infSuffix = infinitiveVerb ? ' to ' + infinitiveVerb.base : ''
   var infPieces = infinitiveVerb ? ['to', infinitiveVerb.base] : []
+  var infRoles = infinitiveVerb ? ['to', 'infinitive verb'] : []
   var resolvedTimeText = ''
   if (time) {
     resolvedTimeText = timeText || (Array.isArray(time.text) ? time.text[0] : time.text) || ''
@@ -791,18 +1124,32 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
   }
 
   var tailParts = []
+  var tailRoles = []
   if (useAfter && resolvedDuration && endText) {
     tailParts = [endText, resolvedDuration]
+    tailRoles = ['time expression', 'duration']
   } else {
-    if (resolvedDuration) tailParts.push(resolvedDuration)
-    if (endText) tailParts.push(endText)
+    if (resolvedDuration) { tailParts.push(resolvedDuration); tailRoles.push('duration') }
+    if (endText) { tailParts.push(endText); tailRoles.push('time expression') }
   }
   var tailText = tailParts.length ? ' ' + tailParts.join(' ') : ''
   var text = "";
   var parts = [];
+  var roles = [];
 
   function withComplement(base) {
     return complement ? base + " " + complement : base;
+  }
+
+  function pushPart(part, role) {
+    parts.push(part)
+    roles.push(role)
+  }
+  function pushParts(list, roleList) {
+    for (var pi = 0; pi < list.length; pi++) {
+      parts.push(list[pi])
+      roles.push(roleList[pi])
+    }
   }
 
   if (polarity === "negative") {
@@ -811,54 +1158,59 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
     } else if (tenseId === "present_simple") {
       middle = (isThirdSingular(subject) ? "doesn't" : "don't") + " " + verb.base;
     } else if (tenseId === "present_continuous") {
-      middle = subject.bePresent + " not " + verb.ing;
+      middle = subject.bePresent + " not " + ingForm(verb);
     } else if (tenseId === "simple_past") {
       middle = "didn't " + verb.base;
     } else if (tenseId === "past_continuous") {
-      middle = (subject.plural || subject.person === 2 ? "were" : "was") + " not " + verb.ing;
+      middle = (subject.plural || subject.person === 2 ? "were" : "was") + " not " + ingForm(verb);
     } else if (tenseId === "present_perfect") {
-      middle = (isThirdSingular(subject) ? "hasn't" : "haven't") + " " + verb.participle;
+      middle = (isThirdSingular(subject) ? "hasn't" : "haven't") + " " + participleForm(verb);
     } else if (tenseId === "present_perfect_continuous") {
-      middle = (isThirdSingular(subject) ? "hasn't" : "haven't") + " been " + verb.ing;
+      middle = (isThirdSingular(subject) ? "hasn't" : "haven't") + " been " + ingForm(verb);
     } else if (tenseId === "past_perfect") {
-      middle = "hadn't " + verb.participle;
+      middle = "hadn't " + participleForm(verb);
     } else if (tenseId === "past_perfect_continuous") {
-      middle = "hadn't been " + verb.ing;
+      middle = "hadn't been " + ingForm(verb);
     } else {
       middle = middle.replace("will", "won't");
     }
     var negMid = midPieces(middle, midTime);
-    middle = negMid.join(' ');
+    middle = negMid.parts.join(' ');
     text = subject.text + " " + withComplement(middle + infSuffix) + tailText + ".";
-    parts = [subject.text].concat(negMid).concat(infPieces);
-    if (complement) parts.push(complement);
-    parts = parts.concat(tailParts);
+    pushPart(subject.text, 'subject')
+    pushParts(negMid.parts, negMid.roles)
+    pushParts(infPieces, infRoles)
+    if (complement) pushPart(complement, 'complement')
+    pushParts(tailParts, tailRoles)
   } else if (polarity === "question") {
     let qSubject = subject.text != 'I' ? subject.text.toLowerCase() : 'I';
     if (verb && verb.modal) {
       text = "Would " + qSubject + (midTime ? " " + midTime : "") + " like" + infSuffix + (complement ? " " + complement : "") + tailText + "?";
-      parts = ["Would", subject.text];
-      if (midTime) parts.push(midTime);
-      parts.push("like");
-      parts = parts.concat(infPieces);
-      if (complement) parts.push(complement);
-      parts = parts.concat(tailParts);
+      pushPart("Would", 'auxiliary')
+      pushPart(qSubject, 'subject')
+      if (midTime) pushPart(midTime, 'time expression')
+      pushPart("like", 'verb')
+      pushParts(infPieces, infRoles)
+      if (complement) pushPart(complement, 'complement')
+      pushParts(tailParts, tailRoles)
     } else if (tenseId === "present_simple") {
       text = (isThirdSingular(subject) ? "Does" : "Do") + " " + qSubject + (midTime ? " " + midTime : "") + " " + verb.base + infSuffix + (complement ? " " + complement : "") + tailText + "?";
-      parts = [isThirdSingular(subject) ? "Does" : "Do", qSubject];
-      if (midTime) parts.push(midTime);
-      parts.push(verb.base);
-      parts = parts.concat(infPieces);
-      if (complement) parts.push(complement);
-      parts = parts.concat(tailParts);
+      pushPart(isThirdSingular(subject) ? "Does" : "Do", 'auxiliary')
+      pushPart(qSubject, 'subject')
+      if (midTime) pushPart(midTime, 'time expression')
+      pushPart(verb.base, 'verb')
+      pushParts(infPieces, infRoles)
+      if (complement) pushPart(complement, 'complement')
+      pushParts(tailParts, tailRoles)
     } else if (tenseId === "simple_past") {
       text = "Did " + qSubject + (midTime ? " " + midTime : "") + " " + verb.base + infSuffix + (complement ? " " + complement : "") + tailText + "?";
-      parts = ["Did", qSubject];
-      if (midTime) parts.push(midTime);
-      parts.push(verb.base);
-      parts = parts.concat(infPieces);
-      if (complement) parts.push(complement);
-      parts = parts.concat(tailParts);
+      pushPart("Did", 'auxiliary')
+      pushPart(qSubject, 'subject')
+      if (midTime) pushPart(midTime, 'time expression')
+      pushPart(verb.base, 'verb')
+      pushParts(infPieces, infRoles)
+      if (complement) pushPart(complement, 'complement')
+      pushParts(tailParts, tailRoles)
     } else {
       // Invert the first auxiliary of the verb phrase for every other tense.
       var qWords = middle.split(" ");
@@ -866,40 +1218,44 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
       var qRest = qWords.slice(1).join(" ");
       var qAuxCap = qAux.charAt(0).toUpperCase() + qAux.slice(1);
       text = qAuxCap + " " + qSubject + (midTime ? " " + midTime : "") + (qRest ? " " + qRest : "") + infSuffix + (complement ? " " + complement : "") + tailText + "?";
-      parts = [qAuxCap, qSubject];
-      if (midTime) parts.push(midTime);
-      if (qRest) parts.push(qRest);
-      if (infPieces.length) parts = parts.concat(infPieces);
-      if (complement) parts.push(complement);
-      parts = parts.concat(tailParts);
+      pushPart(qAuxCap, 'auxiliary')
+      pushPart(qSubject, 'subject')
+      if (midTime) pushPart(midTime, 'time expression')
+      if (qRest) pushPart(qRest, 'verb')
+      if (infPieces.length) pushParts(infPieces, infRoles)
+      if (complement) pushPart(complement, 'complement')
+      pushParts(tailParts, tailRoles)
     }
     middle = parts.join(" ");
   } else if (polarity === "question_negative") {
     let qSubject = subject.text != 'I' ? subject.text.toLowerCase() : 'I';
     if (verb && verb.modal) {
       text = "Wouldn't " + qSubject + (midTime ? " " + midTime : "") + " like" + infSuffix + (complement ? " " + complement : "") + tailText + "?";
-      parts = ["Wouldn't", subject.text];
-      if (midTime) parts.push(midTime);
-      parts.push("like");
-      parts = parts.concat(infPieces);
-      if (complement) parts.push(complement);
-      parts = parts.concat(tailParts);
+      pushPart("Wouldn't", 'auxiliary')
+      pushPart(qSubject, 'subject')
+      if (midTime) pushPart(midTime, 'time expression')
+      pushPart("like", 'verb')
+      pushParts(infPieces, infRoles)
+      if (complement) pushPart(complement, 'complement')
+      pushParts(tailParts, tailRoles)
     } else if (tenseId === "present_simple") {
       text = (isThirdSingular(subject) ? "Doesn't" : "Don't") + " " + qSubject + (midTime ? " " + midTime : "") + " " + verb.base + infSuffix + (complement ? " " + complement : "") + tailText + "?";
-      parts = [isThirdSingular(subject) ? "Doesn't" : "Don't", qSubject];
-      if (midTime) parts.push(midTime);
-      parts.push(verb.base);
-      parts = parts.concat(infPieces);
-      if (complement) parts.push(complement);
-      parts = parts.concat(tailParts);
+      pushPart(isThirdSingular(subject) ? "Doesn't" : "Don't", 'auxiliary')
+      pushPart(qSubject, 'subject')
+      if (midTime) pushPart(midTime, 'time expression')
+      pushPart(verb.base, 'verb')
+      pushParts(infPieces, infRoles)
+      if (complement) pushPart(complement, 'complement')
+      pushParts(tailParts, tailRoles)
     } else if (tenseId === "simple_past") {
       text = "Didn't " + qSubject + (midTime ? " " + midTime : "") + " " + verb.base + infSuffix + (complement ? " " + complement : "") + tailText + "?";
-      parts = ["Didn't", qSubject];
-      if (midTime) parts.push(midTime);
-      parts.push(verb.base);
-      parts = parts.concat(infPieces);
-      if (complement) parts.push(complement);
-      parts = parts.concat(tailParts);
+      pushPart("Didn't", 'auxiliary')
+      pushPart(qSubject, 'subject')
+      if (midTime) pushPart(midTime, 'time expression')
+      pushPart(verb.base, 'verb')
+      pushParts(infPieces, infRoles)
+      if (complement) pushPart(complement, 'complement')
+      pushParts(tailParts, tailRoles)
     } else {
       var nWords = middle.split(" ");
       var nAux = nWords[0];
@@ -908,27 +1264,37 @@ export function buildSentence(tenseId, subject, verb, time, polarity, complement
       var nNegCap = nNeg.charAt(0).toUpperCase() + nNeg.slice(1);
       var nSubject = subject.text != 'I' ? subject.text.toLowerCase() : 'I';
       text = nNegCap + " " + nSubject + (midTime ? " " + midTime : "") + (nRest ? " " + nRest : "") + infSuffix + (complement ? " " + complement : "") + tailText + "?";
-      parts = [nNegCap, nSubject];
-      if (midTime) parts.push(midTime);
-      if (nRest) parts.push(nRest);
-      if (infPieces.length) parts = parts.concat(infPieces);
-      if (complement) parts.push(complement);
-      parts = parts.concat(tailParts);
+      pushPart(nNegCap, 'auxiliary')
+      pushPart(nSubject, 'subject')
+      if (midTime) pushPart(midTime, 'time expression')
+      if (nRest) pushPart(nRest, 'verb')
+      if (infPieces.length) pushParts(infPieces, infRoles)
+      if (complement) pushPart(complement, 'complement')
+      pushParts(tailParts, tailRoles)
     }
     middle = parts.join(" ");
   } else {
     var posMid = midPieces(middle, midTime);
-    middle = posMid.join(' ');
+    middle = posMid.parts.join(' ');
     text = subject.text + " " + withComplement(middle + infSuffix) + tailText + ".";
-    parts = [subject.text].concat(posMid).concat(infPieces);
-    if (complement) parts.push(complement);
-    parts = parts.concat(tailParts);
+    pushPart(subject.text, 'subject')
+    pushParts(posMid.parts, posMid.roles)
+    pushParts(infPieces, infRoles)
+    if (complement) pushPart(complement, 'complement')
+    pushParts(tailParts, tailRoles)
   }
 
   return {
     middle: middle,
     complement: complement,
     parts: parts.length ? parts : [subject.text, middle].concat(tailParts),
+    roles: roles.length ? roles : (function () {
+      var fallbackRoles = ['subject', 'verb']
+      for (var fr = 0; fr < tailParts.length; fr++) {
+        fallbackRoles.push(tailRoles[fr] || 'time expression')
+      }
+      return fallbackRoles
+    }()),
     text: text || (subject.text + " " + middle + tailText + "."),
   };
 }
@@ -1056,6 +1422,7 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
     }
     // Allowed combination check: verb must be in time's allowedVerbs (if any)
     // and not in excludedVerbs for this tense.
+    var timeRuleVerb = infinitiveVerb || verb
     var allowedList = null
     if (time.allowedVerbs) {
       var g = time.allowedVerbs.global
@@ -1073,8 +1440,8 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
     }
     var excluded = time.excludedVerbs ? time.excludedVerbs[tenseId] : null
     var verbAllowed = true
-    if (Array.isArray(allowedList) && allowedList.length && allowedList.indexOf(verb.id) === -1) verbAllowed = false
-    if (Array.isArray(excluded) && excluded.length && excluded.indexOf(verb.id) !== -1) verbAllowed = false
+    if (Array.isArray(allowedList) && allowedList.length && allowedList.indexOf(timeRuleVerb.id) === -1) verbAllowed = false
+    if (Array.isArray(excluded) && excluded.length && excluded.indexOf(timeRuleVerb.id) !== -1) verbAllowed = false
     if (!verbAllowed) {
       natural = false
       naturalMessage = 'This verb is not allowed with this time expression. Allowed verbs: ' + (Array.isArray(allowedList) && allowedList.length ? allowedList.join(', ') : 'see time expression rules') + '. ' + (time.note || '')
@@ -1084,12 +1451,29 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
     naturalMessage = 'No time expression selected.'
   }
 
+  // Duration naturalness: verb-level exclusion is the first block.
+  if (durationObj) {
+    var durationVerb = infinitiveVerb || verb
+    if (durationVerb && durationVerb.excludeDuration === true) {
+      natural = false
+      naturalMessage = 'This verb does not allow a duration.'
+    }
+  }
+
   // Duration naturalness: the selected tense must be in the duration's
   // allowedTenses list for the combination to sound natural.
   if (durationObj && Array.isArray(durationObj.allowedTenses) && durationObj.allowedTenses.length) {
     if (durationObj.allowedTenses.indexOf(tenseId) === -1) {
       natural = false
       naturalMessage = 'This is understandable, but not the most natural pairing. ' + (durationObj.note || '')
+    }
+  }
+
+  if (durationObj && time) {
+    var durationRuleVerb = infinitiveVerb || verb
+    if (!isDurationCompatibleWithTime(time, tenseId, durationObj.id, durationObj.categoryId || durationObj.category || null, durationRuleVerb ? durationRuleVerb.id : null)) {
+      natural = false
+      naturalMessage = 'This duration is not compatible with this time expression.'
     }
   }
 
@@ -1143,7 +1527,7 @@ function buildAiPrompt(tense, built, userSentence, grammatical, natural, natural
   ].join('\n')
 }
 
-export function randomCombination(tenseId) {
+export function randomCombination(tenseId, selectedVerbLevels) {
   var tense = getTense(tenseId) || tenses[0]
   var allowedTensesTimes = timeExpressions.filter(function (item) {
     return item.allowedTenses.indexOf(tense.id) !== -1
@@ -1153,17 +1537,26 @@ export function randomCombination(tenseId) {
   })
   var times = allowedTensesTimes.length ? allowedTensesTimes : (usableTimes.length ? usableTimes : timeExpressions)
   var verbsWithoutRead = verbs.filter(function (item) {
-    return item.id !== 'read'
+    return item.id !== 'read' && isVerbLevelAllowed(item, selectedVerbLevels)
   })
+  if (!verbsWithoutRead.length) {
+    verbsWithoutRead = verbs.filter(function (item) { return item.id !== 'read' })
+  }
 
   var complementPool = complements.filter(function (item) { return item.id !== 'none' })
   function randomComplementId() {
+    if (!complementPool.length) return 'none'
     var category = complementPool[Math.floor(Math.random() * complementPool.length)]
     if (Array.isArray(category.value) && category.value.length) {
       var value = category.value[Math.floor(Math.random() * category.value.length)]
-      if (category.applyArticle) {
-        var autoArt = articleFor(value)
-        return complementValueId(category.id, value) + '__' + autoArt
+      if (category.applyArticle || category.applyPlural) {
+        var options = []
+        if (category.applyArticle) options.push(articleFor(value))
+        if (category.applyPlural) options.push('')
+        if (options.length) {
+          var pick = options[Math.floor(Math.random() * options.length)]
+          return complementValueId(category.id, value) + '__' + (pick ? pick : 'plural')
+        }
       }
       var articleOptions = Array.isArray(category.articles) ? category.articles.slice() : []
       if (category.possessive) articleOptions.push('possessive')
@@ -1178,14 +1571,26 @@ export function randomCombination(tenseId) {
   }
   var chosenTime = Math.random() < 0.3 ? null : times[Math.floor(Math.random() * times.length)]
   var chosenTimeText = chosenTime ? (Array.isArray(chosenTime.text) ? chosenTime.text[Math.floor(Math.random() * chosenTime.text.length)] : chosenTime.text) : ''
-  var chosenVerb = verbsWithoutRead[Math.floor(Math.random() * verbsWithoutRead.length)]
+  var chosenSubject = subjects[Math.floor(Math.random() * subjects.length)]
+  var compatibleVerbs = verbsWithoutRead.filter(function (item) { return isVerbCompatibleWithSubject(item, chosenSubject.id) })
+  if (!compatibleVerbs.length) compatibleVerbs = verbsWithoutRead
+  var chosenVerb = compatibleVerbs[Math.floor(Math.random() * compatibleVerbs.length)]
   var chosenInfinitive = null
   if (chosenVerb.takesInfinitive) {
-    var ivPool = verbs.filter(function (item) { return item.id !== 'read' })
+    var excludedInfinitives = (chosenVerb && chosenVerb.infinitiveExcluded) || []
+    var ivPool = verbs.filter(function (item) {
+      return !item.noInfinitive && excludedInfinitives.indexOf(item.id) === -1 && item.id !== 'read' && isVerbCompatibleWithSubject(item, chosenSubject.id) && isVerbLevelAllowed(item, selectedVerbLevels)
+    })
+    if (!ivPool.length) ivPool = verbs.filter(function (item) {
+      return !item.noInfinitive && excludedInfinitives.indexOf(item.id) === -1 && item.id !== 'read' && isVerbCompatibleWithSubject(item, chosenSubject.id)
+    })
+    if (!ivPool.length) ivPool = verbs.filter(function (item) {
+      return !item.noInfinitive && excludedInfinitives.indexOf(item.id) === -1 && item.id !== 'read'
+    })
     chosenInfinitive = ivPool[Math.floor(Math.random() * ivPool.length)].id
   }
   return {
-    subjectId: subjects[Math.floor(Math.random() * subjects.length)].id,
+    subjectId: chosenSubject.id,
     verbId: chosenVerb.id,
     timeId: chosenTime ? chosenTime.id : null,
     timeText: chosenTimeText,

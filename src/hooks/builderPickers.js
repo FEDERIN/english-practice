@@ -1,4 +1,5 @@
 import { VERB_CAP, TIME_CAP, COMPLEMENT_CAP, DURATION_CAP } from '../data/pickerCaps.js'
+import { thirdPersonForm, ingForm } from '../data/sentenceBuilder.js'
 
 export function keepSelectedVisible(arr, selectedId, cap) {
   if (!selectedId || selectedId === 'none') return
@@ -30,7 +31,11 @@ export function shuffleVerbs(list, selectedId) {
   var finalSeen = {}
   var final = []
   for (var f = 0; f < arr.length && final.length < VERB_CAP; f++) {
-    if (!finalSeen[arr[f].id]) { finalSeen[arr[f].id] = true; final.push(arr[f]) }
+    if (!finalSeen[arr[f].id]) {
+      finalSeen[arr[f].id] = true
+      var item = arr[f]
+      final.push(Object.assign({}, item, { third: thirdPersonForm(item), ing: ingForm(item) }))
+    }
   }
   return final
 }

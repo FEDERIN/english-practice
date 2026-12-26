@@ -33,6 +33,22 @@ export function requiresComplementFor(time, tenseId, verbId) {
   return false
 }
 
+export function isTimeCompatibleWithPolarity(time, tenseId, polarity) {
+  var rules = getExpressionRules(time)
+  if (!rules || !polarity) return true
+  function allowedBy(block) {
+    if (!block || !block.polarity) return null
+    if (!Array.isArray(block.polarity) || block.polarity.length === 0) return null
+    return block.polarity.indexOf(polarity) !== -1
+  }
+  var tenseBlock = tenseId ? rules[tenseId] : null
+  var tenseAllowed = allowedBy(tenseBlock)
+  if (tenseAllowed !== null) return tenseAllowed
+  var globalAllowed = allowedBy(rules.global)
+  if (globalAllowed !== null) return globalAllowed
+  return true
+}
+
 function isDurationBlockedByRule(rulesBlock, durationId, durationCategoryId, verbId) {
   if (!rulesBlock) return false
   if (!ruleAppliesToVerb(rulesBlock, verbId)) return false
@@ -46,18 +62,31 @@ function isDurationBlockedByRule(rulesBlock, durationId, durationCategoryId, ver
   }
 
   if (compatible && typeof compatible === 'object') {
-    var allowedCategories = null
-    if (compatible.categoriesVerb && verbId && Object.prototype.hasOwnProperty.call(compatible.categoriesVerb, verbId)) {
-      allowedCategories = compatible.categoriesVerb[verbId]
-    } else if (Array.isArray(compatible.categories)) {
-      allowedCategories = compatible.categories
-    }
-    if (Array.isArray(allowedCategories)) {
-      if (allowedCategories.length === 0) {
-        return hasSpecificDuration || durationId === undefined || durationId === null
+    var hasIdsVerb = compatible.idsVerb && verbId && Object.prototype.hasOwnProperty.call(compatible.idsVerb, verbId)
+    if (hasIdsVerb) {
+      var allowedIds = compatible.idsVerb[verbId]
+      if (Array.isArray(allowedIds)) {
+        if (allowedIds.length === 0) {
+          return hasSpecificDuration || durationId === undefined || durationId === null
+        }
+        if (hasSpecificDuration) {
+          if (allowedIds.indexOf(durationId) === -1) return true
+        }
       }
-      if (durationCategoryId && hasSpecificDuration) {
-        if (allowedCategories.indexOf(durationCategoryId) === -1) return true
+    } else {
+      var allowedCategories = null
+      if (compatible.categoriesVerb && verbId && Object.prototype.hasOwnProperty.call(compatible.categoriesVerb, verbId)) {
+        allowedCategories = compatible.categoriesVerb[verbId]
+      } else if (Array.isArray(compatible.categories)) {
+        allowedCategories = compatible.categories
+      }
+      if (Array.isArray(allowedCategories)) {
+        if (allowedCategories.length === 0) {
+          return hasSpecificDuration || durationId === undefined || durationId === null
+        }
+        if (durationCategoryId && hasSpecificDuration) {
+          if (allowedCategories.indexOf(durationCategoryId) === -1) return true
+        }
       }
     }
   }
@@ -149,12 +178,38 @@ export function isDurationTimeReferenceSatisfied(duration, tenseId, timeId) {
   return !!(timeId && timeId !== 'none')
 }
 
-export function pickTimeForDurationRequirement(availableTimes, allTimesForTense, tenseId, durationId, durationCategoryId, verbId, complement) {
+function timeAllowsVerbForTense(time, tenseId, verbId) {
+  if (!time || !verbId) return true
+  if (time.allowedVerbs) {
+    var g = time.allowedVerbs.global
+    var tv = time.allowedVerbs[tenseId]
+    if (Array.isArray(g) || Array.isArray(tv)) {
+      var merged = []
+      if (Array.isArray(g)) merged = merged.concat(g)
+      if (Array.isArray(tv)) merged = merged.concat(tv)
+      var seen = {}
+      var allowed = []
+      for (var i = 0; i < merged.length; i++) {
+        if (!seen[merged[i]]) { seen[merged[i]] = true; allowed.push(merged[i]) }
+      }
+      if (allowed.length && allowed.indexOf(verbId) === -1) return false
+    }
+  }
+  var excluded = time.excludedVerbs ? time.excludedVerbs[tenseId] : null
+  if (Array.isArray(excluded) && excluded.length && excluded.indexOf(verbId) !== -1) return false
+  return true
+}
+
+export function pickTimeForDurationRequirement(availableTimes, allTimesForTense, tenseId, durationId, durationCategoryId, verbId, complement, polarity) {
   function isOk(t) {
     if (!t) return false
     if (tenseId && Array.isArray(t.allowedTenses) && t.allowedTenses.indexOf(tenseId) === -1) return false
+    if (verbId && !timeAllowsVerbForTense(t, tenseId, verbId)) return false
     if (complement && !isTimeCompatibleWithComplement(complement, t)) return false
+    if (complement && isTimeBlockedByVerbComplementRule(complement, verbId, t)) return false
+    if (complement && isTimeBlockedByValueComplementRule(complement, t)) return false
     if (!isDurationCompatibleWithTime(t, tenseId, durationId, durationCategoryId, verbId)) return false
+    if (polarity && !isTimeCompatibleWithPolarity(t, tenseId, polarity)) return false
     return true
   }
   var available = availableTimes || []
@@ -166,6 +221,57 @@ export function pickTimeForDurationRequirement(availableTimes, allTimesForTense,
     if (isOk(all[j])) return all[j]
   }
   return null
+}
+
+export function getVerbComplementRule(complement, verbId) {
+  if (!complement || !verbId) return null
+  var rules = complement.verbRules
+  if (!rules || typeof rules !== 'object') return null
+  var rule = rules[verbId]
+  return rule && typeof rule === 'object' ? rule : null
+}
+
+function isBlockedByRule(rule, itemId, categoryId) {
+  if (rule === true) return true
+  if (!rule || rule === false) return false
+  if (typeof rule !== 'object') return false
+  if (Array.isArray(rule.blockIds) && itemId && rule.blockIds.indexOf(itemId) !== -1) return true
+  if (Array.isArray(rule.allowCategories)) {
+    if (!categoryId || rule.allowCategories.indexOf(categoryId) === -1) return true
+    return false
+  }
+  if (Array.isArray(rule.blockCategories) && categoryId && rule.blockCategories.indexOf(categoryId) !== -1) return true
+  return false
+}
+
+export function isTimeBlockedByVerbComplementRule(complement, verbId, time) {
+  var rule = getVerbComplementRule(complement, verbId)
+  if (!rule) return false
+  return isBlockedByRule(rule.timeExpression, time ? time.id : null, time ? (time.categoryId || null) : null)
+}
+
+export function isDurationBlockedByVerbComplementRule(complement, verbId, duration) {
+  var rule = getVerbComplementRule(complement, verbId)
+  if (!rule) return false
+  return isBlockedByRule(rule.duration, duration ? duration.id : null, duration ? (duration.categoryId || duration.category || null) : null)
+}
+
+export function getValueComplementRule(complement, scope) {
+  if (!complement || !complement.valueRules) return null
+  var rule = complement.valueRules[scope]
+  return rule && typeof rule === 'object' ? rule : null
+}
+
+export function isTimeBlockedByValueComplementRule(complement, time) {
+  var rule = getValueComplementRule(complement, 'timeExpression')
+  if (!rule) return false
+  return isBlockedByRule(rule, time ? time.id : null, time ? (time.categoryId || null) : null)
+}
+
+export function isDurationBlockedByValueComplementRule(complement, duration) {
+  var rule = getValueComplementRule(complement, 'duration')
+  if (!rule) return false
+  return isBlockedByRule(rule, duration ? duration.id : null, duration ? (duration.categoryId || duration.category || null) : null)
 }
 
 function getComplementArticleRule(complement) {
@@ -222,11 +328,12 @@ export function isDurationCompatibleWithComplement(complement, duration) {
   if (specific === true) return true
   if (typeof specific !== 'object') return false
 
-  var hasDurationRule = (Array.isArray(specific.durationIds) && specific.durationIds.length)
+  var blockAllDurations = specific.allDurations === true || specific.durationIds === true || specific.durationCategoryIds === true
+  var hasDurationRule = blockAllDurations
+    || (Array.isArray(specific.durationIds) && specific.durationIds.length)
     || (Array.isArray(specific.durationCategoryIds) && specific.durationCategoryIds.length)
-    || specific.allDurations === true
   if (!hasDurationRule) return true
-  if (specific.allDurations === true) return false
+  if (blockAllDurations) return false
   if (!duration) return true
   if (Array.isArray(specific.durationIds) && specific.durationIds.length) {
     if (duration.id && specific.durationIds.indexOf(duration.id) !== -1) return false

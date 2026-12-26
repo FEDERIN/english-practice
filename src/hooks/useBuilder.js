@@ -7,25 +7,47 @@ import {
   complements,
   buildSentence,
   resolveDurationOrder,
+  loadComplementsForVerb,
+  loadComplementByBaseId,
+  VERB_LEVELS,
 } from '../data/sentenceBuilder.js'
 import { shuffleVerbs, shuffleTimes, shuffleComplements, shuffleDurations } from './builderPickers.js'
 import { deriveBuilderState, sameCombination } from './builderDerived.js'
 import { useBuilderState } from './useBuilderState.js'
 import { useBuilderPickers } from './useBuilderPickers.js'
 import { useBuilderActions } from './useBuilderActions.js'
-import { useEffect } from 'react'
+import { isTimeCompatibleWithPolarity } from './builderRules.js'
+import { useEffect, useState } from 'react'
 
 export function useBuilder() {
   var state = useBuilderState()
-  var derived = deriveBuilderState({ tenseId: state.tenseId, combination: state.combination })
+  var derived = deriveBuilderState({ tenseId: state.tenseId, combination: state.combination, polarity: state.polarity, selectedVerbLevels: state.selectedVerbLevels })
+  var [complementLoadTick, setComplementLoadTick] = useState(0)
+  var activeCombination = derived.combination
 
   useEffect(function () {
     if (!sameCombination(state.combination, derived.combination)) {
       state.setCombination(derived.combination)
     }
-  }, [state.tenseId, state.combination])
+  }, [state.tenseId, state.combination, state.polarity])
 
-  var activeCombination = derived.combination
+  useEffect(function () {
+    var verbId = derived.complementVerb && derived.complementVerb.id
+    if (!verbId) return
+    var cancelled = false
+    var p = Promise.resolve(loadComplementsForVerb(verbId))
+    var selectedComplementId = activeCombination && activeCombination.complementId
+    if (selectedComplementId && selectedComplementId !== 'none') {
+      var baseId = String(selectedComplementId).split('__')[0]
+      p = p.then(function () { return loadComplementByBaseId(baseId) })
+    }
+    p.then(function () {
+      if (!cancelled) setComplementLoadTick(function (n) { return n + 1 })
+    }).catch(function () {
+      if (!cancelled) setComplementLoadTick(function (n) { return n + 1 })
+    })
+    return function () { cancelled = true }
+  }, [derived.complementVerb && derived.complementVerb.id, activeCombination && activeCombination.complementId])
 
   var pickers = useBuilderPickers({
     tenseId: state.tenseId,
@@ -42,8 +64,10 @@ export function useBuilder() {
     activeCombination: activeCombination,
     selectedTimeText: derived.selectedTimeText,
     availableVerbs: derived.availableVerbs,
+    availableInfinitiveVerbs: derived.availableInfinitiveVerbs,
     availableComplements: derived.availableComplements,
     polarity: state.polarity,
+    selectedVerbLevels: state.selectedVerbLevels,
     generatedBatch: state.generatedBatch,
     setTenseId: state.setTenseId,
     setCombination: state.setCombination,
@@ -64,6 +88,27 @@ export function useBuilder() {
 
   function setPolarity(next) {
     state.setPolarity(next)
+    state.setGeneratedBatch(null)
+    var currentTime = derived.time
+    if (currentTime && !isTimeCompatibleWithPolarity(currentTime, state.tenseId, next)) {
+      state.setRuleNotice('This time expression is not compatible with the selected polarity, so the time was cleared.')
+    } else {
+      state.setRuleNotice('')
+    }
+  }
+
+  function toggleVerbLevel(level) {
+    state.setSelectedVerbLevels(function (prev) {
+      var has = prev.indexOf(level) !== -1
+      var next = has ? prev.filter(function (l) { return l !== level }) : prev.concat([level])
+      var ordered = VERB_LEVELS.filter(function (l) { return next.indexOf(l) !== -1 })
+      return ordered.length ? ordered : prev
+    })
+    state.setGeneratedBatch(null)
+  }
+
+  function setAllVerbLevels(selected) {
+    state.setSelectedVerbLevels(selected ? VERB_LEVELS.slice() : ['A1'])
     state.setGeneratedBatch(null)
   }
 
@@ -93,6 +138,7 @@ export function useBuilder() {
     tenseId: state.tenseId, setTenseId: state.setTenseId,
     polarity: state.polarity, setPolarity: setPolarity,
     combination: activeCombination, setCombination: state.setCombination,
+    selectedVerbLevels: state.selectedVerbLevels, setSelectedVerbLevels: state.setSelectedVerbLevels,
     piecesCopied: state.piecesCopied, setPiecesCopied: state.setPiecesCopied,
     isPlaying: state.isPlaying, setIsPlaying: state.setIsPlaying,
     ruleNotice: state.ruleNotice, setRuleNotice: state.setRuleNotice,
@@ -128,8 +174,10 @@ export function useBuilder() {
     availableInfinitiveVerbs: derived.availableInfinitiveVerbs,
     availableTimes: derived.availableTimes,
     availableDurations: derived.availableDurations,
+    availableSubjects: derived.availableSubjects,
     compatibleDurationIds: derived.compatibleDurationIds,
     compatibleTimeIds: derived.compatibleTimeIds,
+    timeRequired: derived.timeRequired,
     built: built,
     isQuestion: isQuestion,
     piecesText: piecesText,
@@ -147,6 +195,8 @@ export function useBuilder() {
     generateBatch: actions.generateBatch,
     downloadGeneratedTxt: actions.downloadGeneratedTxt,
     downloadGeneratedJson: actions.downloadGeneratedJson,
+    toggleVerbLevel: toggleVerbLevel,
+    setAllVerbLevels: setAllVerbLevels,
   }
 
   return {
@@ -159,6 +209,7 @@ export function useBuilder() {
     tenseId: state.tenseId, setTenseId: state.setTenseId,
     polarity: state.polarity, setPolarity: setPolarity,
     combination: activeCombination, setCombination: state.setCombination,
+    selectedVerbLevels: state.selectedVerbLevels, setSelectedVerbLevels: state.setSelectedVerbLevels,
     piecesCopied: state.piecesCopied, setPiecesCopied: state.setPiecesCopied,
     isPlaying: state.isPlaying, setIsPlaying: state.setIsPlaying,
     ruleNotice: state.ruleNotice, setRuleNotice: state.setRuleNotice,
@@ -188,8 +239,10 @@ export function useBuilder() {
     availableInfinitiveVerbs: derived.availableInfinitiveVerbs,
     availableTimes: derived.availableTimes,
     availableDurations: derived.availableDurations,
+    availableSubjects: derived.availableSubjects,
     compatibleDurationIds: derived.compatibleDurationIds,
     compatibleTimeIds: derived.compatibleTimeIds,
+    timeRequired: derived.timeRequired,
     built: built,
     isQuestion: isQuestion,
     piecesText: piecesText,
@@ -203,10 +256,12 @@ export function useBuilder() {
     generateBatch: actions.generateBatch,
     downloadGeneratedTxt: actions.downloadGeneratedTxt,
     downloadGeneratedJson: actions.downloadGeneratedJson,
+    toggleVerbLevel: toggleVerbLevel,
+    setAllVerbLevels: setAllVerbLevels,
     // shuffles
     shuffleVerbs, shuffleTimes, shuffleComplements, shuffleDurations,
     // data
-    subjects, verbs, timeExpressions, tenses, complements, durationsList,
+    subjects, verbs, timeExpressions, tenses, complements, durationsList, VERB_LEVELS,
     continuousTenses: derived.continuousTenses,
   }
 }

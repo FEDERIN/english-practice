@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { randomCombination } from '../data/sentenceBuilder.js'
+import { randomCombination, VERB_LEVELS } from '../data/sentenceBuilder.js'
 
 function createInitialCombination(tenseId) {
   var combo = randomCombination(tenseId)
@@ -16,6 +16,9 @@ export function useBuilderState() {
   var [combination, setCombination] = useState(function () {
     return createInitialCombination('future_continuous')
   })
+  var [selectedVerbLevels, setSelectedVerbLevels] = useState(function () {
+    return VERB_LEVELS.slice()
+  })
   var [piecesCopied, setPiecesCopied] = useState(false)
   var [isPlaying, setIsPlaying] = useState(false)
   var [ruleNotice, setRuleNotice] = useState('')
@@ -25,6 +28,7 @@ export function useBuilderState() {
     tenseId, setTenseId,
     polarity, setPolarity,
     combination, setCombination,
+    selectedVerbLevels, setSelectedVerbLevels,
     piecesCopied, setPiecesCopied,
     isPlaying, setIsPlaying,
     ruleNotice, setRuleNotice,

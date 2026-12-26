@@ -624,15 +624,28 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
+  gap: 10px;
   margin-bottom: 16px;
 }
 
+.builder-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
 .builder-toolbar .search-label {
-  width: 100%;
+  margin-bottom: 0;
+}
+
+.builder-field .search-label {
+  margin: 0;
+  white-space: nowrap;
 }
 
 .builder-toolbar .secondary-button {
-  margin-left: 10px;
   min-height: 46px;
 }
 
@@ -647,6 +660,12 @@ h3 {
   color: var(--ink);
   font-size: 18px;
   line-height: 1.35;
+}
+
+.builder-field .select-input {
+  min-width: 0;
+  width: auto;
+  flex: 1 1 160px;
 }
 
 .rule-strip {
@@ -785,6 +804,15 @@ h3 {
   padding: 5px 12px;
   margin: 3px;
   font-size: 13px;
+}
+
+.piece-formula {
+  flex-basis: 100%;
+  margin-top: 8px;
+  padding-left: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.2px;
 }
 
 .batch-row {
@@ -1032,4 +1060,68 @@ h3 {
   font-size: 14px;
   font-style: italic;
   text-align: center;
+}
+.level-filter { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 8px; align-items: center; }
+.level-check { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer; user-select: none; }
+.level-check input { margin: 0; }
+.level-filter-search { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 180px; min-width: 160px; }
+.level-filter-search .search-input { width: 100%; margin: 0; min-height: 36px; }
+
+.screen-heading-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.level-dropdown { position: relative; }
+.level-dropdown-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.08); min-width: 220px; }
+
+/* Safari 12 fallback for flex gap (not supported until Safari 14.1) */
+@supports not (gap: 1px) {
+  .builder-toolbar > *,
+  .builder-field,
+  .builder-field > *,
+  .option-list > *,
+  .rule-strip > *,
+  .screen-heading-actions > *,
+  .level-dropdown-panel > *,
+  .level-check,
+  .level-filter-search,
+  .level-filter > * {
+    margin: 4px;
+  }
+  .builder-toolbar { margin: -4px; }
+  .option-list { margin: -2px; }
+  .level-dropdown-panel { margin: -2px; }
+}
+
+
+/* Responsive breakpoints: tablet 10", iPad mini 2 and 14" laptop */
+@media (min-width: 768px) {
+  .app-main { max-width: 1040px; padding: 32px 28px 48px; }
+  .piece { font-size: 16px; }
+  .option-button { min-height: 42px; }
+}
+
+@media (min-width: 1024px) {
+  .app-main { max-width: 1120px; padding: 34px 32px 52px; }
+  h1 { font-size: 46px; }
+  .rule-strip strong { font-size: 19px; }
+  .option-button { min-height: 44px; }
+}
+
+@media (min-width: 1280px) {
+  body { font-size: 18px; }
+  .app-header { padding-left: 36px; padding-right: 36px; }
+  .app-main { max-width: 1240px; padding: 38px 36px 56px; }
+  h1 { font-size: 50px; }
+  h2 { font-size: 34px; }
+  .hero-text { font-size: 20px; max-width: 760px; }
+  .builder-panel { flex: 1 1 260px; padding: 14px 16px 18px; }
+  .option-button { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+  .select-input { font-size: 19px; }
+  .piece { font-size: 17px; }
+  .prompt { font-size: 26px; }
+  .rule-strip strong { font-size: 20px; }
+  .rule-strip span { font-size: 15px; }
+}
+
+@media (min-width: 1600px) {
+  .app-main { max-width: 1360px; padding: 42px 44px 64px; }
+  .builder-panel { flex: 1 1 280px; }
 }

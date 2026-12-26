@@ -1,64 +1,137 @@
 export const timeExpressionForbidden = {
+  "sleep_daily": {
+    "excludedVerbs": {
+      "present_simple": [
+        "love",
+        "believe"
+      ]
+    }
+  },
+  "time_of_day_habitual": {
+    "excludedVerbs": {
+      "present_simple": [
+        "love",
+        "believe"
+      ]
+    }
+  },
+  "time_of_day": {
+    "excludedVerbs": {
+      "present_simple": [
+        "love",
+        "believe"
+      ]
+    }
+  },
   "daily_frequency": {
     "excludedVerbs": {
       "present_simple": [
-        "sleep"
+        "sleep",
+        "love",
+        "believe"
+      ]
+    }
+  },
+  "daily_count_frequency": {
+    "excludedVerbs": {
+      "present_simple": [
+        "sleep",
+        "love",
+        "believe"
       ]
     }
   },
   "periodic_frequency": {
     "excludedVerbs": {
       "present_simple": [
-        "sleep"
+        "sleep",
+        "love",
+        "believe"
       ]
     }
   },
   "weekday_frequency": {
     "excludedVerbs": {
       "present_simple": [
-        "sleep"
+        "sleep",
+        "love",
+        "believe"
       ]
     }
   },
   "weekend_daypart_frequency": {
     "excludedVerbs": {
       "present_simple": [
-        "sleep"
+        "sleep",
+        "love",
+        "believe"
       ]
     }
   },
   "weekday_daypart_frequency": {
     "excludedVerbs": {
       "present_simple": [
-        "sleep"
+        "sleep",
+        "love",
+        "believe"
       ]
     }
   },
   "yearly_frequency": {
     "excludedVerbs": {
       "present_simple": [
-        "study"
+        "study",
+        "run",
+        "cook",
+        "love",
+        "believe"
+      ]
+    }
+  },
+  "once_daily": {
+    "excludedVerbs": {
+      "present_simple": [
+        "love",
+        "believe"
       ]
     }
   },
   "repeated_frequency": {
     "excludedVerbs": {
       "present_simple": [
-        "sleep"
+        "sleep",
+        "love",
+        "believe"
       ]
     }
   },
   "weekly_daypart_once": {
     "excludedVerbs": {
       "present_simple": [
-        "sleep"
+        "sleep",
+        "love",
+        "believe"
       ]
     }
   },
   "specific_future": {
     "excludedVerbs": {
       "present_simple": [
-        "sleep"
+        "sleep",
+        "love",
+        "believe"
+      ],
+      "present_continuous": [
+        "study"
+      ]
+    }
+  },
+  "specific_future_weekday": {
+    "excludedVerbs": {
+      "present_simple": [
+        "sleep",
+        "love",
+        "believe"
       ],
       "present_continuous": [
         "study"
@@ -87,6 +160,10 @@ export const timeExpressionForbidden = {
   },
   "present_moment": {
     "excludedVerbs": {
+      "present_simple": [
+        "love",
+        "believe"
+      ],
       "present_continuous": [
         "know",
         "want",
@@ -100,8 +177,15 @@ export const timeExpressionForbidden = {
         "remember",
         "mean",
         "own",
-        "belong",
-        "have"
+        "belong"
+      ]
+    }
+  },
+  "special_occasions": {
+    "excludedVerbs": {
+      "present_simple": [
+        "love",
+        "believe"
       ]
     }
   },

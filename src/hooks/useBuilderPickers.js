@@ -52,6 +52,12 @@ export function useBuilderPickers(params) {
   var availableComplementsKey = listKey(availableComplements)
   var availableDurationsKey = listKey(availableDurations)
   var availableInfinitiveVerbsKey = listKey(availableInfinitiveVerbs)
+  var availableVerbsKey = listKey(availableVerbs)
+
+  useEffect(function () {
+    var pool = availableVerbs && availableVerbs.length ? availableVerbs : verbs
+    setDisplayedVerbs(shuffleVerbs(pool, activeCombination && activeCombination.verbId))
+  }, [tenseId, (activeCombination && activeCombination.subjectId), availableVerbsKey])
 
   useEffect(function () {
     setDisplayedTimes(shuffleTimes(availableTimes, activeCombination && activeCombination.timeId, activeCombination && activeCombination.timeText))
@@ -70,6 +76,15 @@ export function useBuilderPickers(params) {
   }, [activeCombination && activeCombination.complementId, availableComplementsKey])
 
   useEffect(function () {
+    var sel = activeCombination && activeCombination.timeId
+    var selText = (activeCombination && activeCombination.timeText) || ''
+    if (!sel) return
+    if (displayedTimes.some(function (t) { return t.id === sel })) return
+    if (!availableTimes.some(function (t) { return t.id === sel })) return
+    setDisplayedTimes(shuffleTimes(availableTimes, sel, selText))
+  }, [activeCombination && activeCombination.timeId, activeCombination && activeCombination.timeText, availableTimesKey])
+
+  useEffect(function () {
     setDisplayedDurations(shuffleDurations(availableDurations, activeCombination && (activeCombination.durationId || 'none')))
   }, [tenseId, (activeCombination && activeCombination.verbId), availableDurationsKey])
 
@@ -77,8 +92,11 @@ export function useBuilderPickers(params) {
     setTimeSearch('')
     setComplementSearch('')
     setDurationSearch('')
-    setInfinitiveVerbSearch('')
   }, [tenseId, (activeCombination && activeCombination.verbId), (activeCombination && activeCombination.infinitiveVerbId)])
+
+  useEffect(function () {
+    setInfinitiveVerbSearch('')
+  }, [tenseId, (activeCombination && activeCombination.verbId)])
 
   useEffect(function () {
     var v = verbs.filter(function (item) { return item.id === activeCombination.verbId })[0]

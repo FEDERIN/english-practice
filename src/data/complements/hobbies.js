@@ -1,0 +1,22 @@
+export var complement = {
+  id: "hobbies",
+  label: "Hobbies",
+  value: [
+    "cooking",
+    "reading",
+    "painting",
+    "drawing",
+    "singing",
+    "dancing",
+    "swimming",
+    "hiking",
+    "traveling",
+    "photography",
+  ],
+  countable: false,
+  applyArticle: false,
+  verbs: ["love", "like", "enjoy", "prefer"],
+  sense: "free_time",
+  context: "hobby",
+  note: "Gerund-like hobbies used as direct objects with verbs of preference.",
+};

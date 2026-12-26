@@ -1,10 +1,5 @@
 import { useState } from 'react'
-import Home from './components/Home.jsx'
-import Practice from './components/Practice.jsx'
-import Flashcards from './components/Flashcards.jsx'
-import Grammar from './components/Grammar.jsx'
 import Builder from './components/Builder.jsx'
-import { useProgress } from './hooks/useProgress.js'
 
 var views = [
   { id: 'builder', label: 'Builder' },
@@ -12,14 +7,6 @@ var views = [
 
 export default function App() {
   var [view, setView] = useState('builder')
-  var progressApi = useProgress()
-
-  function reset() {
-    var confirmed = window.confirm('Delete all saved progress on this device?')
-    if (confirmed) {
-      progressApi.resetProgress()
-    }
-  }
 
   return (
     <div className="app-shell">
@@ -48,37 +35,8 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        {view === 'home' ? (
-          <Home
-            onNavigate={setView}
-            progress={progressApi.progress}
-            onReset={reset}
-          />
-        ) : null}
-
-        {view === 'practice' ? (
-          <Practice
-            onExit={function () { setView('home') }}
-            recordAnswer={progressApi.recordAnswer}
-          />
-        ) : null}
-
         {view === 'builder' ? (
-          <Builder
-            onExit={function () { setView('home') }}
-          />
-        ) : null}
-
-        {view === 'flashcards' ? (
-          <Flashcards
-            onExit={function () { setView('home') }}
-            progress={progressApi.progress}
-            toggleKnown={progressApi.toggleKnown}
-          />
-        ) : null}
-
-        {view === 'grammar' ? (
-          <Grammar onExit={function () { setView('home') }} />
+          <Builder onExit={function () { setView('builder') }} />
         ) : null}
       </main>
 

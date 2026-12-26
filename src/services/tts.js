@@ -1,7 +1,7 @@
 // Text-to-speech using VoiceRSS (free tier, personal use).
 // The key is injected at build time from VOICERSS_KEY in .env.local or Vercel.
 
-var TTS_ENDPOINT = 'https://api.voicerss.org/'
+var TTS_ENDPOINT = '/api/tts'
 var MAX_CHARS = 500
 // en-gb = British English, en-us = American English.
 var VOICE_LANG = 'en-gb'
@@ -10,26 +10,23 @@ var VOICE_RATE = 0
 // Voice name for VoiceRSS. Harry = British male.
 var VOICE_NAME = 'Harry'
 
-function apiKey() {
-  return typeof __VOICERSS_KEY__ !== 'undefined' ? __VOICERSS_KEY__ : ''
-}
-
 // VoiceRSS needs full codes such as en-us; a bare "en" is rejected.
 function voiceLang(lang) {
   if (!lang) return VOICE_LANG
-  return lang.indexOf('-') === -1 ? lang + '-us' : lang
+  if (lang.indexOf('-') !== -1) return lang
+  if (lang.toLowerCase() === 'en') return VOICE_LANG
+  return lang + '-us'
 }
 
 export function ttsUrl(text, lang) {
   var q = String(text || '').slice(0, MAX_CHARS)
   return TTS_ENDPOINT +
-    '?key=' + encodeURIComponent(apiKey()) +
-    '&hl=' + voiceLang(lang) +
-    '&v=' + VOICE_NAME +
-    '&r=' + VOICE_RATE +
-    '&c=MP3' +
-    '&src=' + encodeURIComponent(q)
+    '?src=' + encodeURIComponent(q) +
+    '&hl=' + encodeURIComponent(voiceLang(lang))
 }
+
+var currentAudio = null
+var currentTimer = null
 
 export function speak(text, options) {
   var opts = options || {}
@@ -39,24 +36,35 @@ export function speak(text, options) {
   function finish() {
     if (done) return
     done = true
+    if (currentTimer) { clearTimeout(currentTimer); currentTimer = null }
+    if (currentAudio === audio) currentAudio = null
     if (opts.onEnd) opts.onEnd()
   }
 
-  if (!clean || !apiKey()) {
+  // Cancel any in-flight playback.
+  if (currentAudio) {
+    try { currentAudio.pause() } catch (e) {}
+    currentAudio.onended = null
+    currentAudio.onerror = null
+    currentAudio = null
+  }
+  if (currentTimer) { clearTimeout(currentTimer); currentTimer = null }
+
+  if (!clean) {
     finish()
     return
   }
 
   var audio = new Audio(ttsUrl(clean, opts.lang))
+  currentAudio = audio
   audio.onended = finish
   audio.onerror = finish
 
   var playing = audio.play()
   if (playing && typeof playing.catch === 'function') {
-    playing.catch(finish)
+    playing.catch(function () { finish() })
   }
 
-  // Safety net so the button never stays disabled.
   var words = clean.split(/\s+/).length
-  setTimeout(finish, Math.max(3000, words * 800))
+  currentTimer = setTimeout(finish, Math.max(3000, words * 800))
 }

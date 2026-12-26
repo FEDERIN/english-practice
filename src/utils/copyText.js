@@ -11,9 +11,11 @@ export function copyText(text, onDone) {
     area.style.top = '-1000px'
     document.body.appendChild(area)
     area.select()
-    try { document.execCommand('copy') } catch (error) {}
+    var ok = false
+    try { ok = document.execCommand('copy') } catch (error) { ok = false }
     document.body.removeChild(area)
-    done()
+    if (ok) done()
+    // If copy failed, do not report success.
   }
 
   if (navigator.clipboard && navigator.clipboard.writeText) {

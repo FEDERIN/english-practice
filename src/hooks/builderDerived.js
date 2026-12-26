@@ -1,5 +1,6 @@
 ﻿import { durations as durationsList } from '../data/durations.js'
 import {
+  subjects,
   verbs,
   tenses,
   complements,
@@ -15,8 +16,12 @@ import {
   verbsForTime,
   timesForVerb,
   durationsForVerb,
+  isVerbCompatibleWithSubject,
+  isVerbLevelAllowed,
+  areComplementsLoadedForVerb,
+  resolveValueRules,
 } from '../data/sentenceBuilder.js'
-import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement } from './builderRules.js'
+import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity, isTimeBlockedByVerbComplementRule, isDurationBlockedByVerbComplementRule, isTimeBlockedByValueComplementRule, isDurationBlockedByValueComplementRule } from './builderRules.js'
 
 var CONTINUOUS_TENSES = ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
 
@@ -25,10 +30,36 @@ export function expandComplement(item, subject) {
     var out = []
     var articles = Array.isArray(item.articles) ? item.articles : null
     item.value.forEach(function (value) {
-      if (item.applyArticle) {
-        var computed = articleFor(value)
+      var noTimeWithArticles = item.noTimeWithArticles
+      var valueRules = resolveValueRules(item, value)
+      if (item.possessiveOnly) {
+        if (item.possessive) {
+          var possOnlyBaseId = item.value.length === 1 ? item.id : complementValueId(item.id, value)
+          out.push({
+            id: possOnlyBaseId + '__possessive',
+            text: possessiveForSubject(subject) + ' ' + value,
+            verbs: item.verbs,
+            countable: item.countable,
+            plural_subjects: item.plural_subjects,
+            baseId: item.id,
+            article: 'possessive',
+            possessive: true,
+            value: value,
+            label: item.label,
+            context: item.context,
+            note: item.note,
+            noTimeWithArticles: noTimeWithArticles,
+            verbRules: item.verbRules || null,
+            valueRules: valueRules,
+          })
+        }
+        return
+      }
+      if (item.applyArticle || item.applyPlural) {
         var prefix = complementValueId(item.id, value)
-        var variants = [computed, '']
+        var variants = []
+        if (item.applyArticle && pluralize(value) !== value) variants.push(articleFor(value))
+        if (item.applyPlural) variants.push('')
         variants.forEach(function (art) {
           var text = art ? (art + ' ' + value) : pluralize(value)
           out.push({
@@ -42,12 +73,15 @@ export function expandComplement(item, subject) {
             label: item.label,
             context: item.context,
             note: item.note,
-            noTimeWithArticles: item.noTimeWithArticles,
+            noTimeWithArticles: noTimeWithArticles,
+            verbRules: item.verbRules || null,
+            valueRules: valueRules,
           })
         })
       } else if (articles && articles.length) {
         articles.forEach(function (art) {
-          var text = art ? (art + ' ' + value) : pluralize(value)
+          var resolvedArt = (art === 'a' || art === 'an') ? articleFor(value) : art
+          var text = resolvedArt ? (resolvedArt + ' ' + value) : pluralize(value)
           var baseId = item.value.length === 1 ? item.id : complementValueId(item.id, value)
           out.push({
             id: baseId + '__' + (art ? art : 'plural'),
@@ -56,11 +90,13 @@ export function expandComplement(item, subject) {
             countable: item.countable,
             plural_subjects: item.plural_subjects,
             baseId: item.id,
-            article: art,
+            article: resolvedArt,
             label: item.label,
             context: item.context,
             note: item.note,
-            noTimeWithArticles: item.noTimeWithArticles,
+            noTimeWithArticles: noTimeWithArticles,
+            verbRules: item.verbRules || null,
+            valueRules: valueRules,
           })
         })
       } else {
@@ -74,7 +110,9 @@ export function expandComplement(item, subject) {
           label: item.label,
           context: item.context,
           note: item.note,
-          noTimeWithArticles: item.noTimeWithArticles,
+          noTimeWithArticles: noTimeWithArticles,
+          verbRules: item.verbRules || null,
+          valueRules: valueRules,
         })
       }
       if (item.possessive) {
@@ -82,7 +120,7 @@ export function expandComplement(item, subject) {
         out.push({
           id: possBaseId + '__possessive',
           text: possessiveForSubject(subject) + ' ' + value,
-          verbs: item.verbs,
+          verbs: Array.isArray(item.possessiveVerbs) ? item.possessiveVerbs : item.verbs,
           countable: item.countable,
           plural_subjects: item.plural_subjects,
           baseId: item.id,
@@ -92,23 +130,18 @@ export function expandComplement(item, subject) {
           label: item.label,
           context: item.context,
           note: item.note,
-          noTimeWithArticles: item.noTimeWithArticles,
+          noTimeWithArticles: noTimeWithArticles,
+          verbRules: item.verbRules || null,
+          valueRules: valueRules,
         })
       }
     })
     return out
   }
-  if (item.id === 'none' || (!item.articles || !item.articles.length) && !item.possessive) return [item]
-  var out2 = []
-  if (Array.isArray(item.articles)) {
-    item.articles.forEach(function (art) {
-      var text = art ? (art + ' ' + item.text) : pluralize(item.text)
-      var id = item.id + '__' + (art ? art : 'plural')
-      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles })
-    })
-  }
-  if (item.possessive) {
-    out2.push({
+  if (item.id === 'none' || (!item.articles || !item.articles.length) && !item.possessive && !item.applyArticle && !item.applyPlural) return [item]
+  if (item.possessiveOnly) {
+    if (!item.possessive) return [item]
+    return [{
       id: item.id + '__possessive',
       text: possessiveForSubject(subject) + ' ' + item.text,
       verbs: item.verbs,
@@ -118,6 +151,42 @@ export function expandComplement(item, subject) {
       value: item.text,
       plural_subjects: item.plural_subjects,
       noTimeWithArticles: item.noTimeWithArticles,
+      verbRules: item.verbRules || null,
+      valueRules: resolveValueRules(item, item.text),
+    }]
+  }
+  var out2 = []
+  var flatValueRules = resolveValueRules(item, item.text)
+  if (item.applyArticle || item.applyPlural) {
+    var nonArrayVariants = []
+    if (item.applyArticle && pluralize(item.text) !== item.text) nonArrayVariants.push(articleFor(item.text))
+    if (item.applyPlural) nonArrayVariants.push('')
+    nonArrayVariants.forEach(function (art) {
+      var text = art ? (art + ' ' + item.text) : pluralize(item.text)
+      var id = item.id + '__' + (art ? art : 'plural')
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules })
+    })
+  } else if (Array.isArray(item.articles)) {
+    item.articles.forEach(function (art) {
+      var resolvedArt = (art === 'a' || art === 'an') ? articleFor(item.text) : art
+      var text = resolvedArt ? (resolvedArt + ' ' + item.text) : pluralize(item.text)
+      var id = item.id + '__' + (art ? art : 'plural')
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: resolvedArt, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules })
+    })
+  }
+  if (item.possessive) {
+    out2.push({
+      id: item.id + '__possessive',
+      text: possessiveForSubject(subject) + ' ' + item.text,
+      verbs: Array.isArray(item.possessiveVerbs) ? item.possessiveVerbs : item.verbs,
+      baseId: item.id,
+      article: 'possessive',
+      possessive: true,
+      value: item.text,
+      plural_subjects: item.plural_subjects,
+      noTimeWithArticles: item.noTimeWithArticles,
+      verbRules: item.verbRules || null,
+      valueRules: flatValueRules,
     })
   }
   return out2.length ? out2 : [item]
@@ -131,12 +200,21 @@ export function getAvailableComplements(subject, complementVerb) {
       return item.verbs.indexOf(complementVerb.id) !== -1
     })
     .reduce(function (acc, item) { return acc.concat(expandComplement(item, subject)) }, [])
+    .filter(function (item) { return !item.verbs || !item.verbs.length || item.verbs.indexOf(complementVerb.id) !== -1 })
+
+  var blockedArticles = complementVerb && Array.isArray(complementVerb.blockedArticles) ? complementVerb.blockedArticles : null
+  if (blockedArticles && blockedArticles.length) {
+    available = available.filter(function (item) {
+      return !(item.article && blockedArticles.indexOf(item.article) !== -1)
+    })
+  }
 
   var pluralSubject = subject && (subject.id === 'we' || subject.id === 'they')
   var ambiguousSubject = subject && subject.id === 'you'
   if (!ambiguousSubject) {
     available = available.filter(function (item) {
       if (!item.plural_subjects) return true
+      if (item.article === 'possessive') return true
       var isPluralVariant = item.article === ''
       return pluralSubject ? isPluralVariant : !isPluralVariant
     })
@@ -144,13 +222,21 @@ export function getAvailableComplements(subject, complementVerb) {
   return available
 }
 
-export function getAvailableVerbs(time, tenseId) {
+export function getAvailableVerbs(time, tenseId, subjectId, selectedVerbLevels) {
   var available = verbsForTime(time, tenseId)
   if (CONTINUOUS_TENSES.indexOf(tenseId) !== -1) {
     var nonStative = available.filter(function (item) { return !item.stative })
     if (nonStative.length) available = nonStative
   }
   available = available.filter(function (item) { return !item.infinitiveOnly })
+  if (subjectId) {
+    var subjectFiltered = available.filter(function (item) { return isVerbCompatibleWithSubject(item, subjectId) })
+    if (subjectFiltered.length) available = subjectFiltered
+  }
+  if (Array.isArray(selectedVerbLevels) && selectedVerbLevels.length) {
+    var levelFiltered = available.filter(function (item) { return isVerbLevelAllowed(item, selectedVerbLevels) })
+    if (levelFiltered.length) available = levelFiltered
+  }
   return available
 }
 
@@ -174,6 +260,8 @@ export function deriveBuilderState(input) {
   var tenseId = input.tenseId
   var combination = Object.assign({}, input.combination)
   var randomFn = typeof input.randomFn === 'function' ? input.randomFn : Math.random
+  var polarity = input.polarity
+  var selectedVerbLevels = input.selectedVerbLevels
 
   var tense = tenses.filter(function (item) { return item.id === tenseId })[0]
   var subject = getSubject(combination.subjectId)
@@ -184,6 +272,10 @@ export function deriveBuilderState(input) {
     combination.infinitiveVerbId = null
     infinitiveVerb = null
   }
+  if (infinitiveVerb && subject && !isVerbCompatibleWithSubject(infinitiveVerb, subject.id)) {
+    combination.infinitiveVerbId = null
+    infinitiveVerb = null
+  }
   var complementVerb = infinitiveVerb || verb
   var selectedTimeText = combination.timeText || (time && Array.isArray(time.text) ? time.text[0] : (time ? time.text : ''))
 
@@ -191,7 +283,8 @@ export function deriveBuilderState(input) {
 
   // Normalize complement if invalid (same order as original render logic)
   var complementId = combination.complementId || 'none'
-  if (!availableComplements.some(function (item) { return item.id === complementId })) {
+  var complementsReady = !complementVerb || areComplementsLoadedForVerb(complementVerb.id)
+  if (complementsReady && !availableComplements.some(function (item) { return item.id === complementId })) {
     var familyPrefix = complementId.replace(/__(plural|a|an|the|possessive)$/, '')
     var family = availableComplements.filter(function (item) {
       return item.id !== 'none' && item.id.indexOf(familyPrefix + '__') === 0
@@ -208,22 +301,54 @@ export function deriveBuilderState(input) {
     combination.complementId = complementId
   }
 
-  var availableVerbs = getAvailableVerbs(time, tenseId)
+  var availableVerbs = getAvailableVerbs(infinitiveVerb ? null : time, tenseId, subject ? subject.id : null, selectedVerbLevels)
   if (availableVerbs.length && !availableVerbs.some(function (item) { return item.id === combination.verbId })) {
     combination.verbId = availableVerbs[0].id
     verb = getVerb(combination.verbId)
   }
 
+  var subjectCompatVerb = combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : getVerb(combination.verbId)
+  var availableSubjects = subjects.filter(function (s) { return isVerbCompatibleWithSubject(subjectCompatVerb, s.id) })
+  if (!availableSubjects.length) availableSubjects = subjects.slice()
+  if (subject && !availableSubjects.some(function (s) { return s.id === subject.id })) {
+    combination.subjectId = availableSubjects[0].id
+    subject = getSubject(combination.subjectId)
+    availableComplements = getAvailableComplements(subject, combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : getVerb(combination.verbId))
+    // Re-normalize complement against the new subject's available list.
+    var currentComplementId = combination.complementId || 'none'
+    if (complementsReady && !availableComplements.some(function (item) { return item.id === currentComplementId })) {
+      var fp = currentComplementId.replace(/__(plural|a|an|the|possessive)$/, '')
+      var fam = availableComplements.filter(function (item) { return item.id !== 'none' && item.id.indexOf(fp + '__') === 0 })
+      var fm = fam.filter(function (item) { return item.article === '' })[0] || fam[0]
+      if (fm) combination.complementId = fm.id
+      else if (availableComplements.length && availableComplements[0].id !== 'none') combination.complementId = availableComplements[0].id
+      else combination.complementId = 'none'
+    }
+  }
+
   var filterVerbId = infinitiveVerb ? infinitiveVerb.id : verb.id
   var allowedVerbsForTime = getAllowedVerbsForTime(time, tenseId)
   var availableTimes = timesForVerb(filterVerbId, tenseId)
+  if (polarity) {
+    availableTimes = availableTimes.filter(function (t) { return isTimeCompatibleWithPolarity(t, tenseId, polarity) })
+  }
   var availableDurations = durationsForVerb(filterVerbId, tenseId)
 
   var mainVerb = getVerb(combination.verbId)
   var infinitiveExcluded = (mainVerb && mainVerb.infinitiveExcluded) || []
   var availableInfinitiveVerbs = verbs.filter(function (v) {
-    return v.id !== (mainVerb && mainVerb.id) && infinitiveExcluded.indexOf(v.id) === -1
+    return !v.noInfinitive && v.id !== (mainVerb && mainVerb.id) && infinitiveExcluded.indexOf(v.id) === -1 && isVerbCompatibleWithSubject(v, subject ? subject.id : null) && isVerbLevelAllowed(v, selectedVerbLevels)
   })
+  if (!availableInfinitiveVerbs.length) {
+    availableInfinitiveVerbs = verbs.filter(function (v) {
+      return !v.noInfinitive && v.id !== (mainVerb && mainVerb.id) && infinitiveExcluded.indexOf(v.id) === -1 && isVerbCompatibleWithSubject(v, subject ? subject.id : null)
+    })
+  }
+  if (!availableInfinitiveVerbs.length) {
+    availableInfinitiveVerbs = verbs.filter(function (v) {
+      return !v.noInfinitive && v.id !== (mainVerb && mainVerb.id) && infinitiveExcluded.indexOf(v.id) === -1
+    })
+  }
 
   if (combination.durationId && combination.durationId !== 'none' && !availableDurations.some(function (d) { return d.id === combination.durationId })) {
     combination.durationId = 'none'
@@ -235,12 +360,18 @@ export function deriveBuilderState(input) {
     combination.timeText = ''
     selectedTimeText = ''
   }
+  if (time && polarity && !isTimeCompatibleWithPolarity(time, tenseId, polarity)) {
+    combination.timeId = null
+    combination.timeText = ''
+    time = null
+    selectedTimeText = ''
+  }
   if (time && !availableTimes.some(function (item) { return item.id === time.id })) {
     if (availableTimes.length) {
       var newTimeId = availableTimes[Math.floor(randomFn() * availableTimes.length)].id
       var newTime = getTime(newTimeId)
       var durationObjForRules = (combination.durationId && combination.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null) : null
-      var updatedCombo = applyExpressionRules(combination, tenseId, newTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none', durationObjForRules ? durationObjForRules.categoryId : null, combination.verbId)
+      var updatedCombo = applyExpressionRules(combination, tenseId, newTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none', durationObjForRules ? durationObjForRules.categoryId : null, filterVerbId)
       combination.timeId = newTimeId
       combination.durationId = updatedCombo.durationId
       combination.complementId = updatedCombo.complementId
@@ -274,8 +405,9 @@ export function deriveBuilderState(input) {
         tenseId,
         combination.durationId,
         durationObjForTimeRef.categoryId || null,
-        combination.verbId,
-        complementForTimeRef
+        filterVerbId,
+        complementForTimeRef,
+        polarity
       )
       if (pickedTime) {
         combination.timeId = pickedTime.id
@@ -283,7 +415,7 @@ export function deriveBuilderState(input) {
         time = pickedTime
         selectedTimeText = combination.timeText
         timeRequired = true
-        var autoTimeRules = applyExpressionRules(combination, tenseId, pickedTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none', durationObjForTimeRef.categoryId || null, combination.verbId)
+        var autoTimeRules = applyExpressionRules(combination, tenseId, pickedTime, combination.durationId, combination.complementId || 'none', availableComplements, combination.complementId || 'none', durationObjForTimeRef.categoryId || null, filterVerbId)
         combination.complementId = autoTimeRules.complementId
         combination.durationId = autoTimeRules.durationId
       } else {
@@ -327,6 +459,39 @@ export function deriveBuilderState(input) {
       }
     }
   }
+  if (complement && complementVerb) {
+    // verbRules is the governing filter; valueRules only narrows what remains.
+    availableTimes = availableTimes.filter(function (t) {
+      return !isTimeBlockedByVerbComplementRule(complement, complementVerb.id, t)
+    })
+    availableTimes = availableTimes.filter(function (t) {
+      return !isTimeBlockedByValueComplementRule(complement, t)
+    })
+    if (time && (isTimeBlockedByVerbComplementRule(complement, complementVerb.id, time) || isTimeBlockedByValueComplementRule(complement, time))) {
+      combination.timeId = null
+      combination.timeText = ''
+      time = null
+      selectedTimeText = ''
+    }
+    availableDurations = availableDurations.filter(function (d) {
+      return !isDurationBlockedByVerbComplementRule(complement, complementVerb.id, d)
+    })
+    availableDurations = availableDurations.filter(function (d) {
+      return !isDurationBlockedByValueComplementRule(complement, d)
+    })
+    if (combination.durationId && combination.durationId !== 'none') {
+      var selectedDurationObj2 = durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null
+      if (selectedDurationObj2 && (isDurationBlockedByVerbComplementRule(complement, complementVerb.id, selectedDurationObj2) || isDurationBlockedByValueComplementRule(complement, selectedDurationObj2))) {
+        combination.durationId = 'none'
+      }
+    }
+    if (combination.durationId && combination.durationId !== 'none') {
+      var durationObjForTimeRef2 = durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null
+      if (durationObjForTimeRef2 && !isDurationTimeReferenceSatisfied(durationObjForTimeRef2, tenseId, combination.timeId)) {
+        combination.durationId = 'none'
+      }
+    }
+  }
   var duration = (combination.durationId && combination.durationId !== 'none') ? (durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null) : null
 
   var compatibleDurationIds = null
@@ -334,7 +499,7 @@ export function deriveBuilderState(input) {
     compatibleDurationIds = { none: true }
     for (var cdi = 0; cdi < availableDurations.length; cdi++) {
       var durOpt = availableDurations[cdi]
-      if (isDurationCompatibleWithTime(time, tenseId, durOpt.id, durOpt.categoryId || durOpt.category || null, combination.verbId)) {
+      if (isDurationCompatibleWithTime(time, tenseId, durOpt.id, durOpt.categoryId || durOpt.category || null, filterVerbId)) {
         compatibleDurationIds[durOpt.id] = true
       }
     }
@@ -346,7 +511,7 @@ export function deriveBuilderState(input) {
     var selectedDurationCategoryId = duration.categoryId || duration.category || null
     for (var cti = 0; cti < availableTimes.length; cti++) {
       var timeOpt = availableTimes[cti]
-      if (isDurationCompatibleWithTime(timeOpt, tenseId, duration.id, selectedDurationCategoryId, combination.verbId)) {
+      if (isDurationCompatibleWithTime(timeOpt, tenseId, duration.id, selectedDurationCategoryId, filterVerbId)) {
         compatibleTimeIds[timeOpt.id] = true
       }
     }
@@ -368,6 +533,7 @@ export function deriveBuilderState(input) {
     availableInfinitiveVerbs: availableInfinitiveVerbs,
     availableTimes: availableTimes,
     availableDurations: availableDurations,
+    availableSubjects: availableSubjects,
     allowedVerbsForTime: allowedVerbsForTime,
     continuousTenses: CONTINUOUS_TENSES,
     timeRequired: timeRequired,

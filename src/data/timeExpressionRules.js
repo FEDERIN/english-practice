@@ -1,16 +1,33 @@
 export var timeExpressionRules = {
+  "incomplete_status": {
+    "expressions": {
+      "global": {
+        "polarity": ["negative", "question"]
+      }
+    }
+  },
+  "completion_status": {
+    "expressions": {
+      "global": {
+        "polarity": ["affirmative", "question"]
+      }
+    }
+  },
   "sleep_daily": {
     "expressions": {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categoriesVerb": {
               "sleep": [
                 "daily_duration_long"
               ]
             },
             "categories": [
-              "daily_duration_short"
+              "daily_duration_medium", "daily_duration_short"
             ]
           }
         },
@@ -27,31 +44,65 @@ export var timeExpressionRules = {
   },
   "daily_frequency": {
     "expressions": {
-      "global": {
+      "present_simple":{
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
+              "daily_duration_medium",
               "daily_duration_short",
-              "general_duration_short",
-              "general_duration_long",
-              "past_duration"
+              "general_duration_long"
             ]
           },
           "order": {
             "either": [
-              "daily_duration_short",
+              "general_duration_long"
+            ]
+          }
+        }
+      },
+      "global": {
+        "duration": {
+          "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
+            "categories": [
+              "daily_duration_medium", "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long"
+            ]
+          },
+          "order": {
+            "after": ["general_duration_short"],
+            "either": [
               "general_duration_long"
             ]
           }
         }
       }
-    },
-    "twice_a_day": {
+    }
+  },
+  "daily_count_frequency": {
+    "expressions": {
       "global": {
         "duration": {
+          "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
+            "categories": [
+              "daily_duration_medium", "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long"
+            ]
+          },
           "order": {
-            "either": [
-              "daily_duration_short"
+            "after": [
+              "general_duration_short",
+              "general_duration_long"
             ]
           }
         }
@@ -63,8 +114,11 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_an_hour", "for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
-              "daily_duration_short"
+              "daily_duration_medium", "daily_duration_short"
             ]
           }
         }
@@ -74,16 +128,18 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "general_duration_long",
               "occurrence_frequency"
             ]
           },
           "order": {
-            "after": [],
-            "either": [
+            "after": [
               "general_duration_short",
               "general_duration_long"
             ]
@@ -97,8 +153,11 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_long"
             ]
           },
@@ -123,7 +182,6 @@ export var timeExpressionRules = {
           },
           "excludeIds": [
             "for_several_months",
-            "for_a_month"
           ]
         }
       }
@@ -132,8 +190,11 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
-              "daily_duration_short"
+              "daily_duration_medium", "daily_duration_short"
             ]
           }
         }
@@ -143,8 +204,11 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
-              "daily_duration_short"
+              "daily_duration_medium", "daily_duration_short"
             ]
           }
         }
@@ -154,6 +218,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_two_hours", "for_an_hour"]
+            },
             "categories": [
               "daily_duration_long"
             ]
@@ -165,6 +232,9 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_two_hours", "for_an_hour"]
+            },
             "categories": [
               "daily_duration_long"
             ]
@@ -178,8 +248,11 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
-              "daily_duration_short"
+              "daily_duration_medium", "daily_duration_short"
             ]
           },
           "excludeIds": [
@@ -194,8 +267,11 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_long"
             ]
           },
@@ -213,8 +289,11 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_an_hour", "for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_long"
             ]
           },
@@ -247,16 +326,17 @@ export var timeExpressionRules = {
         },
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
-              "daily_duration_short",
-              "general_duration_short",
-              "general_duration_long",
+              "daily_duration_medium", "daily_duration_short",
               "past_duration"
             ]
           },
           "order": {
             "either": [
-              "daily_duration_short"
+              "daily_duration_medium", "daily_duration_short"
             ]
           }
         }
@@ -268,8 +348,11 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            categoriesVerb:{
+              study: ["daily_duration_medium"],
+              run: ["daily_duration_short"]
+            },
             "categories": [
-              "general_duration_short",
               "general_duration_long",
               "past_duration"
             ]
@@ -283,10 +366,11 @@ export var timeExpressionRules = {
       "global": {
         "duration": {
           "compatible": {
+            "idsVerb": {
+              "run": ["for_an_hour", "for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
             "categories": [
-              "daily_duration_short",
-              "general_duration_short",
-              "general_duration_long",
+              "daily_duration_medium", "daily_duration_short",
               "past_duration"
             ]
           },
@@ -304,7 +388,25 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
+              "general_duration_short",
+              "general_duration_long",
+              "past_duration",
+              "occurrence_frequency"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "specific_future_weekday": {
+    "expressions": {
+      "global": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "general_duration_long",
               "past_duration",
@@ -319,16 +421,7 @@ export var timeExpressionRules = {
     "expressions": {
       "global": {
         "duration": {
-          "compatible": {
-            "categories": [
-              "daily_duration_long",
-              "daily_duration_short",
-              "general_duration_short",
-              "general_duration_long",
-              "past_duration",
-              "occurrence_frequency"
-            ]
-          }
+          "compatible": false
         }
       }
     }
@@ -340,7 +433,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "general_duration_long",
               "past_duration",
@@ -374,13 +467,13 @@ export var timeExpressionRules = {
           "compatible": {
             "categoriesVerb": {
               "study": [
-                "daily_duration_short",
+                "daily_duration_medium", "daily_duration_short",
                 "occurrence_frequency"
               ]
             },
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "occurrence_frequency"
             ]
           }
@@ -393,7 +486,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "specific_time_of_day",
               "occurrence_frequency"
@@ -416,7 +509,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "specific_time_of_day",
               "occurrence_frequency"
@@ -442,7 +535,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "general_duration_long",
               "specific_time_of_day",
@@ -493,7 +586,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "occurrence_frequency"
             ]
           }
@@ -505,7 +598,7 @@ export var timeExpressionRules = {
         "duration": {
           "compatible": {
             "categories": [
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "occurrence_frequency"
             ]
           }
@@ -518,7 +611,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "occurrence_frequency",
               "specific_time_of_day"
             ]
@@ -532,28 +625,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
-              "occurrence_frequency"
-            ]
-          }
-        }
-      }
-    },
-    "last_monday": {
-      "global": {
-        "duration": {
-          "compatible": {
-            "categoriesVerb": {
-              "study": [
-                "daily_duration_short",
-                "past_duration",
-                "occurrence_frequency"
-              ]
-            },
-            "categories": [
-              "daily_duration_long",
-              "daily_duration_short",
-              "past_duration",
+              "daily_duration_medium", "daily_duration_short",
               "occurrence_frequency"
             ]
           }
@@ -566,7 +638,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "occurrence_frequency"
             ]
@@ -587,7 +659,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "general_duration_long",
               "occurrence_frequency"
@@ -602,7 +674,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "general_duration_long",
               "occurrence_frequency"
@@ -617,9 +689,32 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "general_duration_long",
+              "occurrence_frequency"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "specific_past_weekday": {
+    "expressions": {
+      "global": {
+        "duration": {
+          "compatible": {
+            "categoriesVerb": {
+              "study": [
+                "daily_duration_medium", "daily_duration_short",
+                "past_duration",
+                "occurrence_frequency"
+              ]
+            },
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_medium", "daily_duration_short",
+              "past_duration",
               "occurrence_frequency"
             ]
           }
@@ -651,7 +746,7 @@ export var timeExpressionRules = {
         "duration": {
           "compatible": {
             "categories": [
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "general_duration_long",
               "past_duration",
@@ -688,7 +783,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "general_duration_long",
               "occurrence_frequency"
@@ -705,14 +800,30 @@ export var timeExpressionRules = {
       }
     }
   },
+  "special_occasions": {
+    "expressions": {
+      "global": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_medium",
+              "daily_duration_short",
+              "past_duration",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
+        }
+      }
+    }
+  },
   "yearly_frequency": {
     "expressions": {
       "present_simple": {
         "duration": {
           "compatible": {
             "categories": [
-              "daily_duration_long",
-              "daily_duration_short",
               "general_duration_long"
             ]
           },
@@ -729,28 +840,13 @@ export var timeExpressionRules = {
     }
   },
   "starting_point": {
-    "since_monday": {
-      "present_perfect": {
-        "duration": {
-          "compatible": {
-            "categories": [
-              "daily_duration_long",
-              "daily_duration_short",
-              "general_duration_short",
-              "past_duration",
-              "specific_time_of_day",
-              "occurrence_frequency"
-            ]
-          }
-        }
-      }
-    },
     "since_last_year": {
       "present_perfect": {
         "duration": {
           "compatible": {
             "categories": [
               "daily_duration_long",
+              "daily_duration_medium", 
               "daily_duration_short",
               "general_duration_short",
               "past_duration",
@@ -767,7 +863,7 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "past_duration",
               "specific_time_of_day",
@@ -783,7 +879,25 @@ export var timeExpressionRules = {
           "compatible": {
             "categories": [
               "daily_duration_long",
-              "daily_duration_short",
+              "daily_duration_medium", "daily_duration_short",
+              "general_duration_short",
+              "past_duration",
+              "specific_time_of_day",
+              "occurrence_frequency"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "starting_point_weekday": {
+    "expressions": {
+      "present_perfect": {
+        "duration": {
+          "compatible": {
+            "categories": [
+              "daily_duration_long",
+              "daily_duration_medium", "daily_duration_short",
               "general_duration_short",
               "past_duration",
               "specific_time_of_day",

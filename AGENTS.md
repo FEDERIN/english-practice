@@ -10,7 +10,7 @@ React 18 + Vite 8 PWA, `build.target: safari12` (iOS 12 / Safari 12). Only the B
 - `npm.cmd run dev` — Vite dev server
 - `npm.cmd run build` — production build to `dist/`
 - `npm.cmd run preview`
-- `npm.cmd test` — `node scripts/test-sentence-builder.mjs` (30 tests)
+- `npm.cmd test` — runs builder/rules/actions/batch Node test scripts
 - `npm.cmd run icons` — regenerate PWA icons
 
 ## Environment
@@ -26,9 +26,9 @@ Personal notes stay uncommitted: `present_simple.md`, `vocabulario.md`, `reglas_
 
 - `src/components/Builder.jsx` orchestrates; `src/hooks/useBuilder.js` holds all state/effects/handlers/shuffles.
 - Section components in `src/components/builder/`: SubjectSection, VerbSection, InfinitiveVerbSection, ComplementSection, DurationSection, TimeExpressionSection.
-- Data: `src/data/timeExpressionCategories.js`, `complementsNew.js`, `verbs.js`, `durations.js`; `sentenceBuilder.js` derives flat arrays + re-exports (`buildSentence`, `evaluateSentence`, `randomCombination`, `verbsForTime`, `timesForVerb`, `durationsForVerb`, `getDurationByText`).
+- Data: `src/data/timeExpressionCategories.js`, `complements.js`, `verbs.js`, `durations.js`; `sentenceBuilder.js` derives flat arrays + re-exports (`buildSentence`, `evaluateSentence`, `randomCombination`, `verbsForTime`, `timesForVerb`, `durationsForVerb`, `getDurationByText`).
 - Time-expression data contract and maintenance rules are documented in `src/docs/TIME_EXPRESSIONS.md`. Read this document before adding or changing categories, expressions, or their compatibility/positioning rules; keep the implementation, tests, and related documentation in sync.
-- `buildSentence`/`evaluateSentence` signature: `(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration)`.
+- `buildSentence`/`evaluateSentence` signature: `(tenseId, subject, verb, time, polarity, complement, timeText, infinitiveVerb, duration, durationOrder?)` (`durationOrder` optional, used by `buildSentence` for `either` duration/time order).
 
 ## Key Constraints
 
@@ -39,7 +39,7 @@ Personal notes stay uncommitted: `present_simple.md`, `vocabulario.md`, `reglas_
 - Duration only applies to whitelisted verbs (sleep); `durationsForVerb` returns `[]` for others (no fallback). Duration hidden when only `none`/empty.
 - Time expression defaults to `none`; resets to `none` on tense change.
 - Builder state is NOT persisted (intentional).
-- Picker caps: Verb 9, Time 14, Complement 10, Duration 10 (with refresh).
+- Picker caps: Verb 9, Time 9, Complement 9, Duration 9 (with refresh).
 
 ## Testing
 
