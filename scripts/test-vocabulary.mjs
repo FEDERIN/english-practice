@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { vocabularyCategories, getVocabularyCategory } from '../src/data/vocabulary/index.js'
 import { familyTree } from '../src/data/vocabulary/family.js'
 import { countriesCategory } from '../src/data/vocabulary/countries.js'
+import { fruitsCategory } from '../src/data/vocabulary/fruits.js'
 import { filterMembersBySide } from '../src/utils/vocabularySide.js'
 
 var GENDERS = ['male', 'female', 'neutral']
@@ -113,5 +114,16 @@ countriesCategory.members.forEach(function (member) {
 var argentina = countriesCategory.members.filter(function (member) { return member.id === 'argentina' })[0]
 assert.ok(argentina, 'argentina must exist')
 assert.equal(argentina.group, 'america')
+
+// Fruits-specific: 53 fruits across 6 groups, each with an image slug.
+assert.equal(fruitsCategory.id, 'fruits')
+assert.equal(fruitsCategory.members.length, 53)
+assert.equal(fruitsCategory.groups.length, 6)
+assert.equal(fruitsCategory.defaultMemberId, 'apple')
+var fruitGroupIds = fruitsCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(fruitGroupIds, ['citrus', 'berries', 'tropical', 'stone_fruits', 'savory', 'other'])
+fruitsCategory.members.forEach(function (member) {
+  assert.ok(typeof member.image === 'string' && member.image.length > 0, 'fruit missing image: ' + member.id)
+})
 
 console.log('vocabulary validation: OK')

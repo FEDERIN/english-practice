@@ -220,6 +220,7 @@ export default function CountriesModule({ category, showTranslation }) {
                                   className="country-flag-img"
                                   src={'https://flagcdn.com/w80/' + member.code.toLowerCase() + '.png'}
                                   alt=""
+                                  crossOrigin="anonymous"
                                   loading="lazy"
                                   width="40"
                                   height="30"
