@@ -1,14 +1,73 @@
 import { useState } from 'react'
-import { vocabularyCategories, getVocabularyCategory } from '../../data/vocabulary/index.js'
+import { vocabularyCategories, getVocabularyCategoryMeta, loadVocabularyCategory } from '../../data/vocabulary/index.js'
 import { useVocabularySettings } from '../../hooks/useVocabularySettings.js'
-import { vocabularyModules } from './submodules.js'
+
+var moduleCache = {}
+var modulePromises = {}
+
+function loadVocabularyModule(id) {
+  var entry = getVocabularyCategoryMeta(id)
+  if (!entry) return Promise.resolve(null)
+  if (moduleCache[entry.id]) return Promise.resolve(moduleCache[entry.id])
+  if (modulePromises[entry.id]) return modulePromises[entry.id]
+  modulePromises[entry.id] = Promise.resolve(entry.loadModule()).then(function (Module) {
+    moduleCache[entry.id] = Module
+    delete modulePromises[entry.id]
+    return Module
+  }).catch(function (err) {
+    delete modulePromises[entry.id]
+    throw err
+  })
+  return modulePromises[entry.id]
+}
 
 export default function Vocabulary() {
   var [activeCategoryId, setActiveCategoryId] = useState(null)
+  var [activeCategory, setActiveCategory] = useState(null)
+  var [ActiveModule, setActiveModule] = useState(null)
+  var [loading, setLoading] = useState(false)
+  var [loadError, setLoadError] = useState('')
   var settings = useVocabularySettings()
-  var activeCategory = activeCategoryId ? getVocabularyCategory(activeCategoryId) : null
 
-  if (!activeCategory) {
+  function openCategory(id) {
+    var requestId = id
+    setActiveCategoryId(requestId)
+    setActiveCategory(null)
+    setActiveModule(null)
+    setLoadError('')
+    setLoading(true)
+
+    Promise.all([loadVocabularyCategory(requestId), loadVocabularyModule(requestId)])
+      .then(function (result) {
+        var category = result[0]
+        var Module = result[1]
+        setActiveCategoryId(function (current) {
+          if (current !== requestId) return current
+          setActiveCategory(category)
+          setActiveModule(function () { return Module })
+          setLoading(false)
+          return current
+        })
+      })
+      .catch(function () {
+        setActiveCategoryId(function (current) {
+          if (current !== requestId) return current
+          setLoadError('Could not load this topic. Please try again.')
+          setLoading(false)
+          return current
+        })
+      })
+  }
+
+  function goBack() {
+    setActiveCategoryId(null)
+    setActiveCategory(null)
+    setActiveModule(null)
+    setLoadError('')
+    setLoading(false)
+  }
+
+  if (!activeCategoryId) {
     return (
       <section className="screen vocabulary-screen">
         <div className="screen-heading">
@@ -20,13 +79,13 @@ export default function Vocabulary() {
 
         <div className="action-grid">
           {vocabularyCategories.map(function (category) {
-            var count = category.members ? category.members.length : 0
+            var count = category.memberCount || 0
             return (
               <button
                 key={category.id}
                 type="button"
                 className="action-card"
-                onClick={function () { setActiveCategoryId(category.id) }}
+                onClick={function () { openCategory(category.id) }}
               >
                 {count > 0 ? <span className="action-badge">{count} {count === 1 ? 'word' : 'words'}</span> : null}
                 <strong>{category.label}</strong>
@@ -40,20 +99,20 @@ export default function Vocabulary() {
     )
   }
 
-  var Module = vocabularyModules[activeCategory.id]
+  var activeMeta = getVocabularyCategoryMeta(activeCategoryId)
 
   return (
     <section className="screen vocabulary-screen">
       <div className="screen-heading">
         <div>
           <p className="eyebrow">Vocabulary</p>
-          <h2>{activeCategory.label}</h2>
+          <h2>{(activeCategory && activeCategory.label) || (activeMeta && activeMeta.label) || 'Topic'}</h2>
         </div>
         <div className="screen-heading-actions">
           <button
             type="button"
             className="secondary-button"
-            onClick={function () { setActiveCategoryId(null) }}
+            onClick={goBack}
           >
             ← Vocabulary
           </button>
@@ -68,13 +127,13 @@ export default function Vocabulary() {
         </div>
       </div>
 
-      <p className="small-note vocabulary-description">{activeCategory.description}</p>
+      <p className="small-note vocabulary-description">{(activeCategory && activeCategory.description) || (activeMeta && activeMeta.description) || ''}</p>
 
-      {Module ? (
-        <Module key={activeCategory.id} category={activeCategory} showTranslation={settings.showTranslation} />
-      ) : (
-        <p className="small-note">This topic is coming soon.</p>
-      )}
+      {loading ? <p className="small-note">Loading topic...</p> : null}
+      {loadError ? <p className="small-note">{loadError}</p> : null}
+      {!loading && !loadError && activeCategory && ActiveModule ? (
+        <ActiveModule key={activeCategory.id} category={activeCategory} showTranslation={settings.showTranslation} />
+      ) : null}
     </section>
   )
 }

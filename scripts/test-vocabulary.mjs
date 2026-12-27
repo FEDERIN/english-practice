@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { vocabularyCategories, getVocabularyCategory } from '../src/data/vocabulary/index.js'
+import { vocabularyManifest, vocabularyCategories, getVocabularyCategoryMeta, loadAllVocabularyCategories } from '../src/data/vocabulary/index.js'
 import { familyTree } from '../src/data/vocabulary/family.js'
 import { countriesCategory } from '../src/data/vocabulary/countries.js'
 import { fruitsCategory } from '../src/data/vocabulary/fruits.js'
@@ -14,11 +14,15 @@ import { filterMembersBySide } from '../src/utils/vocabularySide.js'
 var GENDERS = ['male', 'female', 'neutral']
 var SIDES = ['paternal', 'maternal']
 
+assert.ok(Array.isArray(vocabularyManifest) && vocabularyManifest.length > 0, 'vocabularyManifest must not be empty')
 assert.ok(Array.isArray(vocabularyCategories) && vocabularyCategories.length > 0, 'vocabularyCategories must not be empty')
+assert.deepEqual(vocabularyCategories.map(function (c) { return c.id }), vocabularyManifest.map(function (c) { return c.id }), 'index categories must match manifest order')
+
+var loadedCategories = await loadAllVocabularyCategories()
 
 var categoryIds = new Set()
 
-vocabularyCategories.forEach(function (category) {
+loadedCategories.forEach(function (category) {
   assert.ok(category.id && typeof category.id === 'string', 'category id required')
   assert.ok(!categoryIds.has(category.id), 'duplicate category id: ' + category.id)
   categoryIds.add(category.id)
@@ -95,8 +99,8 @@ vocabularyCategories.forEach(function (category) {
   }
 })
 
-assert.equal(getVocabularyCategory(vocabularyCategories[0].id).id, vocabularyCategories[0].id, 'getVocabularyCategory should find a known category')
-assert.equal(getVocabularyCategory('missing-category').id, vocabularyCategories[0].id, 'getVocabularyCategory should fall back to the first category')
+assert.equal(getVocabularyCategoryMeta(vocabularyCategories[0].id).id, vocabularyCategories[0].id, 'getVocabularyCategoryMeta should find a known category')
+assert.equal(getVocabularyCategoryMeta('missing-category').id, vocabularyCategories[0].id, 'getVocabularyCategoryMeta should fall back to the first category')
 
 // Family-specific: grandchildren and nephews/nieces expose an alternative sentence.
 ;['grandson', 'granddaughter', 'nephew', 'niece'].forEach(function (id) {
