@@ -14,6 +14,7 @@ The iPad mini 2 stops at **iOS 12.5.8**. Current React Native versions require i
   - **Countries**: 196 countries with flags, grouped by continent, with continent filter and search. Tap a country to see its English/Spanish name, an example sentence and hear pronunciation.
   - **Fruits**: 53 fruits grouped by type with images, a type filter and search. Tap a fruit to see its English/Spanish name, an example sentence and hear pronunciation.
   - **Animals**: 60 animals grouped by type (pets, farm, wild, sea, birds, insects & small animals) with emojis, a type filter and search. Tap an animal to see its English/Spanish name, an example sentence and hear pronunciation.
+  - **Irregular Verbs**: 60 common irregular verbs grouped by pattern, with base, past and past participle forms, a pattern filter and search. Tap a verb to see its forms, Spanish meaning, an example sentence and hear the three forms.
   - Spanish meanings are hidden by default and can be shown with the **Show translation** toggle (remembered on the device).
 - **Fill in the blank** — 24 exercises generated from personal grammar notes (the "Ejercicios / Ejemplos de práctica" sections).
 - **Flashcards** — 18 vocabulary entries from `vocabulario.md`, with a "Known" marker.

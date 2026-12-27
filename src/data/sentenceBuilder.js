@@ -8,6 +8,7 @@ export { verbs } from './verbs.js'
 import { verbs } from './verbs.js'
 
 import { complementManifest } from './complements/manifest.js'
+import { IRREGULAR_VERB_FORMS } from './irregularVerbForms.js'
 
 export var NONE_COMPLEMENT = { id: 'none', text: '', verbs: [] }
 var complementCache = {}
@@ -869,68 +870,10 @@ export function ingForm(verb) {
   return head + 'ing' + tail
 }
 
-var PAST_IRREGULARS = {
-  be: 'was',
-  begin: 'began',
-  break: 'broke',
-  buy: 'bought',
-  do: 'did',
-  drink: 'drank',
-  drive: 'drove',
-  eat: 'ate',
-  fly: 'flew',
-  give: 'gave',
-  have: 'had',
-  know: 'knew',
-  leave: 'left',
-  make: 'made',
-  mean: 'meant',
-  meet: 'met',
-  read: 'read',
-  run: 'ran',
-  see: 'saw',
-  sell: 'sold',
-  send: 'sent',
-  sing: 'sang',
-  sleep: 'slept',
-  speak: 'spoke',
-  swim: 'swam',
-  teach: 'taught',
-  tell: 'told',
-  understand: 'understood',
-  write: 'wrote',
-}
-
-var PARTICIPLE_IRREGULARS = {
-  be: 'been',
-  begin: 'begun',
-  break: 'broken',
-  buy: 'bought',
-  do: 'done',
-  drink: 'drunk',
-  drive: 'driven',
-  eat: 'eaten',
-  fly: 'flown',
-  give: 'given',
-  have: 'had',
-  know: 'known',
-  leave: 'left',
-  make: 'made',
-  mean: 'meant',
-  meet: 'met',
-  read: 'read',
-  run: 'run',
-  see: 'seen',
-  sell: 'sold',
-  send: 'sent',
-  sing: 'sung',
-  sleep: 'slept',
-  speak: 'spoken',
-  swim: 'swum',
-  teach: 'taught',
-  tell: 'told',
-  understand: 'understood',
-  write: 'written',
+function irregularFormsFor(head) {
+  var key = String(head || '').toLowerCase()
+  if (!Object.prototype.hasOwnProperty.call(IRREGULAR_VERB_FORMS, key)) return null
+  return IRREGULAR_VERB_FORMS[key]
 }
 
 // Doubling/variant that cannot be inferred from spelling alone (stress/dialect).
@@ -966,7 +909,8 @@ export function pastForm(verb) {
   var parts = base.split(' ')
   var head = parts[0]
   var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
-  if (Object.prototype.hasOwnProperty.call(PAST_IRREGULARS, head)) return PAST_IRREGULARS[head] + tail
+  var forms = irregularFormsFor(head)
+  if (forms) return forms.past + tail
   return regularEdForm(verb)
 }
 
@@ -977,7 +921,8 @@ export function participleForm(verb) {
   var parts = base.split(' ')
   var head = parts[0]
   var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
-  if (Object.prototype.hasOwnProperty.call(PARTICIPLE_IRREGULARS, head)) return PARTICIPLE_IRREGULARS[head] + tail
+  var forms = irregularFormsFor(head)
+  if (forms) return forms.participle + tail
   return regularEdForm(verb)
 }
 

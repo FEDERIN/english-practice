@@ -4,6 +4,9 @@ import { familyTree } from '../src/data/vocabulary/family.js'
 import { countriesCategory } from '../src/data/vocabulary/countries.js'
 import { fruitsCategory } from '../src/data/vocabulary/fruits.js'
 import { animalsCategory } from '../src/data/vocabulary/animals.js'
+import { irregularVerbsCategory } from '../src/data/vocabulary/irregularVerbs.js'
+import { IRREGULAR_VERB_FORMS } from '../src/data/irregularVerbForms.js'
+import { pastForm, participleForm } from '../src/data/sentenceBuilder.js'
 import { UNAVAILABLE_FRUIT_IMAGES, mealDbImageUrl } from '../src/components/vocabulary/shared/fruitImage.js'
 import { filterMembersBySide } from '../src/utils/vocabularySide.js'
 
@@ -44,7 +47,15 @@ vocabularyCategories.forEach(function (category) {
     assert.ok(member.en && typeof member.en === 'string', 'missing en for ' + member.id)
     assert.ok(member.es && typeof member.es === 'string', 'missing es for ' + member.id)
     assert.ok(member.example && typeof member.example === 'string', 'missing example for ' + member.id)
-    assert.ok(member.emoji && typeof member.emoji === 'string', 'missing emoji for ' + member.id)
+    var hasPast = typeof member.past === 'string' && member.past.length > 0
+    var hasParticiple = typeof member.participle === 'string' && member.participle.length > 0
+    var hasVerbForms = member.past !== undefined || member.participle !== undefined
+    if (hasVerbForms) {
+      assert.ok(hasPast, 'missing past for ' + member.id)
+      assert.ok(hasParticiple, 'missing participle for ' + member.id)
+    } else {
+      assert.ok(member.emoji && typeof member.emoji === 'string', 'missing emoji for ' + member.id)
+    }
     if (member.gender !== undefined) {
       assert.ok(GENDERS.indexOf(member.gender) !== -1, 'invalid gender for ' + member.id + ': ' + member.gender)
     }
@@ -53,9 +64,13 @@ vocabularyCategories.forEach(function (category) {
     }
     assert.ok(sectionIds.has(member[sectionKey]), 'unknown ' + sectionKey + ' for ' + member.id + ': ' + member[sectionKey])
     membersPerSection[member[sectionKey]] = (membersPerSection[member[sectionKey]] || 0) + 1
+    var exampleLower = member.example.toLowerCase()
+    var exampleMatches = exampleLower.indexOf(member.en.toLowerCase()) !== -1 ||
+      (hasPast && exampleLower.indexOf(member.past.toLowerCase()) !== -1) ||
+      (hasParticiple && exampleLower.indexOf(member.participle.toLowerCase()) !== -1)
     assert.ok(
-      member.example.toLowerCase().indexOf(member.en.toLowerCase()) !== -1,
-      'example must contain "' + member.en + '" for ' + member.id
+      exampleMatches,
+      'example must contain the word or a verb form for ' + member.id
     )
     if (member.alternateExamples !== undefined) {
       assert.ok(Array.isArray(member.alternateExamples), 'alternateExamples must be an array for ' + member.id)
@@ -170,5 +185,41 @@ animalsCategory.members.forEach(function (member) {
   assert.equal(member.image, undefined, 'animal must not rely on a remote image: ' + member.id)
   assert.equal(member.code, undefined, 'animal must not rely on a flag image: ' + member.id)
 })
+
+// Irregular verbs: 60 verbs in 4 pattern groups sharing forms with the Builder.
+assert.equal(irregularVerbsCategory.id, 'irregular_verbs')
+assert.equal(irregularVerbsCategory.label, 'Irregular Verbs')
+assert.equal(irregularVerbsCategory.members.length, 60)
+assert.equal(irregularVerbsCategory.groups.length, 4)
+assert.equal(irregularVerbsCategory.defaultMemberId, 'go')
+var verbGroupIds = irregularVerbsCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(verbGroupIds, ['same_form', 'past_participle', 'vowel_changes', 'phrasal'])
+var verbGroupCounts = {}
+irregularVerbsCategory.members.forEach(function (member) {
+  verbGroupCounts[member.group] = (verbGroupCounts[member.group] || 0) + 1
+  assert.ok(typeof member.past === 'string' && member.past.length > 0, 'verb missing past: ' + member.id)
+  assert.ok(typeof member.participle === 'string' && member.participle.length > 0, 'verb missing participle: ' + member.id)
+  var parts = member.en.split(' ')
+  var head = parts[0]
+  var tail = parts.length > 1 ? ' ' + parts.slice(1).join(' ') : ''
+  var forms = IRREGULAR_VERB_FORMS[head]
+  assert.ok(forms, 'missing shared irregular forms for ' + head)
+  assert.equal(forms.past + tail, member.past, 'past mismatch for ' + member.id)
+  assert.equal(forms.participle + tail, member.participle, 'participle mismatch for ' + member.id)
+  assert.equal(pastForm({ base: member.en }), member.past, 'Builder past mismatch for ' + member.id)
+  assert.equal(participleForm({ base: member.en }), member.participle, 'Builder participle mismatch for ' + member.id)
+  assert.ok(
+    member.past.toLowerCase() !== (member.en + 'ed').toLowerCase() ||
+      member.participle.toLowerCase() !== (member.en + 'ed').toLowerCase(),
+    'verb must have an irregular form: ' + member.id
+  )
+  assert.equal(member.emoji, undefined, 'irregular verb should not need emoji: ' + member.id)
+  assert.equal(member.image, undefined, 'irregular verb should not need remote image: ' + member.id)
+  assert.equal(member.code, undefined, 'irregular verb should not need flag image: ' + member.id)
+})
+assert.equal(verbGroupCounts.same_form, 10, 'unexpected same_form verb count')
+assert.equal(verbGroupCounts.past_participle, 20, 'unexpected past_participle verb count')
+assert.equal(verbGroupCounts.vowel_changes, 20, 'unexpected vowel_changes verb count')
+assert.equal(verbGroupCounts.phrasal, 10, 'unexpected phrasal verb count')
 
 console.log('vocabulary validation: OK')

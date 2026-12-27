@@ -16,7 +16,7 @@ changing the components, as long as the data follows the contract below.
 ## 2. Category structure
 
 A category may group members by `generations` (tree rows, used by Family) or by
-`groups` (named sections, used by Countries, Fruits and Animals).
+`groups` (named sections, used by Countries, Fruits, Animals and Irregular Verbs).
 
 ```js
 {
@@ -86,10 +86,12 @@ Each member has:
 | `es` | `string` | Spanish meaning. |
 | `generation` | `string` | Id of the generation row (for tree categories). |
 | `group` | `string` | Id of the section (for grouped categories). |
-| `emoji` | `string` | Simple emoji supported by iOS 12 (card/detail icon and fallback flag). |
+| `emoji` | `string` | Emoji supported by iOS 12 (card/detail icon and fallback flag). Required unless `past` and `participle` are defined. |
 | `code` | `string` | Optional ISO 3166-1 alpha-2 code (used for FlagCDN images). |
 | `image` | `string` | Optional TheMealDB ingredient name (used for fruit images). |
-| `example` | `string` | Example sentence that contains the English word. |
+| `past` | `string` | Optional irregular simple past form (used by Irregular Verbs). |
+| `participle` | `string` | Optional irregular past participle form (used by Irregular Verbs). |
+| `example` | `string` | Example sentence that contains the English word (or, for verb entries, one of its forms). |
 | `alternateExamples` | `array` | Optional additional example sentences that also contain the English word. |
 | `gender` | `string` | Optional: `male`, `female` or `neutral`. |
 | `note` | `string` | Optional extra note. |
@@ -178,18 +180,35 @@ The toolbar offers type chips (**All** by default), an English or Spanish
 search and collapsible group headings, matching the Countries and Fruits
 behavior.
 
-## 9. UI notes
+## 9. Irregular Verbs
+
+The Irregular Verbs submodule shows 60 verbs in 4 pattern groups: Same in all
+three (`same_form`, 10), Past = participle (`past_participle`, 20), Vowel
+changes (`vowel_changes`, 20) and Phrasal verbs (`phrasal`, 10). Each verb has a
+base form (`en`), a Spanish meaning (`es`), `past`, `participle`, an example
+sentence and an optional note. The default selection is `go`. Verb entries do
+not use `emoji`, `image` or `code`.
+
+The forms live in `IRREGULAR_VERB_FORMS` (`src/data/irregularVerbForms.js`),
+which is also used by `pastForm`/`participleForm` in `sentenceBuilder.js`.
+Phrasal verbs reuse the head form from this map (for example `wake up` →
+`woke up` / `woken up`). The toolbar offers pattern chips (**All** by default),
+a search across base, Spanish, past and participle, and collapsible headings.
+Cards show only non-repeated forms; tapping a verb shows the full detail.
+Pronunciation reads the three forms together (for example "go, went, gone").
+
+## 10. UI notes
 
 - Vocabulary opens on a topic list built from `vocabularyCategories`. Tapping a
-  topic opens its submodule (for example, **Family**, **Countries**, **Fruits**
-  or **Animals**) with a back button to return to the topic list. Submodule
-  components live in `src/components/vocabulary/family/`,
+  topic opens its submodule (for example, **Family**, **Countries**, **Fruits**,
+  **Animals** or **Irregular Verbs**) with a back button to return to the topic
+  list. Submodule components live in `src/components/vocabulary/family/`,
   `src/components/vocabulary/countries/`, `src/components/vocabulary/fruits/`,
-  `src/components/vocabulary/animals/` and the shared
-  `src/components/vocabulary/shared/`.
+  `src/components/vocabulary/animals/`, `src/components/vocabulary/verbs/` and
+  the shared `src/components/vocabulary/shared/`.
 - The Family tree is rendered as generation rows with simple CSS connectors and
-  horizontal scrolling on narrow screens. Countries, Fruits and Animals are
-  rendered as grouped card grids.
+  horizontal scrolling on narrow screens. Countries, Fruits, Animals and
+  Irregular Verbs are rendered as grouped card grids.
 - Audio uses `speak()` from `src/services/tts.js`.
 - The **Show translation** toggle (off by default) controls whether the Spanish
   meaning (`member.es`) is rendered in the cards and the detail panel. The
@@ -198,8 +217,9 @@ behavior.
   back to off.
 - The detail panel (`WordDetail`) shows the selected member's image (flag or
   fruit, with fallback) or its emoji when there is no image (Family and
-  Animals), word, translation, example and any `alternateExamples` under
-  **Also:**.
+  Animals), the verb forms for irregular verbs (shown without repeating identical
+  forms), word, translation, example, `alternateExamples` under **Also:** and an
+  optional note.
 - Selection and playback state are not persisted (intentional, like the
   Builder).
 - Keep CSS compatible with Safari 12: no flex `gap` without a fallback, no
