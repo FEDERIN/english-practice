@@ -1534,9 +1534,10 @@ h3 {
 }
 
 .verb-card {
-  flex: 0 1 150px;
-  min-width: 128px;
-  min-height: 108px;
+  flex: 0 1 92px;
+  min-width: 78px;
+  min-height: 72px;
+  padding: 8px 4px;
 }
 
 .animal-emoji {
@@ -1587,7 +1588,7 @@ h3 {
 }
 
 .verb-name {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .verb-card-forms {
