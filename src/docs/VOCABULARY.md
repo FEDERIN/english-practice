@@ -16,7 +16,7 @@ changing the components, as long as the data follows the contract below.
 ## 2. Category structure
 
 A category may group members by `generations` (tree rows, used by Family) or by
-`groups` (named sections, used by Countries).
+`groups` (named sections, used by Countries and Fruits).
 
 ```js
 {
@@ -88,6 +88,7 @@ Each member has:
 | `group` | `string` | Id of the section (for grouped categories). |
 | `emoji` | `string` | Simple emoji supported by iOS 12 (fallback flag). |
 | `code` | `string` | Optional ISO 3166-1 alpha-2 code (used for FlagCDN images). |
+| `image` | `string` | Optional TheMealDB ingredient name (used for fruit images). |
 | `example` | `string` | Example sentence that contains the English word. |
 | `alternateExamples` | `array` | Optional additional example sentences that also contain the English word. |
 | `gender` | `string` | Optional: `male`, `female` or `neutral`. |
@@ -144,24 +145,46 @@ expanded (all open by default); while searching, groups stay expanded so results
 remain visible. If the selected country is filtered out, the detail panel moves
 to the first visible result.
 
-## 7. UI notes
+## 7. Fruits
+
+The Fruits submodule shows 53 fruits grouped by type (Citrus, Berries & grapes,
+Tropical, Stone fruits, Fruits used as vegetables, Other). Each fruit has an
+emoji, an English name, a Spanish name, an example sentence and an `image`
+ingredient name for
+TheMealDB (`https://www.themealdb.com/images/ingredients/<image>.png`). The
+default selection is `apple`.
+
+Images are loaded from TheMealDB without a key and cached by the service worker
+for offline use. When an ingredient image does not exist or fails to load, the
+card and detail panel show the bundled `public/vocabulary/fruit-placeholder.svg`
+image instead. Known 404 ingredient images are listed in `UNAVAILABLE_FRUIT_IMAGES`
+inside `src/components/vocabulary/shared/fruitImage.js`; those fruits skip the
+TheMealDB request and render the placeholder directly. `date` uses `Medjool Dates`
+because `Dates` is not published by TheMealDB; `passion_fruit` is skipped because
+the only available TheMealDB image is a can of juice, not a fruit photo. The toolbar offers type chips (**All** by default), an
+English or Spanish search and collapsible type headings, matching the Countries
+behavior.
+
+## 8. UI notes
 
 - Vocabulary opens on a topic list built from `vocabularyCategories`. Tapping a
-  topic opens its submodule (for example, **Family** or **Countries**) with a
-  back button to return to the topic list. Submodule components live in
-  `src/components/vocabulary/family/`, `src/components/vocabulary/countries/`
+  topic opens its submodule (for example, **Family**, **Countries** or
+  **Fruits**) with a back button to return to the topic list. Submodule
+  components live in `src/components/vocabulary/family/`,
+  `src/components/vocabulary/countries/`, `src/components/vocabulary/fruits/`
   and the shared `src/components/vocabulary/shared/`.
 - The Family tree is rendered as generation rows with simple CSS connectors and
-  horizontal scrolling on narrow screens. Countries are rendered as grouped card
-  grids.
+  horizontal scrolling on narrow screens. Countries and Fruits are rendered as
+  grouped card grids.
 - Audio uses `speak()` from `src/services/tts.js`.
 - The **Show translation** toggle (off by default) controls whether the Spanish
   meaning (`member.es`) is rendered in the cards and the detail panel. The
   preference is stored in `localStorage` under
   `english-practice-vocabulary-settings-v1`; if storage is unavailable it falls
   back to off.
-- The detail panel (`WordDetail`) shows the selected member's word, translation,
-  example and any `alternateExamples` under **Also:**.
+- The detail panel (`WordDetail`) shows the selected member's image (flag or
+  fruit, with fallback), word, translation, example and any `alternateExamples`
+  under **Also:**.
 - Selection and playback state are not persisted (intentional, like the
   Builder).
 - Keep CSS compatible with Safari 12: no flex `gap` without a fallback, no

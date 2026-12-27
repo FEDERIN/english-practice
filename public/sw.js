@@ -1,10 +1,15 @@
-var CACHE_NAME = 'english-practice-v12'
+var CACHE_NAME = 'english-practice-v13'
+var IMAGE_ORIGINS = [
+  'https://flagcdn.com',
+  'https://www.themealdb.com'
+]
 var APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './vocabulary/fruit-placeholder.svg'
 ]
 
 function absolute(path) {
@@ -66,13 +71,13 @@ self.addEventListener('fetch', function (event) {
 
   var url = new URL(request.url)
 
-  // Cache flag images from FlagCDN (cross-origin) for offline use.
-  if (url.origin === 'https://flagcdn.com') {
+  // Cache remote images (flags and fruit photos) for offline use.
+  if (IMAGE_ORIGINS.indexOf(url.origin) !== -1) {
     event.respondWith(
       caches.match(request).then(function (cached) {
         if (cached) return cached
         return fetch(request).then(function (response) {
-          if (response && response.status === 200) {
+          if (response && (response.status === 200 || response.type === 'opaque')) {
             var copy = response.clone()
             caches.open(CACHE_NAME).then(function (cache) {
               cache.put(request, copy)

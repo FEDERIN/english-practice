@@ -1,27 +1,49 @@
 import { useState } from 'react'
+import { FRUIT_PLACEHOLDER, mealDbImageUrl } from './fruitImage.js'
+
+function imageUrlFor(member) {
+  if (member.code) {
+    return 'https://flagcdn.com/w160/' + member.code.toLowerCase() + '.png'
+  }
+  return mealDbImageUrl(member)
+}
 
 export default function WordDetail({ member, playing, showTranslation, onPlay }) {
   var [failedId, setFailedId] = useState('')
 
   if (!member) return null
   var alternates = member.alternateExamples || []
-  var showFlag = member.code && failedId !== member.id
+  var imageUrl = imageUrlFor(member)
+  var imageFailed = failedId === member.id
+  var showRemoteImage = imageUrl && !imageFailed
+  var showFlagFallback = member.code && imageFailed
+  var showFruitPlaceholder = member.image && (imageFailed || !imageUrl)
 
   return (
     <aside className="family-detail" aria-live="polite">
       <p className="eyebrow">Selected word</p>
-      {showFlag ? (
+      {showRemoteImage ? (
         <img
-          className="family-detail-flag"
-          src={'https://flagcdn.com/w160/' + member.code.toLowerCase() + '.png'}
+          className={member.code ? 'family-detail-flag' : 'family-detail-fruit'}
+          src={imageUrl}
           alt=""
+          crossOrigin="anonymous"
           loading="lazy"
-          width="80"
-          height="60"
+          width={member.code ? '80' : '96'}
+          height={member.code ? '60' : '96'}
           onError={function () { setFailedId(member.id) }}
         />
       ) : null}
-      {!showFlag && member.code ? <span className="family-detail-emoji" aria-hidden="true">{member.emoji}</span> : null}
+      {showFlagFallback ? <span className="family-detail-emoji" aria-hidden="true">{member.emoji}</span> : null}
+      {showFruitPlaceholder ? (
+        <img
+          className="family-detail-fruit"
+          src={FRUIT_PLACEHOLDER}
+          alt="Fruits"
+          width="96"
+          height="96"
+        />
+      ) : null}
       <h3 className="family-detail-word">{member.en}</h3>
       {showTranslation ? <p className="family-detail-es">{member.es}</p> : null}
       <p className="family-detail-example">&ldquo;{member.example}&rdquo;</p>

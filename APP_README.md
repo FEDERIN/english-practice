@@ -12,6 +12,7 @@ The iPad mini 2 stops at **iOS 12.5.8**. Current React Native versions require i
 - **Vocabulary** — topic list that opens one submodule per topic.
   - **Family**: interactive family tree with English word, example sentence and pronunciation. Both sides of the family are included (paternal and maternal grandparents, uncles, aunts and cousins share the same vocabulary words). A **Family side** filter shows Paternal (default), Maternal or Both; central family members are always visible. Extra example sentences appear as **Also:** in the detail panel.
   - **Countries**: 196 countries with flags, grouped by continent, with continent filter and search. Tap a country to see its English/Spanish name, an example sentence and hear pronunciation.
+  - **Fruits**: 53 fruits grouped by type with images, a type filter and search. Tap a fruit to see its English/Spanish name, an example sentence and hear pronunciation.
   - Spanish meanings are hidden by default and can be shown with the **Show translation** toggle (remembered on the device).
 - **Fill in the blank** — 24 exercises generated from personal grammar notes (the "Ejercicios / Ejemplos de práctica" sections).
 - **Flashcards** — 18 vocabulary entries from `vocabulario.md`, with a "Known" marker.
@@ -79,5 +80,5 @@ The Sentence Builder deliberately returns two independent verdicts. A sentence c
 ## Notes
 
 - UI language is English; vocabulary meanings stay in Spanish because that is what the notes contain.
-- The service worker cache name is `english-practice-v12`. Bump it in `public/sw.js` when you deploy a new version so iPads refresh their cached files.
+- The service worker cache name is `english-practice-v13`. Bump it in `public/sw.js` when you deploy a new version so iPads refresh their cached files.
 - **TTS (optional):** the 🔊 button uses VoiceRSS. Get a free key at https://www.voicerss.org/ and set `VOICERSS_KEY` in `.env.local` (local) or as a Vercel environment variable. Without a key the button stays silent. Do not commit your key.

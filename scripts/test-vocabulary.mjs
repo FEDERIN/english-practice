@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { vocabularyCategories, getVocabularyCategory } from '../src/data/vocabulary/index.js'
 import { familyTree } from '../src/data/vocabulary/family.js'
 import { countriesCategory } from '../src/data/vocabulary/countries.js'
+import { fruitsCategory } from '../src/data/vocabulary/fruits.js'
+import { UNAVAILABLE_FRUIT_IMAGES, mealDbImageUrl } from '../src/components/vocabulary/shared/fruitImage.js'
 import { filterMembersBySide } from '../src/utils/vocabularySide.js'
 
 var GENDERS = ['male', 'female', 'neutral']
@@ -113,5 +115,42 @@ countriesCategory.members.forEach(function (member) {
 var argentina = countriesCategory.members.filter(function (member) { return member.id === 'argentina' })[0]
 assert.ok(argentina, 'argentina must exist')
 assert.equal(argentina.group, 'america')
+
+// Fruits-specific: 53 fruits across 6 groups, each with an image slug.
+assert.equal(fruitsCategory.id, 'fruits')
+assert.equal(fruitsCategory.members.length, 53)
+assert.equal(fruitsCategory.groups.length, 6)
+assert.equal(fruitsCategory.defaultMemberId, 'apple')
+var fruitGroupIds = fruitsCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(fruitGroupIds, ['citrus', 'berries', 'tropical', 'stone_fruits', 'savory', 'other'])
+assert.equal(UNAVAILABLE_FRUIT_IMAGES.length, 22, 'unexpected unavailable fruit image count')
+assert.equal(new Set(UNAVAILABLE_FRUIT_IMAGES).size, UNAVAILABLE_FRUIT_IMAGES.length, 'duplicate unavailable fruit image')
+var fruitIds = new Set(fruitsCategory.members.map(function (member) { return member.id }))
+UNAVAILABLE_FRUIT_IMAGES.forEach(function (image) {
+  assert.ok(
+    fruitsCategory.members.some(function (member) { return member.image === image }),
+    'unavailable image not used by a fruit: ' + image
+  )
+})
+fruitsCategory.members.forEach(function (member) {
+  assert.ok(typeof member.image === 'string' && member.image.length > 0, 'fruit missing image: ' + member.id)
+  var url = mealDbImageUrl(member)
+  if (UNAVAILABLE_FRUIT_IMAGES.indexOf(member.image) !== -1) {
+    assert.equal(url, '', 'unavailable fruit image must not request TheMealDB: ' + member.id)
+  } else {
+    assert.equal(
+      url,
+      'https://www.themealdb.com/images/ingredients/' + encodeURIComponent(member.image) + '.png',
+      'unexpected TheMealDB URL for ' + member.id
+    )
+  }
+})
+assert.ok(fruitIds.has('date'), 'date fruit must exist')
+var dateFruit = fruitsCategory.members.filter(function (member) { return member.id === 'date' })[0]
+assert.equal(dateFruit.image, 'Medjool Dates', 'date must use an existing TheMealDB image')
+var passionFruit = fruitsCategory.members.filter(function (member) { return member.id === 'passion_fruit' })[0]
+assert.ok(passionFruit, 'passion_fruit must exist')
+assert.equal(passionFruit.image, 'Passion Fruit', 'passion fruit should keep its canonical ingredient name')
+assert.equal(mealDbImageUrl(passionFruit), '', 'passion fruit must skip TheMealDB because its image is a can of juice')
 
 console.log('vocabulary validation: OK')
