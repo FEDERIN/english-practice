@@ -16,7 +16,7 @@ changing the components, as long as the data follows the contract below.
 ## 2. Category structure
 
 A category may group members by `generations` (tree rows, used by Family) or by
-`groups` (named sections, used by Countries, Fruits, Animals and Irregular Verbs).
+`groups` (named sections, used by Countries, Fruits, Animals, Irregular Verbs and Vegetables).
 
 ```js
 {
@@ -86,9 +86,9 @@ Each member has:
 | `es` | `string` | Spanish meaning. |
 | `generation` | `string` | Id of the generation row (for tree categories). |
 | `group` | `string` | Id of the section (for grouped categories). |
-| `emoji` | `string` | Emoji supported by iOS 12 (card/detail icon and fallback flag). Required unless `past` and `participle` are defined. |
+| `emoji` | `string` | Emoji supported by iOS 12 (card/detail icon and fallback flag). Required unless `past`/`participle` are defined or an `image` is provided. |
 | `code` | `string` | Optional ISO 3166-1 alpha-2 code (used for FlagCDN images). |
-| `image` | `string` | Optional TheMealDB ingredient name (used for fruit images). |
+| `image` | `string` | Optional TheMealDB ingredient name (used for fruit/vegetable images). |
 | `past` | `string` | Optional irregular simple past form (used by Irregular Verbs). |
 | `participle` | `string` | Optional irregular past participle form (used by Irregular Verbs). |
 | `example` | `string` | Example sentence that contains the English word (or, for verb entries, one of its forms). |
@@ -197,18 +197,34 @@ a search across base, Spanish, past and participle, and collapsible headings.
 Cards show only non-repeated forms; tapping a verb shows the full detail.
 Pronunciation reads the three forms together (for example "go, went, gone").
 
-## 10. UI notes
+## 10. Vegetables
+
+The Vegetables submodule shows 47 items grouped by type (Leafy greens, Root
+vegetables, Tubers & rhizomes, Bulbs & alliums, Stems & flowers, Fruits used as
+vegetables). It includes botanical vegetables and also reuses the Fruits
+"Fruits used as vegetables" group (tomato, cucumber, eggplant, bell pepper,
+zucchini, pumpkin, olive) because they are commonly treated as vegetables.
+Each item has an English name, Spanish name, a TheMealDB ingredient image slug
+and an example sentence. The default selection is `carrot`.
+
+Image URLs and unavailable-image handling are shared through
+`src/components/vocabulary/shared/fruitImage.js` (`mealDbImageUrl`,
+`UNAVAILABLE_MEALDB_IMAGES`). Members whose image is unavailable or fails to
+load use the local vegetable placeholder (`public/vocabulary/vegetable-placeholder.svg`).
+
+## 11. UI notes
 
 - Vocabulary opens on a topic list built from `vocabularyCategories`. Tapping a
   topic opens its submodule (for example, **Family**, **Countries**, **Fruits**,
-  **Animals** or **Irregular Verbs**) with a back button to return to the topic
-  list. Submodule components live in `src/components/vocabulary/family/`,
-  `src/components/vocabulary/countries/`, `src/components/vocabulary/fruits/`,
-  `src/components/vocabulary/animals/`, `src/components/vocabulary/verbs/` and
-  the shared `src/components/vocabulary/shared/`.
+  **Animals**, **Irregular Verbs** or **Vegetables**) with a back button to
+  return to the topic list. Submodule components live in
+  `src/components/vocabulary/family/`, `src/components/vocabulary/countries/`,
+  `src/components/vocabulary/fruits/`, `src/components/vocabulary/animals/`,
+  `src/components/vocabulary/verbs/`, `src/components/vocabulary/vegetables/`
+  and the shared `src/components/vocabulary/shared/`.
 - The Family tree is rendered as generation rows with simple CSS connectors and
-  horizontal scrolling on narrow screens. Countries, Fruits, Animals and
-  Irregular Verbs are rendered as grouped card grids.
+  horizontal scrolling on narrow screens. Countries, Fruits, Animals, Irregular
+  Verbs and Vegetables are rendered as grouped card grids.
 - Audio uses `speak()` from `src/services/tts.js`.
 - The **Show translation** toggle (off by default) controls whether the Spanish
   meaning (`member.es`) is rendered in the cards and the detail panel. The
@@ -216,10 +232,10 @@ Pronunciation reads the three forms together (for example "go, went, gone").
   `english-practice-vocabulary-settings-v1`; if storage is unavailable it falls
   back to off.
 - The detail panel (`WordDetail`) shows the selected member's image (flag or
-  fruit, with fallback) or its emoji when there is no image (Family and
-  Animals), the verb forms for irregular verbs (shown without repeating identical
-  forms), word, translation, example, `alternateExamples` under **Also:** and an
-  optional note.
+  TheMealDB food image, with fallback) or its emoji when there is no image, the
+  verb forms for irregular verbs (shown without repeating identical forms),
+  word, translation, example, `alternateExamples` under **Also:** and an optional
+  note.
 - Selection and playback state are not persisted (intentional, like the
   Builder).
 - Keep CSS compatible with Safari 12: no flex `gap` without a fallback, no

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Vegetables">
+  <rect width="160" height="160" rx="18" fill="#f7f5f0"/>
+  <path d="M58 108 C44 100 38 84 42 68 C46 52 60 44 74 48 C84 28 102 24 116 36 C132 50 130 74 118 90 C108 106 84 114 66 110 Z" fill="#7fb069"/>
+  <path d="M92 108 C96 92 98 74 102 58" fill="none" stroke="#5a8a4a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M76 98 C70 86 68 74 70 60" fill="none" stroke="#5a8a4a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M74 116 L68 136 L82 136 Z" fill="#d9a066"/>
+  <rect x="68" y="108" width="14" height="10" rx="3" fill="#d9a066"/>
+  <circle cx="108" cy="56" r="10" fill="#f28b82" opacity="0.9"/>
+  <circle cx="118" cy="72" r="8" fill="#f28b82" opacity="0.75"/>
+  <text x="80" y="152" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#1f3a4d">Vegetables</text>
+</svg>

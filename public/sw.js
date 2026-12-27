@@ -1,4 +1,4 @@
-var CACHE_NAME = 'english-practice-v15'
+var CACHE_NAME = 'english-practice-v16'
 var IMAGE_ORIGINS = [
   'https://flagcdn.com',
   'https://www.themealdb.com'
