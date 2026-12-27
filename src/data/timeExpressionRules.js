@@ -87,6 +87,19 @@ export var timeExpressionRules = {
   },
   "daily_count_frequency": {
     "expressions": {
+      "present_simple": {
+        "duration": {
+          "compatible": {
+            "idsVerb": {
+              "run": ["for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
+            "categories": [
+              "daily_duration_medium", "daily_duration_short",
+              "general_duration_long"
+            ]
+          }
+        }
+      },
       "global": {
         "duration": {
           "compatible": {
@@ -111,6 +124,18 @@ export var timeExpressionRules = {
   },
   "time_of_day": {
     "expressions": {
+      "present_simple": {
+        "duration": {
+          "compatible": {
+            "idsVerb": {
+              "run": ["for_an_hour", "for_30_minutes", "for_15_minutes", "for_a_few_minutes"]
+            },
+            "categories": [
+              "daily_duration_medium", "daily_duration_short"
+            ]
+          }
+        }
+      },
       "global": {
         "duration": {
           "compatible": {

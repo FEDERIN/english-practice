@@ -9,7 +9,8 @@ export var complement = {
     "open",
     "close",
     "lock",
-    "unlock"
+    "unlock",
+    "clean"
   ],
   "articles": [
     "a",
@@ -17,5 +18,5 @@ export var complement = {
     ""
   ],
   "context": "household",
-  "note": "Doors are openings that can be opened, closed, locked, and unlocked."
+  "note": "Doors are openings that can be opened, closed, locked, unlocked, and cleaned."
 }

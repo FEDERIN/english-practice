@@ -23,17 +23,24 @@ import {
   ingForm,
   pastForm,
   participleForm,
+  pluralize,
   isVerbCompatibleWithSubject,
   VERB_LEVELS,
   loadAllComplements,
 } from '../src/data/sentenceBuilder.js'
 
 await loadAllComplements()
-import { getAvailableVerbs } from '../src/hooks/builderDerived.js'
+import { getAvailableVerbs, getAvailableComplements } from '../src/hooks/builderDerived.js'
 import { timeExpressionRules } from '../src/data/timeExpressionRules.js'
 import { timeExpressionAllowedTenses } from '../src/data/timeExpressionTenses.js'
 import { timeExpressionForbidden } from '../src/data/timeExpressionForbidden.js'
 import { durations as durationsList, durationCategories } from '../src/data/durations.js'
+import { verbs as verbsA1 } from '../src/data/verbs/a1.js'
+import { verbs as verbsA2 } from '../src/data/verbs/a2.js'
+import { verbs as verbsB1 } from '../src/data/verbs/b1.js'
+import { verbs as verbsB2 } from '../src/data/verbs/b2.js'
+import { verbs as verbsC1 } from '../src/data/verbs/c1.js'
+import { verbs as verbsC2 } from '../src/data/verbs/c2.js'
 import { generateSentenceBatch } from '../src/utils/generateSentenceBatch.js'
 
 function evaluate(tenseId, subjectId, verbId, timeId, sentence) {
@@ -367,6 +374,23 @@ check('every verb has a valid CEFR level', function () {
   })
 })
 
+check('verb level files only contain their level and aggregate without duplicates', function () {
+  var byLevel = { A1: verbsA1, A2: verbsA2, B1: verbsB1, B2: verbsB2, C1: verbsC1, C2: verbsC2 }
+  var seen = {}
+  var expectedIds = []
+  VERB_LEVELS.forEach(function (level) {
+    var list = byLevel[level]
+    assert.ok(Array.isArray(list), 'missing verb file for level: ' + level)
+    list.forEach(function (verb) {
+      assert.equal(verb.level, level, verb.id + ' level mismatch in ' + level + ' file')
+      assert.equal(seen[verb.id], undefined, 'duplicate verb id across level files: ' + verb.id)
+      seen[verb.id] = true
+      expectedIds.push(verb.id)
+    })
+  })
+  assert.deepEqual(verbs.map(function (v) { return v.id }), expectedIds)
+})
+
 check('level filter: getAvailableVerbs respects selectedVerbLevels', function () {
   var a1 = getAvailableVerbs(getTime('every_day'), 'present_simple', 'i', ['A1'])
   assert.ok(a1.length > 0)
@@ -673,8 +697,117 @@ check('durationsForVerb excludes long continuous durations for drive in present_
   assert.equal(ids.indexOf('for_three_days'), -1)
   assert.ok(ids.indexOf('for_an_hour') !== -1)
   var studyIds = durationsForVerb('study', 'present_simple').map(function (d) { return d.id })
-  assert.ok(studyIds.indexOf('for_three_months') !== -1)
+  assert.equal(studyIds.indexOf('for_three_months'), -1)
+  assert.equal(studyIds.indexOf('for_two_months'), -1)
+  assert.equal(studyIds.indexOf('for_a_month'), -1)
   assert.ok(studyIds.indexOf('for_a_week') !== -1)
+  var pastStudyIds = durationsForVerb('study', 'simple_past').map(function (d) { return d.id })
+  assert.ok(pastStudyIds.indexOf('for_three_months') !== -1)
+  assert.ok(pastStudyIds.indexOf('for_two_months') !== -1)
+  assert.ok(pastStudyIds.indexOf('for_a_month') !== -1)
+})
+
+check('present simple long durations require a time reference and are cleared/generic-blocked without one', function () {
+  var month = durationsList.filter(function (d) { return d.id === 'for_a_month' })[0]
+  var week = durationsList.filter(function (d) { return d.id === 'for_a_week' })[0]
+  assert.ok(month)
+  assert.ok(week)
+  assert.equal((month.allowedTenses || []).indexOf('present_simple'), -1)
+  assert.equal(month.requiresTimeReference, null)
+  assert.deepEqual(week.requiresTimeReference, { present_simple: true })
+
+  var present = evaluateSentence(
+    'present_simple',
+    getSubject('i'),
+    getVerb('clean'),
+    null,
+    'I clean my room for a month.',
+    'affirmative',
+    getComplement('room__possessive', getSubject('i')),
+    '',
+    null,
+    'for a month'
+  )
+  assert.equal(present.grammatical, true)
+  assert.equal(present.combinationNatural, false)
+  assert.equal(present.natural, false)
+  assert.match(present.naturalMessage, /not the most natural pairing/i)
+
+  var past = evaluateSentence(
+    'simple_past',
+    getSubject('i'),
+    getVerb('clean'),
+    null,
+    'I cleaned my room for a month.',
+    'affirmative',
+    getComplement('room__possessive', getSubject('i')),
+    '',
+    null,
+    'for a month'
+  )
+  assert.equal(past.grammatical, true)
+  assert.equal(past.natural, true)
+
+  var healthy = evaluateSentence(
+    'present_simple',
+    getSubject('i'),
+    getVerb('clean'),
+    getTime('every_day'),
+    'I clean my room for an hour every day.',
+    'affirmative',
+    getComplement('room__possessive', getSubject('i')),
+    'every day',
+    null,
+    'for an hour'
+  )
+  assert.equal(healthy.grammatical, true)
+  assert.equal(healthy.natural, true)
+
+  var bareWeek = evaluateSentence(
+    'present_simple',
+    getSubject('i'),
+    getVerb('clean'),
+    null,
+    'I clean my room for a week.',
+    'affirmative',
+    getComplement('room__possessive', getSubject('i')),
+    '',
+    null,
+    'for a week'
+  )
+  assert.equal(bareWeek.natural, false)
+
+  var habitualWeek = evaluateSentence(
+    'present_simple',
+    getSubject('i'),
+    getVerb('clean'),
+    getTime('every_month'),
+    'I clean my room for a week every month.',
+    'affirmative',
+    getComplement('room__possessive', getSubject('i')),
+    'every month',
+    null,
+    'for a week'
+  )
+  assert.equal(habitualWeek.grammatical, true)
+  assert.equal(habitualWeek.natural, true)
+
+  var reported = evaluateSentence(
+    'present_simple',
+    getSubject('i'),
+    getVerb('clean'),
+    getTime('twice_a_day'),
+    'I clean the floor twice a day for three days.',
+    'affirmative',
+    getComplement('floor__the', getSubject('i')),
+    'twice a day',
+    null,
+    'for three days'
+  )
+  assert.equal(reported.grammatical, true)
+  assert.equal(reported.combinationNatural, false)
+  assert.equal(reported.natural, false)
+  assert.match(reported.naturalMessage, /not compatible with this time expression/i)
 })
 
 check('durationsForVerb keeps normal behavior when excludeDuration is false/absent', function () {
@@ -1085,6 +1218,50 @@ check('randomCombination never produces an incompatible subject-verb pair', func
       assert.equal(isVerbCompatibleWithSubject(inf, combination.subjectId), true, 'incompatible infinitive pair: ' + combination.subjectId + ' + ' + combination.infinitiveVerbId)
     }
   }
+})
+
+check('pluralize handles singular words ending in s', function () {
+  assert.equal(pluralize('bus'), 'buses')
+  assert.equal(pluralize('class'), 'classes')
+  var youBusTexts = getAvailableComplements(getSubject('you'), getVerb('clean'))
+    .filter(function (c) { return c.baseId === 'bus' })
+    .map(function (c) { return c.text })
+  assert.ok(youBusTexts.indexOf('a bus') !== -1)
+  assert.ok(youBusTexts.indexOf('buses') !== -1)
+  assert.ok(youBusTexts.indexOf('your bus') !== -1)
+  assert.equal(youBusTexts.indexOf('bus'), -1)
+  var iBusTexts = getAvailableComplements(getSubject('i'), getVerb('clean'))
+    .filter(function (c) { return c.baseId === 'bus' })
+    .map(function (c) { return c.text })
+  assert.ok(iBusTexts.indexOf('a bus') !== -1)
+  assert.equal(iBusTexts.indexOf('bus'), -1)
+  var classTexts = getAvailableComplements(getSubject('i'), getVerb('have'))
+    .filter(function (c) { return c.id.indexOf('work_study_activities__class') === 0 })
+    .map(function (c) { return c.text })
+  assert.ok(classTexts.indexOf('a class') !== -1)
+})
+
+check('clean supports recommended household and personal complements', function () {
+  var list = getAvailableComplements(getSubject('i'), getVerb('clean'))
+  var byBase = {}
+  for (var i = 0; i < list.length; i++) {
+    var c = list[i]
+    if (!c.baseId) continue
+    if (!byBase[c.baseId]) byBase[c.baseId] = []
+    byBase[c.baseId].push(c.text)
+  }
+  var expectedBases = ['floor', 'kitchen', 'bathroom', 'bedroom', 'table', 'desk', 'mirror', 'door', 'bike', 'shoes']
+  for (var b = 0; b < expectedBases.length; b++) {
+    assert.ok(byBase[expectedBases[b]], 'missing clean complement: ' + expectedBases[b])
+  }
+  assert.ok(byBase.floor.indexOf('the floor') !== -1)
+  assert.ok(byBase.kitchen.indexOf('the kitchen') !== -1)
+  assert.ok(byBase.bedroom.indexOf('the bedroom') !== -1)
+  assert.ok(byBase.desk.indexOf('my desk') !== -1)
+  assert.ok(byBase.door.indexOf('a door') !== -1)
+  assert.ok(byBase.bike.indexOf('my bike') !== -1)
+  assert.ok(byBase.shoes.indexOf('my shoes') !== -1)
+  assert.equal(byBase.dishes, undefined)
 })
 
 console.log('\n' + passed + ' tests passed.')
