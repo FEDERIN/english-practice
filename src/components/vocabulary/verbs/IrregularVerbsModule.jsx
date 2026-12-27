@@ -33,13 +33,6 @@ function pronunciationText(member) {
   return member.en
 }
 
-function formsLabel(member) {
-  if (!member || !member.past || !member.participle) return ''
-  if (member.past === member.en && member.participle === member.en) return ''
-  if (member.past === member.participle) return member.past
-  return member.past + ' · ' + member.participle
-}
-
 export default function IrregularVerbsModule({ category, showTranslation }) {
   var [groupFilter, setGroupFilter] = useState(ALL)
   var [query, setQuery] = useState('')
@@ -214,7 +207,6 @@ export default function IrregularVerbsModule({ category, showTranslation }) {
                       <div className="verb-grid">
                         {members.map(function (member) {
                           var isActive = selectedMember && selectedMember.id === member.id
-                          var forms = formsLabel(member)
                           return (
                             <button
                               key={member.id}
@@ -224,7 +216,6 @@ export default function IrregularVerbsModule({ category, showTranslation }) {
                               onClick={function () { selectMember(member.id) }}
                             >
                               <span className="verb-name">{member.en}</span>
-                              {forms ? <span className="verb-card-forms">{forms}</span> : null}
                               {showTranslation ? <span className="verb-es">{member.es}</span> : null}
                             </button>
                           )
