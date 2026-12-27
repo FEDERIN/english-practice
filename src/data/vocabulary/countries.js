@@ -29,7 +29,7 @@ export var countriesCategory = {
     {
       "id": "afghanistan",
       "en": "Afghanistan",
-      "es": "Afganist?n",
+      "es": "Afganistán",
       "group": "asia",
       "code": "AF",
       "emoji": "🇦🇫",
@@ -119,7 +119,7 @@ export var countriesCategory = {
     {
       "id": "azerbaijan",
       "en": "Azerbaijan",
-      "es": "Azerbaiy?n",
+      "es": "Azerbaiyán",
       "group": "asia",
       "code": "AZ",
       "emoji": "🇦🇿",
@@ -137,7 +137,7 @@ export var countriesCategory = {
     {
       "id": "bahrain",
       "en": "Bahrain",
-      "es": "Bar?in",
+      "es": "Baréin",
       "group": "asia",
       "code": "BH",
       "emoji": "🇧🇭",
@@ -146,7 +146,7 @@ export var countriesCategory = {
     {
       "id": "bangladesh",
       "en": "Bangladesh",
-      "es": "Banglad?s",
+      "es": "Bangladés",
       "group": "asia",
       "code": "BD",
       "emoji": "🇧🇩",
@@ -173,7 +173,7 @@ export var countriesCategory = {
     {
       "id": "belgium",
       "en": "Belgium",
-      "es": "B?lgica",
+      "es": "Bélgica",
       "group": "europe",
       "code": "BE",
       "emoji": "🇧🇪",
@@ -191,7 +191,7 @@ export var countriesCategory = {
     {
       "id": "benin",
       "en": "Benin",
-      "es": "Ben?n",
+      "es": "Benín",
       "group": "africa",
       "code": "BJ",
       "emoji": "🇧🇯",
@@ -200,7 +200,7 @@ export var countriesCategory = {
     {
       "id": "bhutan",
       "en": "Bhutan",
-      "es": "But?n",
+      "es": "Bután",
       "group": "asia",
       "code": "BT",
       "emoji": "🇧🇹",
@@ -245,7 +245,7 @@ export var countriesCategory = {
     {
       "id": "brunei",
       "en": "Brunei",
-      "es": "Brun?i",
+      "es": "Brunéi",
       "group": "asia",
       "code": "BN",
       "emoji": "🇧🇳",
@@ -299,7 +299,7 @@ export var countriesCategory = {
     {
       "id": "cameroon",
       "en": "Cameroon",
-      "es": "Camer?n",
+      "es": "Camerún",
       "group": "africa",
       "code": "CM",
       "emoji": "🇨🇲",
@@ -308,7 +308,7 @@ export var countriesCategory = {
     {
       "id": "canada",
       "en": "Canada",
-      "es": "Canad?",
+      "es": "Canadá",
       "group": "america",
       "code": "CA",
       "emoji": "🇨🇦",
@@ -317,7 +317,7 @@ export var countriesCategory = {
     {
       "id": "central_african_republic",
       "en": "the Central African Republic",
-      "es": "Rep?blica Centroafricana",
+      "es": "República Centroafricana",
       "group": "africa",
       "code": "CF",
       "emoji": "🇨🇫",
@@ -425,7 +425,7 @@ export var countriesCategory = {
     {
       "id": "democratic_republic_of_the_congo",
       "en": "the Democratic Republic of the Congo",
-      "es": "Rep?blica Democr?tica del Congo",
+      "es": "República Democrática del Congo",
       "group": "africa",
       "code": "CD",
       "emoji": "🇨🇩",
@@ -461,7 +461,7 @@ export var countriesCategory = {
     {
       "id": "dominican_republic",
       "en": "the Dominican Republic",
-      "es": "Rep?blica Dominicana",
+      "es": "República Dominicana",
       "group": "america",
       "code": "DO",
       "emoji": "🇩🇴",
@@ -533,7 +533,7 @@ export var countriesCategory = {
     {
       "id": "ethiopia",
       "en": "Ethiopia",
-      "es": "Etiop?a",
+      "es": "Etiopía",
       "group": "africa",
       "code": "ET",
       "emoji": "🇪🇹",
@@ -569,7 +569,7 @@ export var countriesCategory = {
     {
       "id": "gabon",
       "en": "Gabon",
-      "es": "Gab?n",
+      "es": "Gabón",
       "group": "africa",
       "code": "GA",
       "emoji": "🇬🇦",
@@ -650,7 +650,7 @@ export var countriesCategory = {
     {
       "id": "guinea_bissau",
       "en": "Guinea-Bissau",
-      "es": "Guinea-Bis?u",
+      "es": "Guinea-Bisáu",
       "group": "africa",
       "code": "GW",
       "emoji": "🇬🇼",
@@ -668,7 +668,7 @@ export var countriesCategory = {
     {
       "id": "haiti",
       "en": "Haiti",
-      "es": "Hait?",
+      "es": "Haití",
       "group": "america",
       "code": "HT",
       "emoji": "🇭🇹",
@@ -686,7 +686,7 @@ export var countriesCategory = {
     {
       "id": "hungary",
       "en": "Hungary",
-      "es": "Hungr?a",
+      "es": "Hungría",
       "group": "europe",
       "code": "HU",
       "emoji": "🇭🇺",
@@ -722,7 +722,7 @@ export var countriesCategory = {
     {
       "id": "iran",
       "en": "Iran",
-      "es": "Ir?n",
+      "es": "Irán",
       "group": "asia",
       "code": "IR",
       "emoji": "🇮🇷",
@@ -776,7 +776,7 @@ export var countriesCategory = {
     {
       "id": "japan",
       "en": "Japan",
-      "es": "Jap?n",
+      "es": "Japón",
       "group": "asia",
       "code": "JP",
       "emoji": "🇯🇵",
@@ -794,7 +794,7 @@ export var countriesCategory = {
     {
       "id": "kazakhstan",
       "en": "Kazakhstan",
-      "es": "Kazajist?n",
+      "es": "Kazajistán",
       "group": "asia",
       "code": "KZ",
       "emoji": "🇰🇿",
@@ -830,7 +830,7 @@ export var countriesCategory = {
     {
       "id": "kyrgyzstan",
       "en": "Kyrgyzstan",
-      "es": "Kirguist?n",
+      "es": "Kirguistán",
       "group": "asia",
       "code": "KG",
       "emoji": "🇰🇬",
@@ -857,7 +857,7 @@ export var countriesCategory = {
     {
       "id": "lebanon",
       "en": "Lebanon",
-      "es": "L?bano",
+      "es": "Líbano",
       "group": "asia",
       "code": "LB",
       "emoji": "🇱🇧",
@@ -956,7 +956,7 @@ export var countriesCategory = {
     {
       "id": "mali",
       "en": "Mali",
-      "es": "Mal?",
+      "es": "Malí",
       "group": "africa",
       "code": "ML",
       "emoji": "🇲🇱",
@@ -1001,7 +1001,7 @@ export var countriesCategory = {
     {
       "id": "mexico",
       "en": "Mexico",
-      "es": "M?xico",
+      "es": "México",
       "group": "america",
       "code": "MX",
       "emoji": "🇲🇽",
@@ -1028,7 +1028,7 @@ export var countriesCategory = {
     {
       "id": "monaco",
       "en": "Monaco",
-      "es": "M?naco",
+      "es": "Mónaco",
       "group": "europe",
       "code": "MC",
       "emoji": "🇲🇨",
@@ -1109,7 +1109,7 @@ export var countriesCategory = {
     {
       "id": "netherlands",
       "en": "the Netherlands",
-      "es": "Pa?ses Bajos",
+      "es": "Países Bajos",
       "group": "europe",
       "code": "NL",
       "emoji": "🇳🇱",
@@ -1136,7 +1136,7 @@ export var countriesCategory = {
     {
       "id": "niger",
       "en": "Niger",
-      "es": "N?ger",
+      "es": "Níger",
       "group": "africa",
       "code": "NE",
       "emoji": "🇳🇪",
@@ -1181,7 +1181,7 @@ export var countriesCategory = {
     {
       "id": "oman",
       "en": "Oman",
-      "es": "Om?n",
+      "es": "Omán",
       "group": "asia",
       "code": "OM",
       "emoji": "🇴🇲",
@@ -1190,7 +1190,7 @@ export var countriesCategory = {
     {
       "id": "pakistan",
       "en": "Pakistan",
-      "es": "Pakist?n",
+      "es": "Pakistán",
       "group": "asia",
       "code": "PK",
       "emoji": "🇵🇰",
@@ -1217,7 +1217,7 @@ export var countriesCategory = {
     {
       "id": "panama",
       "en": "Panama",
-      "es": "Panam?",
+      "es": "Panamá",
       "group": "america",
       "code": "PA",
       "emoji": "🇵🇦",
@@ -1226,7 +1226,7 @@ export var countriesCategory = {
     {
       "id": "papua_new_guinea",
       "en": "Papua New Guinea",
-      "es": "Pap?a Nueva Guinea",
+      "es": "Papúa Nueva Guinea",
       "group": "oceania",
       "code": "PG",
       "emoji": "🇵🇬",
@@ -1244,7 +1244,7 @@ export var countriesCategory = {
     {
       "id": "peru",
       "en": "Peru",
-      "es": "Per?",
+      "es": "Perú",
       "group": "america",
       "code": "PE",
       "emoji": "🇵🇪",
@@ -1289,7 +1289,7 @@ export var countriesCategory = {
     {
       "id": "republic_of_the_congo",
       "en": "the Republic of the Congo",
-      "es": "Rep?blica del Congo",
+      "es": "República del Congo",
       "group": "africa",
       "code": "CG",
       "emoji": "🇨🇬",
@@ -1325,7 +1325,7 @@ export var countriesCategory = {
     {
       "id": "saint_kitts_and_nevis",
       "en": "Saint Kitts and Nevis",
-      "es": "San Crist?bal y Nieves",
+      "es": "San Cristóbal y Nieves",
       "group": "america",
       "code": "KN",
       "emoji": "🇰🇳",
@@ -1334,7 +1334,7 @@ export var countriesCategory = {
     {
       "id": "saint_lucia",
       "en": "Saint Lucia",
-      "es": "Santa Luc?a",
+      "es": "Santa Lucía",
       "group": "america",
       "code": "LC",
       "emoji": "🇱🇨",
@@ -1370,7 +1370,7 @@ export var countriesCategory = {
     {
       "id": "sao_tome_and_principe",
       "en": "Sao Tome and Principe",
-      "es": "Santo Tom? y Pr?ncipe",
+      "es": "Santo Tomé y Príncipe",
       "group": "africa",
       "code": "ST",
       "emoji": "🇸🇹",
@@ -1451,7 +1451,7 @@ export var countriesCategory = {
     {
       "id": "solomon_islands",
       "en": "the Solomon Islands",
-      "es": "Islas Salom?n",
+      "es": "Islas Salomón",
       "group": "oceania",
       "code": "SB",
       "emoji": "🇸🇧",
@@ -1469,7 +1469,7 @@ export var countriesCategory = {
     {
       "id": "south_africa",
       "en": "South Africa",
-      "es": "Sud?frica",
+      "es": "Sudáfrica",
       "group": "africa",
       "code": "ZA",
       "emoji": "🇿🇦",
@@ -1487,7 +1487,7 @@ export var countriesCategory = {
     {
       "id": "south_sudan",
       "en": "South Sudan",
-      "es": "Sud?n del Sur",
+      "es": "Sudán del Sur",
       "group": "africa",
       "code": "SS",
       "emoji": "🇸🇸",
@@ -1496,7 +1496,7 @@ export var countriesCategory = {
     {
       "id": "spain",
       "en": "Spain",
-      "es": "Espa?a",
+      "es": "España",
       "group": "europe",
       "code": "ES",
       "emoji": "🇪🇸",
@@ -1514,7 +1514,7 @@ export var countriesCategory = {
     {
       "id": "sudan",
       "en": "Sudan",
-      "es": "Sud?n",
+      "es": "Sudán",
       "group": "africa",
       "code": "SD",
       "emoji": "🇸🇩",
@@ -1559,7 +1559,7 @@ export var countriesCategory = {
     {
       "id": "taiwan",
       "en": "Taiwan",
-      "es": "Taiw?n",
+      "es": "Taiwán",
       "group": "asia",
       "code": "TW",
       "emoji": "🇹🇼",
@@ -1568,7 +1568,7 @@ export var countriesCategory = {
     {
       "id": "tajikistan",
       "en": "Tajikistan",
-      "es": "Tayikist?n",
+      "es": "Tayikistán",
       "group": "asia",
       "code": "TJ",
       "emoji": "🇹🇯",
@@ -1631,7 +1631,7 @@ export var countriesCategory = {
     {
       "id": "tunisia",
       "en": "Tunisia",
-      "es": "T?nez",
+      "es": "Túnez",
       "group": "africa",
       "code": "TN",
       "emoji": "🇹🇳",
@@ -1640,7 +1640,7 @@ export var countriesCategory = {
     {
       "id": "turkey",
       "en": "Turkey",
-      "es": "Turqu?a",
+      "es": "Turquía",
       "group": "asia",
       "code": "TR",
       "emoji": "🇹🇷",
@@ -1649,7 +1649,7 @@ export var countriesCategory = {
     {
       "id": "turkmenistan",
       "en": "Turkmenistan",
-      "es": "Turkmenist?n",
+      "es": "Turkmenistán",
       "group": "asia",
       "code": "TM",
       "emoji": "🇹🇲",
@@ -1685,7 +1685,7 @@ export var countriesCategory = {
     {
       "id": "united_arab_emirates",
       "en": "the United Arab Emirates",
-      "es": "Emiratos ?rabes Unidos",
+      "es": "Emiratos Árabes Unidos",
       "group": "asia",
       "code": "AE",
       "emoji": "🇦🇪",
@@ -1721,7 +1721,7 @@ export var countriesCategory = {
     {
       "id": "uzbekistan",
       "en": "Uzbekistan",
-      "es": "Uzbekist?n",
+      "es": "Uzbekistán",
       "group": "asia",
       "code": "UZ",
       "emoji": "🇺🇿",
