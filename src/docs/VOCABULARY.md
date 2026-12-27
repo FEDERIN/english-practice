@@ -1,14 +1,15 @@
 # Vocabulary
 
 Documentation for the vocabulary module data used by
-`src/data/vocabulary/index.js` and `src/components/vocabulary/`.
+`src/data/vocabulary/manifest.js`, `src/data/vocabulary/index.js` and `src/components/vocabulary/`.
 
 ## 1. Purpose
 
-`vocabularyCategories` lists the vocabulary topics shown in the Vocabulary
-view. Each category is a set of related words shown as cards or a tree.
-Selecting a member shows the English word, its Spanish meaning, an example
-sentence and a pronunciation button.
+`vocabularyManifest` lists the vocabulary topics shown in the Vocabulary view.
+Each category is a set of related words shown as cards or a tree.
+`index.js` exposes lightweight metadata for the topic list and lazy-loads the
+selected topic's data/module on demand. Selecting a member shows the English
+word, its Spanish meaning, an example sentence and a pronunciation button.
 
 The module is data-driven: adding a new category or member does not require
 changing the components, as long as the data follows the contract below.
@@ -102,13 +103,11 @@ Each member has:
 
 1. Create a new file in `src/data/vocabulary/` that exports an object with the
    structure above, or add a member to an existing category.
-2. Register the new category in `src/data/vocabulary/index.js`
-   (`vocabularyCategories`).
-3. Create the component under `src/components/vocabulary/<submodule>/` and
-   register it in `vocabularyModules` inside
-   `src/components/vocabulary/submodules.js`. Categories without a component
-   show a "coming soon" message.
-4. Run `npm.cmd test` to validate ids, fields, sections and examples.
+2. Register the new category in `src/data/vocabulary/manifest.js` with `id`,
+   `label`, `description`, `memberCount`, `load()` and `loadModule()`.
+3. Create the component under `src/components/vocabulary/<submodule>/`. The
+   manifest `loadModule()` import must point to it.
+4. Run `npm.cmd test` to validate manifest, ids, fields, sections and examples.
 5. Bump the service worker cache version in `public/sw.js` when deploying.
 
 ## 5. Family
