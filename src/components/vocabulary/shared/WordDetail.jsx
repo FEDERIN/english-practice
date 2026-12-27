@@ -45,6 +45,22 @@ export default function WordDetail({ member, playing, showTranslation, onPlay })
         />
       ) : null}
       <h3 className="family-detail-word">{member.en}</h3>
+      {member.past && member.participle ? (
+        <div className="verb-detail-forms">
+          <span className="verb-detail-form">
+            <span className="verb-detail-form-label">Base</span>
+            <span className="verb-detail-form-value">{member.en}</span>
+          </span>
+          <span className="verb-detail-form">
+            <span className="verb-detail-form-label">Past</span>
+            <span className="verb-detail-form-value">{member.past}</span>
+          </span>
+          <span className="verb-detail-form">
+            <span className="verb-detail-form-label">Past participle</span>
+            <span className="verb-detail-form-value">{member.participle}</span>
+          </span>
+        </div>
+      ) : null}
       {showTranslation ? <p className="family-detail-es">{member.es}</p> : null}
       <p className="family-detail-example">&ldquo;{member.example}&rdquo;</p>
       {alternates.length ? (

@@ -1387,10 +1387,11 @@ h3 {
   margin-top: 12px;
 }
 
-/* Countries, Fruits and Animals */
+/* Countries, Fruits, Animals and Irregular Verbs */
 .countries-toolbar,
 .fruits-toolbar,
-.animals-toolbar {
+.animals-toolbar,
+.verbs-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -1399,7 +1400,8 @@ h3 {
 
 .countries-search,
 .fruits-search,
-.animals-search {
+.animals-search,
+.verbs-search {
   flex: 1 1 220px;
   min-width: 180px;
   max-width: 320px;
@@ -1408,7 +1410,8 @@ h3 {
 
 .countries-search .search-input,
 .fruits-search .search-input,
-.animals-search .search-input {
+.animals-search .search-input,
+.verbs-search .search-input {
   width: 100%;
   max-width: none;
   margin: 0;
@@ -1416,7 +1419,8 @@ h3 {
 
 .countries-panel,
 .fruits-panel,
-.animals-panel {
+.animals-panel,
+.verbs-panel {
   max-height: 560px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -1424,25 +1428,29 @@ h3 {
 
 .country-group,
 .fruit-group,
-.animal-group {
+.animal-group,
+.verb-group {
   margin-bottom: 14px;
 }
 
 .country-group:last-child,
 .fruit-group:last-child,
-.animal-group:last-child {
+.animal-group:last-child,
+.verb-group:last-child {
   margin-bottom: 0;
 }
 
 .country-group-heading-wrap,
 .fruit-group-heading-wrap,
-.animal-group-heading-wrap {
+.animal-group-heading-wrap,
+.verb-group-heading-wrap {
   margin: 0 4px 8px;
 }
 
 .country-group-heading,
 .fruit-group-heading,
-.animal-group-heading {
+.animal-group-heading,
+.verb-group-heading {
   display: flex;
   align-items: center;
   width: 100%;
@@ -1458,7 +1466,8 @@ h3 {
 
 .country-group-title,
 .fruit-group-title,
-.animal-group-title {
+.animal-group-title,
+.verb-group-title {
   margin: 0;
   color: var(--navy);
   font-size: 13px;
@@ -1469,7 +1478,8 @@ h3 {
 
 .country-group-count,
 .fruit-group-count,
-.animal-group-count {
+.animal-group-count,
+.verb-group-count {
   margin-left: 8px;
   color: var(--muted);
   font-size: 12px;
@@ -1478,7 +1488,8 @@ h3 {
 
 .country-group-chevron,
 .fruit-group-chevron,
-.animal-group-chevron {
+.animal-group-chevron,
+.verb-group-chevron {
   margin-left: auto;
   padding-left: 10px;
   color: var(--teal);
@@ -1489,7 +1500,8 @@ h3 {
 
 .country-grid,
 .fruit-grid,
-.animal-grid {
+.animal-grid,
+.verb-grid {
   display: flex;
   flex-wrap: wrap;
   margin: -4px;
@@ -1497,7 +1509,8 @@ h3 {
 
 .country-card,
 .fruit-card,
-.animal-card {
+.animal-card,
+.verb-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1518,6 +1531,12 @@ h3 {
 .animal-card {
   flex-basis: 118px;
   min-height: 116px;
+}
+
+.verb-card {
+  flex: 0 1 150px;
+  min-width: 128px;
+  min-height: 108px;
 }
 
 .animal-emoji {
@@ -1558,7 +1577,8 @@ h3 {
 
 .country-name,
 .fruit-name,
-.animal-name {
+.animal-name,
+.verb-name {
   display: block;
   color: var(--navy);
   font-size: 13px;
@@ -1566,9 +1586,23 @@ h3 {
   line-height: 1.2;
 }
 
+.verb-name {
+  font-size: 15px;
+}
+
+.verb-card-forms {
+  display: block;
+  margin-top: 4px;
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
 .country-es,
 .fruit-es,
-.animal-es {
+.animal-es,
+.verb-es {
   display: block;
   margin-top: 2px;
   color: var(--muted);
@@ -1578,19 +1612,57 @@ h3 {
 
 .country-card.is-active,
 .fruit-card.is-active,
-.animal-card.is-active {
+.animal-card.is-active,
+.verb-card.is-active {
   border-color: var(--navy);
   background: var(--navy);
 }
 
 .country-card.is-active .country-name,
 .fruit-card.is-active .fruit-name,
-.animal-card.is-active .animal-name {
+.animal-card.is-active .animal-name,
+.verb-card.is-active .verb-name {
   color: #fff;
 }
 
 .country-card.is-active .country-es,
 .fruit-card.is-active .fruit-es,
-.animal-card.is-active .animal-es {
+.animal-card.is-active .animal-es,
+.verb-card.is-active .verb-card-forms,
+.verb-card.is-active .verb-es {
   color: #cfe0e7;
+}
+
+.verb-detail-forms {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 10px -4px 12px;
+}
+
+.verb-detail-form {
+  display: block;
+  min-width: 92px;
+  margin: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f7f5f0;
+}
+
+.verb-detail-form-label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.verb-detail-form-value {
+  display: block;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
 }
