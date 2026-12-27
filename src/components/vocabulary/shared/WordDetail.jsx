@@ -52,7 +52,7 @@ function VerbForms({ member }) {
   )
 }
 
-export default function WordDetail({ member, playing, showTranslation, onPlay }) {
+export default function WordDetail({ member, playing, showTranslation, onPlay, imagePlaceholder, imageAlt }) {
   var [failedId, setFailedId] = useState('')
 
   if (!member) return null
@@ -61,8 +61,10 @@ export default function WordDetail({ member, playing, showTranslation, onPlay })
   var imageUrl = imageUrlFor(member)
   var imageFailed = failedId === member.id
   var showRemoteImage = imageUrl && !imageFailed
-  var showFruitPlaceholder = member.image && (imageFailed || !imageUrl)
-  var showEmoji = member.emoji && !showRemoteImage && !showFruitPlaceholder
+  var placeholderSrc = imagePlaceholder || FRUIT_PLACEHOLDER
+  var placeholderAlt = imageAlt || 'Fruits'
+  var showImagePlaceholder = member.image && (imageFailed || !imageUrl)
+  var showEmoji = member.emoji && !showRemoteImage && !showImagePlaceholder
 
   return (
     <aside className="family-detail" aria-live="polite">
@@ -80,11 +82,11 @@ export default function WordDetail({ member, playing, showTranslation, onPlay })
         />
       ) : null}
       {showEmoji ? <span className="family-detail-emoji" aria-hidden="true">{member.emoji}</span> : null}
-      {showFruitPlaceholder ? (
+      {showImagePlaceholder ? (
         <img
           className="family-detail-fruit"
-          src={FRUIT_PLACEHOLDER}
-          alt="Fruits"
+          src={placeholderSrc}
+          alt={placeholderAlt}
           width="96"
           height="96"
         />

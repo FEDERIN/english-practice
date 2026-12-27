@@ -1387,10 +1387,11 @@ h3 {
   margin-top: 12px;
 }
 
-/* Countries, Fruits, Animals and Irregular Verbs */
+/* Countries, Fruits, Animals, Vegetables and Irregular Verbs */
 .countries-toolbar,
 .fruits-toolbar,
 .animals-toolbar,
+.vegetables-toolbar,
 .verbs-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1401,6 +1402,7 @@ h3 {
 .countries-search,
 .fruits-search,
 .animals-search,
+.vegetables-search,
 .verbs-search {
   flex: 1 1 220px;
   min-width: 180px;
@@ -1411,6 +1413,7 @@ h3 {
 .countries-search .search-input,
 .fruits-search .search-input,
 .animals-search .search-input,
+.vegetables-search .search-input,
 .verbs-search .search-input {
   width: 100%;
   max-width: none;
@@ -1420,6 +1423,7 @@ h3 {
 .countries-panel,
 .fruits-panel,
 .animals-panel,
+.vegetables-panel,
 .verbs-panel {
   max-height: 560px;
   overflow-y: auto;
@@ -1429,6 +1433,7 @@ h3 {
 .country-group,
 .fruit-group,
 .animal-group,
+.vegetable-group,
 .verb-group {
   margin-bottom: 14px;
 }
@@ -1436,6 +1441,7 @@ h3 {
 .country-group:last-child,
 .fruit-group:last-child,
 .animal-group:last-child,
+.vegetable-group:last-child,
 .verb-group:last-child {
   margin-bottom: 0;
 }
@@ -1443,6 +1449,7 @@ h3 {
 .country-group-heading-wrap,
 .fruit-group-heading-wrap,
 .animal-group-heading-wrap,
+.vegetable-group-heading-wrap,
 .verb-group-heading-wrap {
   margin: 0 4px 8px;
 }
@@ -1450,6 +1457,7 @@ h3 {
 .country-group-heading,
 .fruit-group-heading,
 .animal-group-heading,
+.vegetable-group-heading,
 .verb-group-heading {
   display: flex;
   align-items: center;
@@ -1467,6 +1475,7 @@ h3 {
 .country-group-title,
 .fruit-group-title,
 .animal-group-title,
+.vegetable-group-title,
 .verb-group-title {
   margin: 0;
   color: var(--navy);
@@ -1479,6 +1488,7 @@ h3 {
 .country-group-count,
 .fruit-group-count,
 .animal-group-count,
+.vegetable-group-count,
 .verb-group-count {
   margin-left: 8px;
   color: var(--muted);
@@ -1489,6 +1499,7 @@ h3 {
 .country-group-chevron,
 .fruit-group-chevron,
 .animal-group-chevron,
+.vegetable-group-chevron,
 .verb-group-chevron {
   margin-left: auto;
   padding-left: 10px;
@@ -1501,6 +1512,7 @@ h3 {
 .country-grid,
 .fruit-grid,
 .animal-grid,
+.vegetable-grid,
 .verb-grid {
   display: flex;
   flex-wrap: wrap;
@@ -1510,6 +1522,7 @@ h3 {
 .country-card,
 .fruit-card,
 .animal-card,
+.vegetable-card,
 .verb-card {
   display: flex;
   flex-direction: column;
@@ -1528,7 +1541,8 @@ h3 {
 }
 
 .fruit-card,
-.animal-card {
+.animal-card,
+.vegetable-card {
   flex-basis: 118px;
   min-height: 116px;
 }
@@ -1579,6 +1593,7 @@ h3 {
 .country-name,
 .fruit-name,
 .animal-name,
+.vegetable-name,
 .verb-name {
   display: block;
   color: var(--navy);
@@ -1603,6 +1618,7 @@ h3 {
 .country-es,
 .fruit-es,
 .animal-es,
+.vegetable-es,
 .verb-es {
   display: block;
   margin-top: 2px;
@@ -1614,6 +1630,7 @@ h3 {
 .country-card.is-active,
 .fruit-card.is-active,
 .animal-card.is-active,
+.vegetable-card.is-active,
 .verb-card.is-active {
   border-color: var(--navy);
   background: var(--navy);
@@ -1622,6 +1639,7 @@ h3 {
 .country-card.is-active .country-name,
 .fruit-card.is-active .fruit-name,
 .animal-card.is-active .animal-name,
+.vegetable-card.is-active .vegetable-name,
 .verb-card.is-active .verb-name {
   color: #fff;
 }
@@ -1629,6 +1647,7 @@ h3 {
 .country-card.is-active .country-es,
 .fruit-card.is-active .fruit-es,
 .animal-card.is-active .animal-es,
+.vegetable-card.is-active .vegetable-es,
 .verb-card.is-active .verb-card-forms,
 .verb-card.is-active .verb-es {
   color: #cfe0e7;

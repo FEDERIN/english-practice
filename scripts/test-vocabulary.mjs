@@ -5,9 +5,10 @@ import { countriesCategory } from '../src/data/vocabulary/countries.js'
 import { fruitsCategory } from '../src/data/vocabulary/fruits.js'
 import { animalsCategory } from '../src/data/vocabulary/animals.js'
 import { irregularVerbsCategory } from '../src/data/vocabulary/irregularVerbs.js'
+import { vegetablesCategory } from '../src/data/vocabulary/vegetables.js'
 import { IRREGULAR_VERB_FORMS } from '../src/data/irregularVerbForms.js'
 import { pastForm, participleForm } from '../src/data/sentenceBuilder.js'
-import { UNAVAILABLE_FRUIT_IMAGES, mealDbImageUrl } from '../src/components/vocabulary/shared/fruitImage.js'
+import { UNAVAILABLE_MEALDB_IMAGES, UNAVAILABLE_FRUIT_IMAGES, mealDbImageUrl } from '../src/components/vocabulary/shared/fruitImage.js'
 import { filterMembersBySide } from '../src/utils/vocabularySide.js'
 
 var GENDERS = ['male', 'female', 'neutral']
@@ -50,10 +51,11 @@ vocabularyCategories.forEach(function (category) {
     var hasPast = typeof member.past === 'string' && member.past.length > 0
     var hasParticiple = typeof member.participle === 'string' && member.participle.length > 0
     var hasVerbForms = member.past !== undefined || member.participle !== undefined
+    var hasImage = typeof member.image === 'string' && member.image.length > 0
     if (hasVerbForms) {
       assert.ok(hasPast, 'missing past for ' + member.id)
       assert.ok(hasParticiple, 'missing participle for ' + member.id)
-    } else {
+    } else if (!hasImage) {
       assert.ok(member.emoji && typeof member.emoji === 'string', 'missing emoji for ' + member.id)
     }
     if (member.gender !== undefined) {
@@ -139,15 +141,14 @@ assert.equal(fruitsCategory.groups.length, 6)
 assert.equal(fruitsCategory.defaultMemberId, 'apple')
 var fruitGroupIds = fruitsCategory.groups.map(function (group) { return group.id })
 assert.deepEqual(fruitGroupIds, ['citrus', 'berries', 'tropical', 'stone_fruits', 'savory', 'other'])
-assert.equal(UNAVAILABLE_FRUIT_IMAGES.length, 22, 'unexpected unavailable fruit image count')
-assert.equal(new Set(UNAVAILABLE_FRUIT_IMAGES).size, UNAVAILABLE_FRUIT_IMAGES.length, 'duplicate unavailable fruit image')
+assert.equal(UNAVAILABLE_MEALDB_IMAGES.length, 23, 'unexpected unavailable MealDB image count')
+assert.equal(new Set(UNAVAILABLE_MEALDB_IMAGES).size, UNAVAILABLE_MEALDB_IMAGES.length, 'duplicate unavailable MealDB image')
+assert.equal(UNAVAILABLE_FRUIT_IMAGES, UNAVAILABLE_MEALDB_IMAGES, 'fruit alias should match shared MealDB list')
 var fruitIds = new Set(fruitsCategory.members.map(function (member) { return member.id }))
-UNAVAILABLE_FRUIT_IMAGES.forEach(function (image) {
-  assert.ok(
-    fruitsCategory.members.some(function (member) { return member.image === image }),
-    'unavailable image not used by a fruit: ' + image
-  )
+var unavailableFruitImages = UNAVAILABLE_MEALDB_IMAGES.filter(function (image) {
+  return fruitsCategory.members.some(function (member) { return member.image === image })
 })
+assert.equal(unavailableFruitImages.length, 22, 'unexpected unavailable fruit image count')
 fruitsCategory.members.forEach(function (member) {
   assert.ok(typeof member.image === 'string' && member.image.length > 0, 'fruit missing image: ' + member.id)
   var url = mealDbImageUrl(member)
@@ -184,6 +185,50 @@ animalsCategory.members.forEach(function (member) {
   assert.ok(member.emoji && member.emoji.length > 0, 'animal missing emoji: ' + member.id)
   assert.equal(member.image, undefined, 'animal must not rely on a remote image: ' + member.id)
   assert.equal(member.code, undefined, 'animal must not rely on a flag image: ' + member.id)
+})
+
+// Vegetables: 40 botanical vegetables + 8 culinary vegetables (fruit group) = 48.
+assert.equal(vegetablesCategory.id, 'vegetables')
+assert.equal(vegetablesCategory.label, 'Vegetables')
+assert.equal(vegetablesCategory.members.length, 48)
+assert.equal(vegetablesCategory.groups.length, 6)
+assert.equal(vegetablesCategory.defaultMemberId, 'carrot')
+var vegetableGroupIds = vegetablesCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(vegetableGroupIds, ['leafy_greens', 'roots', 'tubers_rhizomes', 'bulbs_alliums', 'stems_flowers', 'fruits_used_as_vegetables'])
+var vegetableIds = new Set(vegetablesCategory.members.map(function (member) { return member.id }))
+var fruitSavoryIds = new Set(fruitsCategory.members.filter(function (member) { return member.group === 'savory' }).map(function (member) { return member.id }))
+vegetablesCategory.members.forEach(function (member) {
+  assert.ok(typeof member.image === 'string' && member.image.length > 0, 'vegetable missing image: ' + member.id)
+  assert.equal(member.code, undefined, 'vegetable must not rely on a flag image: ' + member.id)
+  var url = mealDbImageUrl(member)
+  if (UNAVAILABLE_MEALDB_IMAGES.indexOf(member.image) !== -1) {
+    assert.equal(url, '', 'unavailable vegetable image must not request TheMealDB: ' + member.id)
+  } else {
+    assert.equal(
+      url,
+      'https://www.themealdb.com/images/ingredients/' + encodeURIComponent(member.image) + '.png',
+      'unexpected TheMealDB URL for ' + member.id
+    )
+  }
+})
+// The Fruits "savory" group is intentionally reused in Vegetables.
+fruitSavoryIds.forEach(function (id) {
+  assert.ok(vegetableIds.has(id), 'vegetable module should include fruit-used-as-vegetable: ' + id)
+})
+var vegetableOnlyMembers = vegetablesCategory.members.filter(function (member) { return !fruitSavoryIds.has(member.id) })
+vegetableOnlyMembers.forEach(function (member) {
+  var lower = member.en.toLowerCase()
+  var forbidden = ['pea', 'bean', 'okra', 'squash', 'corn', 'avocado', 'cucumber', 'pepper', 'tomato', 'eggplant', 'pumpkin', 'zucchini', 'olive']
+  forbidden.forEach(function (word) {
+    assert.equal(lower.indexOf(word), -1, 'botanical vegetable list must not include fruit-like item: ' + member.id)
+  })
+})
+UNAVAILABLE_MEALDB_IMAGES.forEach(function (image) {
+  assert.ok(
+    fruitsCategory.members.some(function (member) { return member.image === image }) ||
+      vegetablesCategory.members.some(function (member) { return member.image === image }),
+    'unavailable image not used by a food item: ' + image
+  )
 })
 
 // Irregular verbs: 60 verbs in 4 pattern groups sharing forms with the Builder.
