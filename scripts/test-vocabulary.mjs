@@ -6,6 +6,7 @@ import { fruitsCategory } from '../src/data/vocabulary/fruits.js'
 import { animalsCategory } from '../src/data/vocabulary/animals.js'
 import { irregularVerbsCategory } from '../src/data/vocabulary/irregularVerbs.js'
 import { vegetablesCategory } from '../src/data/vocabulary/vegetables.js'
+import { vehiclesCategory } from '../src/data/vocabulary/vehicles.js'
 import { IRREGULAR_VERB_FORMS } from '../src/data/irregularVerbForms.js'
 import { pastForm, participleForm } from '../src/data/sentenceBuilder.js'
 import { UNAVAILABLE_MEALDB_IMAGES, UNAVAILABLE_FRUIT_IMAGES, mealDbImageUrl } from '../src/components/vocabulary/shared/fruitImage.js'
@@ -234,6 +235,32 @@ UNAVAILABLE_MEALDB_IMAGES.forEach(function (image) {
     'unavailable image not used by a food item: ' + image
   )
 })
+
+// Vehicles: 40 vehicles across 5 groups with emoji icons.
+assert.equal(vehiclesCategory.id, 'vehicles')
+assert.equal(vehiclesCategory.label, 'Vehicles')
+assert.equal(vehiclesCategory.members.length, 40)
+assert.equal(vehiclesCategory.groups.length, 5)
+assert.equal(vehiclesCategory.defaultMemberId, 'car')
+var vehicleGroupIds = vehiclesCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(vehicleGroupIds, ['road', 'rail', 'air', 'water', 'special'])
+var vehicleIds = new Set()
+vehiclesCategory.members.forEach(function (member) {
+  assert.ok(!vehicleIds.has(member.id), 'duplicate vehicle id: ' + member.id)
+  vehicleIds.add(member.id)
+  assert.ok(member.emoji && member.emoji.length > 0, 'vehicle missing emoji: ' + member.id)
+  assert.equal(member.image, undefined, 'vehicle must not rely on a remote image: ' + member.id)
+  assert.equal(member.code, undefined, 'vehicle must not rely on a flag image: ' + member.id)
+})
+var vehicleGroupCounts = {}
+vehiclesCategory.members.forEach(function (member) {
+  vehicleGroupCounts[member.group] = (vehicleGroupCounts[member.group] || 0) + 1
+})
+assert.equal(vehicleGroupCounts.road, 8, 'unexpected road vehicle count')
+assert.equal(vehicleGroupCounts.rail, 8, 'unexpected rail vehicle count')
+assert.equal(vehicleGroupCounts.air, 8, 'unexpected air vehicle count')
+assert.equal(vehicleGroupCounts.water, 8, 'unexpected water vehicle count')
+assert.equal(vehicleGroupCounts.special, 8, 'unexpected special vehicle count')
 
 // Irregular verbs: 60 verbs in 4 pattern groups sharing forms with the Builder.
 assert.equal(irregularVerbsCategory.id, 'irregular_verbs')

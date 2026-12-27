@@ -1708,3 +1708,23 @@ h3 {
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
+
+/* Vehicles (shares layout patterns with other vocabulary modules) */
+.vehicles-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 0 10px; }
+.vehicles-search { flex: 1 1 220px; min-width: 180px; max-width: 320px; margin: 0 0 6px 0; }
+.vehicles-search .search-input { width: 100%; max-width: none; margin: 0; }
+.vehicles-panel { max-height: 560px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.vehicle-group { margin-bottom: 14px; }
+.vehicle-group:last-child { margin-bottom: 0; }
+.vehicle-group-heading-wrap { margin: 0 4px 8px; }
+.vehicle-group-heading { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.vehicle-group-title { margin: 0; color: var(--navy); font-size: 13px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
+.vehicle-group-count { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.vehicle-group-chevron { margin-left: auto; padding-left: 10px; color: var(--teal); font-size: 18px; font-weight: 700; line-height: 1; }
+.vehicle-grid { display: flex; flex-wrap: wrap; margin: -4px; }
+.vehicle-card { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 1 118px; min-width: 96px; min-height: 116px; margin: 4px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); text-align: center; }
+.vehicle-name { display: block; color: var(--navy); font-size: 13px; font-weight: 700; line-height: 1.2; }
+.vehicle-es { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.25; }
+.vehicle-card.is-active { border-color: var(--navy); background: var(--navy); }
+.vehicle-card.is-active .vehicle-name { color: #fff; }
+.vehicle-card.is-active .vehicle-es { color: #cfe0e7; }
