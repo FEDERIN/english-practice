@@ -47,4 +47,12 @@ export var vocabularyManifest = [
     load: function () { return import('./vegetables.js').then(function (m) { return m.vegetablesCategory }) },
     loadModule: function () { return import('../../components/vocabulary/vegetables/VegetablesModule.jsx').then(function (m) { return m.default }) },
   },
+  {
+    id: 'vehicles',
+    label: 'Vehicles',
+    description: 'Common vehicles, grouped by where they travel.',
+    memberCount: 40,
+    load: function () { return import('./vehicles.js').then(function (m) { return m.vehiclesCategory }) },
+    loadModule: function () { return import('../../components/vocabulary/vehicles/VehiclesModule.jsx').then(function (m) { return m.default }) },
+  },
 ]

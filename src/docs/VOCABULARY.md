@@ -206,24 +206,28 @@ zucchini, pumpkin, olive, avocado) because they are commonly treated as vegetabl
 Each item has an English name, Spanish name, a TheMealDB ingredient image slug
 and an example sentence. The default selection is `carrot`.
 
+## 11. Vehicles
+
+The Vehicles submodule shows 40 vehicles grouped by where they travel (Road,
+Rail, Air & cable, Water, Special vehicles). Each vehicle has an English name,
+Spanish name, an emoji, an example sentence and an optional note. The default
+selection is `car`. Vehicle entries do not use `image` or `code`.
+
 Image URLs and unavailable-image handling are shared through
 `src/components/vocabulary/shared/fruitImage.js` (`mealDbImageUrl`,
 `UNAVAILABLE_MEALDB_IMAGES`). Members whose image is unavailable or fails to
 load use the local vegetable placeholder (`public/vocabulary/vegetable-placeholder.svg`).
 
-## 11. UI notes
+## 12. UI notes
 
-- Vocabulary opens on a topic list built from `vocabularyCategories`. Tapping a
-  topic opens its submodule (for example, **Family**, **Countries**, **Fruits**,
-  **Animals**, **Irregular Verbs** or **Vegetables**) with a back button to
-  return to the topic list. Submodule components live in
-  `src/components/vocabulary/family/`, `src/components/vocabulary/countries/`,
-  `src/components/vocabulary/fruits/`, `src/components/vocabulary/animals/`,
-  `src/components/vocabulary/verbs/`, `src/components/vocabulary/vegetables/`
-  and the shared `src/components/vocabulary/shared/`.
+- Vocabulary opens on a topic list built from `vocabularyManifest` metadata.
+  Tapping a topic lazy-loads its data and submodule, then renders it with a back
+  button to return to the topic list. Submodule components live in
+  `src/components/vocabulary/<topic>/` and shared code in
+  `src/components/vocabulary/shared/`.
 - The Family tree is rendered as generation rows with simple CSS connectors and
   horizontal scrolling on narrow screens. Countries, Fruits, Animals, Irregular
-  Verbs and Vegetables are rendered as grouped card grids.
+  Verbs, Vegetables and Vehicles are rendered as grouped card grids.
 - Audio uses `speak()` from `src/services/tts.js`.
 - The **Show translation** toggle (off by default) controls whether the Spanish
   meaning (`member.es`) is rendered in the cards and the detail panel. The
