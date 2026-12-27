@@ -1,4 +1,4 @@
-var CACHE_NAME = 'english-practice-v11'
+var CACHE_NAME = 'english-practice-v12'
 var APP_SHELL = [
   './',
   './index.html',
@@ -65,6 +65,28 @@ self.addEventListener('fetch', function (event) {
   }
 
   var url = new URL(request.url)
+
+  // Cache flag images from FlagCDN (cross-origin) for offline use.
+  if (url.origin === 'https://flagcdn.com') {
+    event.respondWith(
+      caches.match(request).then(function (cached) {
+        if (cached) return cached
+        return fetch(request).then(function (response) {
+          if (response && response.status === 200) {
+            var copy = response.clone()
+            caches.open(CACHE_NAME).then(function (cache) {
+              cache.put(request, copy)
+            })
+          }
+          return response
+        }).catch(function () {
+          return cached
+        })
+      })
+    )
+    return
+  }
+
   if (url.origin !== self.location.origin) {
     return
   }

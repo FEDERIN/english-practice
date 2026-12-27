@@ -1,6 +1,7 @@
 import { familyTree } from './family.js'
+import { countriesCategory } from './countries.js'
 
-export var vocabularyCategories = [familyTree]
+export var vocabularyCategories = [familyTree, countriesCategory]
 
 export function getVocabularyCategory(id) {
   for (var i = 0; i < vocabularyCategories.length; i++) {

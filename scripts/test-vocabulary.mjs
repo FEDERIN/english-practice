@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { vocabularyCategories, getVocabularyCategory } from '../src/data/vocabulary/index.js'
 import { familyTree } from '../src/data/vocabulary/family.js'
+import { countriesCategory } from '../src/data/vocabulary/countries.js'
 import { filterMembersBySide } from '../src/utils/vocabularySide.js'
 
 var GENDERS = ['male', 'female', 'neutral']
@@ -16,19 +17,22 @@ vocabularyCategories.forEach(function (category) {
   categoryIds.add(category.id)
   assert.ok(category.label && typeof category.label === 'string', 'category label required for ' + category.id)
   assert.ok(category.description && typeof category.description === 'string', 'category description required for ' + category.id)
-  assert.ok(Array.isArray(category.generations) && category.generations.length > 0, 'generations required for ' + category.id)
+
+  var sections = category.generations || category.groups
+  var sectionKey = category.generations ? 'generation' : 'group'
+  assert.ok(Array.isArray(sections) && sections.length > 0, 'generations or groups required for ' + category.id)
   assert.ok(Array.isArray(category.members) && category.members.length > 0, 'members required for ' + category.id)
 
-  var generationIds = new Set()
-  category.generations.forEach(function (generation) {
-    assert.ok(generation.id && typeof generation.id === 'string', 'generation id required in ' + category.id)
-    assert.ok(!generationIds.has(generation.id), 'duplicate generation id in ' + category.id + ': ' + generation.id)
-    generationIds.add(generation.id)
-    assert.ok(generation.label && typeof generation.label === 'string', 'generation label required for ' + generation.id)
+  var sectionIds = new Set()
+  sections.forEach(function (section) {
+    assert.ok(section.id && typeof section.id === 'string', 'section id required in ' + category.id)
+    assert.ok(!sectionIds.has(section.id), 'duplicate section id in ' + category.id + ': ' + section.id)
+    sectionIds.add(section.id)
+    assert.ok(section.label && typeof section.label === 'string', 'section label required for ' + section.id)
   })
 
   var memberIds = new Set()
-  var membersPerGeneration = {}
+  var membersPerSection = {}
 
   category.members.forEach(function (member) {
     assert.ok(member.id && typeof member.id === 'string', 'member id required in ' + category.id)
@@ -38,12 +42,14 @@ vocabularyCategories.forEach(function (category) {
     assert.ok(member.es && typeof member.es === 'string', 'missing es for ' + member.id)
     assert.ok(member.example && typeof member.example === 'string', 'missing example for ' + member.id)
     assert.ok(member.emoji && typeof member.emoji === 'string', 'missing emoji for ' + member.id)
-    assert.ok(GENDERS.indexOf(member.gender) !== -1, 'invalid gender for ' + member.id + ': ' + member.gender)
+    if (member.gender !== undefined) {
+      assert.ok(GENDERS.indexOf(member.gender) !== -1, 'invalid gender for ' + member.id + ': ' + member.gender)
+    }
     if (member.side !== undefined) {
       assert.ok(SIDES.indexOf(member.side) !== -1, 'invalid side for ' + member.id + ': ' + member.side)
     }
-    assert.ok(generationIds.has(member.generation), 'unknown generation for ' + member.id + ': ' + member.generation)
-    membersPerGeneration[member.generation] = (membersPerGeneration[member.generation] || 0) + 1
+    assert.ok(sectionIds.has(member[sectionKey]), 'unknown ' + sectionKey + ' for ' + member.id + ': ' + member[sectionKey])
+    membersPerSection[member[sectionKey]] = (membersPerSection[member[sectionKey]] || 0) + 1
     assert.ok(
       member.example.toLowerCase().indexOf(member.en.toLowerCase()) !== -1,
       'example must contain "' + member.en + '" for ' + member.id
@@ -60,8 +66,8 @@ vocabularyCategories.forEach(function (category) {
     }
   })
 
-  category.generations.forEach(function (generation) {
-    assert.ok(membersPerGeneration[generation.id] > 0, 'generation without members in ' + category.id + ': ' + generation.id)
+  sections.forEach(function (section) {
+    assert.ok(membersPerSection[section.id] > 0, 'section without members in ' + category.id + ': ' + section.id)
   })
 
   if (category.defaultMemberId) {
@@ -72,14 +78,14 @@ vocabularyCategories.forEach(function (category) {
 assert.equal(getVocabularyCategory(vocabularyCategories[0].id).id, vocabularyCategories[0].id, 'getVocabularyCategory should find a known category')
 assert.equal(getVocabularyCategory('missing-category').id, vocabularyCategories[0].id, 'getVocabularyCategory should fall back to the first category')
 
-// Grandchildren and nephews/nieces expose an alternative sentence for the other parent.
+// Family-specific: grandchildren and nephews/nieces expose an alternative sentence.
 ;['grandson', 'granddaughter', 'nephew', 'niece'].forEach(function (id) {
   var member = familyTree.members.filter(function (item) { return item.id === id })[0]
   assert.ok(member, 'missing member: ' + id)
   assert.ok(Array.isArray(member.alternateExamples) && member.alternateExamples.length > 0, id + ' must define alternateExamples')
 })
 
-// Side filter: paternal and maternal show 16 members each (side + central), both shows all 21.
+// Family side filter: paternal and maternal show 16 members each (side + central), both shows all 21.
 var paternal = filterMembersBySide(familyTree.members, 'paternal')
 var maternal = filterMembersBySide(familyTree.members, 'maternal')
 var both = filterMembersBySide(familyTree.members, 'both')
@@ -91,5 +97,21 @@ assert.ok(paternal.every(function (member) { return !member.side || member.side 
 assert.ok(maternal.every(function (member) { return !member.side || member.side === 'maternal' }), 'maternal filter leaked a non-maternal side')
 assert.ok(paternal.some(function (member) { return member.id === 'you' }), 'central member you must stay visible in paternal')
 assert.ok(maternal.some(function (member) { return member.id === 'you' }), 'central member you must stay visible in maternal')
+
+// Countries-specific: 196 countries across 5 continents, each with a flag.
+assert.equal(countriesCategory.id, 'countries')
+assert.equal(countriesCategory.members.length, 196)
+assert.equal(countriesCategory.groups.length, 5)
+assert.equal(countriesCategory.defaultMemberId, 'argentina')
+var groupIds = countriesCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(groupIds, ['africa', 'america', 'asia', 'europe', 'oceania'])
+countriesCategory.members.forEach(function (member) {
+  assert.ok(member.emoji && member.emoji.length > 0, 'country missing flag emoji: ' + member.id)
+  assert.ok(typeof member.code === 'string' && /^[A-Z]{2}$/.test(member.code), 'country missing ISO code: ' + member.id)
+  assert.ok(member.group, 'country missing continent: ' + member.id)
+})
+var argentina = countriesCategory.members.filter(function (member) { return member.id === 'argentina' })[0]
+assert.ok(argentina, 'argentina must exist')
+assert.equal(argentina.group, 'america')
 
 console.log('vocabulary validation: OK')
