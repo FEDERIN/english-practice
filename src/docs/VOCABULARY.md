@@ -199,11 +199,11 @@ Pronunciation reads the three forms together (for example "go, went, gone").
 
 ## 10. Vegetables
 
-The Vegetables submodule shows 47 items grouped by type (Leafy greens, Root
+The Vegetables submodule shows 48 items grouped by type (Leafy greens, Root
 vegetables, Tubers & rhizomes, Bulbs & alliums, Stems & flowers, Fruits used as
 vegetables). It includes botanical vegetables and also reuses the Fruits
 "Fruits used as vegetables" group (tomato, cucumber, eggplant, bell pepper,
-zucchini, pumpkin, olive) because they are commonly treated as vegetables.
+zucchini, pumpkin, olive, avocado) because they are commonly treated as vegetables.
 Each item has an English name, Spanish name, a TheMealDB ingredient image slug
 and an example sentence. The default selection is `carrot`.
 

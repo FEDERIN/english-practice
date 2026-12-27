@@ -187,10 +187,10 @@ animalsCategory.members.forEach(function (member) {
   assert.equal(member.code, undefined, 'animal must not rely on a flag image: ' + member.id)
 })
 
-// Vegetables: 40 botanical vegetables + 7 culinary vegetables (fruit group) = 47.
+// Vegetables: 40 botanical vegetables + 8 culinary vegetables (fruit group) = 48.
 assert.equal(vegetablesCategory.id, 'vegetables')
 assert.equal(vegetablesCategory.label, 'Vegetables')
-assert.equal(vegetablesCategory.members.length, 47)
+assert.equal(vegetablesCategory.members.length, 48)
 assert.equal(vegetablesCategory.groups.length, 6)
 assert.equal(vegetablesCategory.defaultMemberId, 'carrot')
 var vegetableGroupIds = vegetablesCategory.groups.map(function (group) { return group.id })
