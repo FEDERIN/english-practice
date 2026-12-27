@@ -123,7 +123,7 @@ assert.equal(fruitsCategory.groups.length, 6)
 assert.equal(fruitsCategory.defaultMemberId, 'apple')
 var fruitGroupIds = fruitsCategory.groups.map(function (group) { return group.id })
 assert.deepEqual(fruitGroupIds, ['citrus', 'berries', 'tropical', 'stone_fruits', 'savory', 'other'])
-assert.equal(UNAVAILABLE_FRUIT_IMAGES.length, 21, 'unexpected unavailable fruit image count')
+assert.equal(UNAVAILABLE_FRUIT_IMAGES.length, 22, 'unexpected unavailable fruit image count')
 assert.equal(new Set(UNAVAILABLE_FRUIT_IMAGES).size, UNAVAILABLE_FRUIT_IMAGES.length, 'duplicate unavailable fruit image')
 var fruitIds = new Set(fruitsCategory.members.map(function (member) { return member.id }))
 UNAVAILABLE_FRUIT_IMAGES.forEach(function (image) {
@@ -150,6 +150,7 @@ var dateFruit = fruitsCategory.members.filter(function (member) { return member.
 assert.equal(dateFruit.image, 'Medjool Dates', 'date must use an existing TheMealDB image')
 var passionFruit = fruitsCategory.members.filter(function (member) { return member.id === 'passion_fruit' })[0]
 assert.ok(passionFruit, 'passion_fruit must exist')
-assert.equal(passionFruit.image, 'Passion Fruit Pulp', 'passion fruit must use an existing TheMealDB image')
+assert.equal(passionFruit.image, 'Passion Fruit', 'passion fruit should keep its canonical ingredient name')
+assert.equal(mealDbImageUrl(passionFruit), '', 'passion fruit must skip TheMealDB because its image is a can of juice')
 
 console.log('vocabulary validation: OK')

@@ -160,8 +160,8 @@ card and detail panel show the bundled `public/vocabulary/fruit-placeholder.svg`
 image instead. Known 404 ingredient images are listed in `UNAVAILABLE_FRUIT_IMAGES`
 inside `src/components/vocabulary/shared/fruitImage.js`; those fruits skip the
 TheMealDB request and render the placeholder directly. `date` uses `Medjool Dates`
-and `passion_fruit` uses `Passion Fruit Pulp` because the shorter names are not
-published by TheMealDB. The toolbar offers type chips (**All** by default), an
+because `Dates` is not published by TheMealDB; `passion_fruit` is skipped because
+the only available TheMealDB image is a can of juice, not a fruit photo. The toolbar offers type chips (**All** by default), an
 English or Spanish search and collapsible type headings, matching the Countries
 behavior.
 

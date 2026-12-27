@@ -18,6 +18,7 @@ export var UNAVAILABLE_FRUIT_IMAGES = [
   'Melon',
   'Mulberry',
   'Nectarine',
+  'Passion Fruit',
   'Persimmon',
   'Plum',
   'Quince',

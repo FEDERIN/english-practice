@@ -266,7 +266,7 @@ export var fruitsCategory = {
       en: "passion fruit",
       es: "maracuyá",
       group: "other",
-      image: "Passion Fruit Pulp",
+      image: "Passion Fruit",
       emoji: "🍈",
       example: "I love the smell of passion fruit.",
     },
