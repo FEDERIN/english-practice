@@ -140,6 +140,130 @@ check('durations requiring time reference never appear without a time expression
   }
 })
 
+check('present_simple clean batch omits bare long durations while simple_past keeps them', function () {
+  var present = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'i',
+    verbId: 'clean',
+    infinitiveVerbId: null,
+    count: 999999,
+    randomFn: function () { return 0 },
+  })
+  assert.ok(present.items.length > 0)
+  var weekItems = 0
+  for (var i = 0; i < present.items.length; i++) {
+    var item = present.items[i]
+    assert.notEqual(durationCategoryById[item.durationId], 'month_duration_long', 'month duration leaked: ' + item.text)
+    assert.equal(/ for (a|two|three) months?\b/.test(item.text), false, 'month duration text leaked: ' + item.text)
+    assert.equal((item.complementId || '').indexOf('dishes') === 0, false, 'clean dishes complement leaked: ' + item.text)
+    assert.equal(/ clean dishes\b/.test(item.text), false, 'clean dishes text leaked: ' + item.text)
+    if (durationCategoryById[item.durationId] === 'general_duration_short') {
+      weekItems++
+      assert.ok(item.timeId && item.timeId !== 'none', 'general short duration without time reference: ' + item.text)
+      assert.equal(['twice_a_day', 'at_night'].indexOf(item.timeId), -1, 'bounded general duration with daily frequency/time: ' + item.text)
+      assert.equal(/twice a day for (three days|a week)\b/.test(item.text), false, 'reported pattern leaked: ' + item.text)
+    }
+  }
+  assert.ok(weekItems > 0, 'habitual general_duration_short items should still exist')
+  assert.ok(present.items.some(function (item) {
+    return durationCategoryById[item.durationId] === 'general_duration_short' && item.timeId === 'every_month'
+  }), 'every_month general_duration_short should still exist')
+
+  var past = generateSentenceBatch({
+    tenseId: 'simple_past',
+    polarity: 'affirmative',
+    subjectId: 'i',
+    verbId: 'clean',
+    infinitiveVerbId: null,
+    count: 999999,
+    randomFn: function () { return 0 },
+  })
+  assert.ok(past.items.some(function (item) { return item.durationId === 'for_a_month' }))
+})
+
+check('you clean bus batch uses articles or plural instead of bare singular bus', function () {
+  var batch = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'you',
+    verbId: 'clean',
+    infinitiveVerbId: null,
+    count: 999999,
+    randomFn: function () { return 0 },
+  })
+  assert.ok(batch.items.length > 0)
+  for (var i = 0; i < batch.items.length; i++) {
+    assert.equal(/ clean bus\b/.test(batch.items[i].text), false, 'bare singular bus: ' + batch.items[i].text)
+  }
+  assert.ok(batch.items.some(function (item) { return / clean (a bus|buses|your bus)\b/.test(item.text) }))
+})
+
+check('clean does not offer dishes while wash and do keep dishes', function () {
+  var cleanComplements = getAvailableComplementsFromDerived(getSubject('i'), getVerb('clean'))
+  assert.equal(cleanComplements.some(function (c) { return (c.id || '').indexOf('dishes') === 0 }), false)
+  assert.ok(cleanComplements.some(function (c) { return (c.id || '').indexOf('room') === 0 }))
+  var washComplements = getAvailableComplementsFromDerived(getSubject('i'), getVerb('wash'))
+  assert.ok(washComplements.some(function (c) { return (c.id || '').indexOf('dishes') === 0 }))
+  var doComplements = getAvailableComplementsFromDerived(getSubject('i'), getVerb('do'))
+  assert.ok(doComplements.some(function (c) { return (c.id || '').indexOf('dishes') === 0 }))
+
+  var washBatch = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'i',
+    verbId: 'wash',
+    infinitiveVerbId: null,
+    count: 999999,
+    randomFn: function () { return 0 },
+  })
+  assert.ok(washBatch.items.some(function (item) { return /\bwash dishes\b/.test(item.text) }))
+})
+
+check('travel to a country omits daily time expressions for main and infinitive verb', function () {
+  var dailyCategories = ['sleep_daily', 'daily_frequency', 'daily_count_frequency', 'time_of_day_habitual', 'once_daily']
+  var dailyIds = ['every_two_days', 'every_other_night']
+  function isBlockedDailyTime(timeId) {
+    if (!timeId || timeId === 'none') return false
+    var time = getTime(timeId)
+    return !!(time && (dailyCategories.indexOf(time.categoryId) !== -1 || dailyIds.indexOf(timeId) !== -1))
+  }
+  var travelBatch = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'i',
+    verbId: 'travel',
+    infinitiveVerbId: null,
+    count: 999999,
+    randomFn: function () { return 0 },
+  })
+  var travelCountryItems = travelBatch.items.filter(function (item) {
+    return item.complementId && item.complementId.indexOf('country_destination') === 0
+  })
+  assert.ok(travelCountryItems.length > 0)
+  for (var i = 0; i < travelCountryItems.length; i++) {
+    assert.equal(isBlockedDailyTime(travelCountryItems[i].timeId), false, 'daily time leaked: ' + travelCountryItems[i].text)
+  }
+  assert.ok(travelCountryItems.some(function (item) { return item.timeId === 'every_year' }))
+
+  var loveBatch = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'she',
+    verbId: 'love',
+    infinitiveVerbId: 'travel',
+    count: 999999,
+    randomFn: function () { return 0 },
+  })
+  var loveCountryItems = loveBatch.items.filter(function (item) {
+    return item.infinitiveVerbId === 'travel' && item.complementId && item.complementId.indexOf('country_destination') === 0
+  })
+  assert.ok(loveCountryItems.length > 0)
+  for (var j = 0; j < loveCountryItems.length; j++) {
+    assert.equal(isBlockedDailyTime(loveCountryItems[j].timeId), false, 'daily time leaked in infinitive: ' + loveCountryItems[j].text)
+  }
+})
+
 check('love + infinitive uses infinitive verb time rules and allows no-complement travel', function () {
   var result = generateSentenceBatch({
     tenseId: 'present_simple',

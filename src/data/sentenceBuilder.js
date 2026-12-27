@@ -3,7 +3,7 @@ import { timeExpressionAllowedTenses } from './timeExpressionTenses.js'
 import { timeExpressionForbidden } from './timeExpressionForbidden.js'
 import { timeExpressionRules as timeExpressionRulesByCategory } from './timeExpressionRules.js'
 import { durations as durationsList, durationCategories } from './durations.js'
-import { isDurationCompatibleWithTime } from '../hooks/builderRules.js'
+import { isDurationCompatibleWithTime, isDurationTimeReferenceSatisfied } from '../hooks/builderRules.js'
 export { verbs } from './verbs.js'
 import { verbs } from './verbs.js'
 
@@ -618,8 +618,7 @@ export function pluralize(text) {
     if (word[0] === word[0].toUpperCase()) known = known.charAt(0).toUpperCase() + known.slice(1)
     return head + known
   }
-  if (/s$/i.test(word)) return head + word
-  if (/(x|z|ch|sh)$/i.test(word)) return head + word + 'es'
+  if (/(s|x|z|ch|sh)$/i.test(word)) return head + word + 'es'
   if (/[^aeiou]y$/i.test(word)) return head + word.slice(0, -1) + 'ies'
   return head + word + 's'
 }
@@ -1467,6 +1466,12 @@ export function evaluateSentence(tenseId, subject, verb, time, userSentence, pol
       natural = false
       naturalMessage = 'This is understandable, but not the most natural pairing. ' + (durationObj.note || '')
     }
+  }
+
+  // Duration naturalness: some tense+duration pairs need a time reference.
+  if (durationObj && !isDurationTimeReferenceSatisfied(durationObj, tenseId, time ? time.id : null)) {
+    natural = false
+    naturalMessage = 'This duration requires a time reference in this tense.'
   }
 
   if (durationObj && time) {

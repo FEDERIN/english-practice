@@ -738,6 +738,20 @@ check('pickTimeForDurationRequirement prefers available list, then complete list
   assert.equal(none, null)
 })
 
+check('present_simple blocks bounded general durations with daily count and at night', function () {
+  var twice = getTime('twice_a_day')
+  var atNight = getTime('at_night')
+  var everyMonth = getTime('every_month')
+  assert.equal(isDurationCompatibleWithTime(twice, 'present_simple', 'for_three_days', 'general_duration_short', 'clean'), false)
+  assert.equal(isDurationCompatibleWithTime(twice, 'present_simple', 'for_a_week', 'general_duration_short', 'clean'), false)
+  assert.equal(isDurationCompatibleWithTime(twice, 'simple_past', 'for_three_days', 'general_duration_short', 'clean'), true)
+  assert.equal(isDurationCompatibleWithTime(twice, 'present_simple', 'for_30_minutes', 'daily_duration_short', 'clean'), true)
+  assert.equal(isDurationCompatibleWithTime(atNight, 'present_simple', 'for_three_days', 'general_duration_short', 'clean'), false)
+  assert.equal(isDurationCompatibleWithTime(atNight, 'simple_past', 'for_three_days', 'general_duration_short', 'study'), true)
+  assert.equal(isDurationCompatibleWithTime(atNight, 'present_simple', 'for_30_minutes', 'daily_duration_short', 'clean'), true)
+  assert.equal(isDurationCompatibleWithTime(everyMonth, 'present_simple', 'for_three_days', 'general_duration_short', 'clean'), true)
+})
+
 check('specific_time_of_day duration is blocked for conflicting frequency time expressions', function () {
   var repeated = { id: 'twice_a_week', categoryId: 'repeated_frequency', expressionRules: { global: { duration: { compatible: { categories: ['daily_duration_long', 'general_duration_short', 'general_duration_long', 'past_duration', 'occurrence_frequency'] } } } } }
   var onceDaily = { id: 'once_a_day', categoryId: 'once_daily', expressionRules: { global: { duration: { compatible: { categories: ['daily_duration_medium', 'daily_duration_short', 'general_duration_short', 'general_duration_long', 'past_duration', 'occurrence_frequency'] } } } } }
@@ -1102,6 +1116,19 @@ check('country destinations block daily durations but keep multi-day ones', func
   assert.equal(isDurationBlockedByVerbComplementRule(destComp, 'travel', { id: 'for_15_minutes', categoryId: 'daily_duration_short' }), true)
   assert.equal(isDurationBlockedByVerbComplementRule(destComp, 'move', { id: 'for_two_hours', categoryId: 'daily_duration_medium' }), true)
   assert.equal(isDurationBlockedByVerbComplementRule(destComp, 'travel', { id: 'for_three_days', categoryId: 'general_duration_short' }), false)
+})
+
+check('country destinations block daily time expressions but keep less frequent ones', function () {
+  var destComp = getComplement('country_destination__to_cambodia')
+  assert.ok(destComp)
+  ;['travel', 'fly', 'move', 'return'].forEach(function (verbId) {
+    ;['every_day', 'every_night', 'every_morning', 'every_afternoon', 'every_evening', 'twice_a_day', 'in_the_mornings', 'in_the_afternoons', 'in_the_evenings', 'once_a_day', 'every_two_days', 'every_other_night'].forEach(function (timeId) {
+      assert.equal(isTimeBlockedByVerbComplementRule(destComp, verbId, getTime(timeId)), true, verbId + ' should block ' + timeId)
+    })
+    ;['every_year', 'every_month', 'every_week', 'every_weekend', 'every_monday', 'once_a_week', 'in_the_morning', 'at_night'].forEach(function (timeId) {
+      assert.equal(isTimeBlockedByVerbComplementRule(destComp, verbId, getTime(timeId)), false, verbId + ' should keep ' + timeId)
+    })
+  })
 })
 
 check('possessive complements follow the subject for window, family, friend, grandparents and relatives', function () {

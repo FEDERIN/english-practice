@@ -7,9 +7,8 @@ export var complement = {
   "countable": false,
   "verbs": [
     "wash",
-    "clean",
     "do"
   ],
   "context": "household",
-  "note": "Dishes are items that can be washed, cleaned, and done."
+  "note": "Dishes are items that can be washed and done."
 }

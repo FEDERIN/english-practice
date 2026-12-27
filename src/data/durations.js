@@ -134,6 +134,9 @@ export const durationCategories = [
       future_perfect: ["sleep", "meet"],
       future_perfect_continuous: ["sleep", "meet"],
     },
+    requiresTimeReference: {
+      present_simple: true,
+    },
     context: "time_duration",
     note: "Used to express how long an action or situation lasts. The tense depends on whether the period is habitual, completed or ongoing.",
   },
@@ -146,7 +149,6 @@ export const durationCategories = [
       "for three months"
     ],
     allowedTenses: [
-      "present_simple",
       "simple_past",
       "past_continuous",
       "past_perfect",
@@ -169,7 +171,7 @@ export const durationCategories = [
       future_perfect_continuous: ["sleep", "meet"],
     },
     context: "time_duration",
-    note: "Expresses durations measured in months. Can describe habitual, completed or ongoing situations depending on the tense and context."
+    note: "Expresses durations measured in months. Can describe completed or ongoing situations depending on the tense and context."
   },
   {
     id: "general_duration_long",
