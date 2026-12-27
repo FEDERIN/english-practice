@@ -404,7 +404,7 @@ export var fruitsCategory = {
       en: "tamarind",
       es: "tamarindo",
       group: "tropical",
-      image: "Tamarind",
+      image: "tamarind_ball",
       emoji: "🟤",
       example: "I like tamarind juice.",
     },
