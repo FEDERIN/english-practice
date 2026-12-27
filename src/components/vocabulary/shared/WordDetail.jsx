@@ -1,15 +1,11 @@
 import { useState } from 'react'
-
-var FRUIT_PLACEHOLDER = './vocabulary/fruit-placeholder.svg'
+import { FRUIT_PLACEHOLDER, mealDbImageUrl } from './fruitImage.js'
 
 function imageUrlFor(member) {
   if (member.code) {
     return 'https://flagcdn.com/w160/' + member.code.toLowerCase() + '.png'
   }
-  if (member.image) {
-    return 'https://www.themealdb.com/images/ingredients/' + encodeURIComponent(member.image) + '.png'
-  }
-  return ''
+  return mealDbImageUrl(member)
 }
 
 export default function WordDetail({ member, playing, showTranslation, onPlay }) {
@@ -21,7 +17,7 @@ export default function WordDetail({ member, playing, showTranslation, onPlay })
   var imageFailed = failedId === member.id
   var showRemoteImage = imageUrl && !imageFailed
   var showFlagFallback = member.code && imageFailed
-  var showFruitPlaceholder = member.image && imageFailed
+  var showFruitPlaceholder = member.image && (imageFailed || !imageUrl)
 
   return (
     <aside className="family-detail" aria-live="polite">

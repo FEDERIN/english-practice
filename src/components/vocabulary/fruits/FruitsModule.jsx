@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { speak } from '../../../services/tts.js'
 import SearchInput from '../../SearchInput.jsx'
 import WordDetail from '../shared/WordDetail.jsx'
+import { FRUIT_PLACEHOLDER, mealDbImageUrl } from '../shared/fruitImage.js'
 
 var ALL = 'all'
-var FRUIT_PLACEHOLDER = './vocabulary/fruit-placeholder.svg'
 
 function normalize(text) {
   return String(text || '').toLowerCase()
@@ -21,10 +21,6 @@ function findMember(members, id) {
     if (members[i].id === id) return members[i]
   }
   return members[0] || null
-}
-
-function imageUrlFor(member) {
-  return 'https://www.themealdb.com/images/ingredients/' + encodeURIComponent(member.image) + '.png'
 }
 
 export default function FruitsModule({ category, showTranslation }) {
@@ -211,6 +207,7 @@ export default function FruitsModule({ category, showTranslation }) {
                       <div className="fruit-grid">
                         {members.map(function (member) {
                           var isActive = selectedMember && selectedMember.id === member.id
+                          var imageUrl = mealDbImageUrl(member)
                           var imageFailed = failedImages[member.id] === true
                           return (
                             <button
@@ -220,7 +217,7 @@ export default function FruitsModule({ category, showTranslation }) {
                               aria-pressed={isActive}
                               onClick={function () { selectMember(member.id) }}
                             >
-                              {imageFailed ? (
+                              {imageFailed || !imageUrl ? (
                                 <img
                                   className="fruit-img"
                                   src={FRUIT_PLACEHOLDER}
@@ -231,7 +228,7 @@ export default function FruitsModule({ category, showTranslation }) {
                               ) : (
                                 <img
                                   className="fruit-img"
-                                  src={imageUrlFor(member)}
+                                  src={imageUrl}
                                   alt=""
                                   crossOrigin="anonymous"
                                   loading="lazy"
