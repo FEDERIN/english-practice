@@ -13,6 +13,7 @@ The iPad mini 2 stops at **iOS 12.5.8**. Current React Native versions require i
   - **Family**: interactive family tree with English word, example sentence and pronunciation. Both sides of the family are included (paternal and maternal grandparents, uncles, aunts and cousins share the same vocabulary words). A **Family side** filter shows Paternal (default), Maternal or Both; central family members are always visible. Extra example sentences appear as **Also:** in the detail panel.
   - **Countries**: 196 countries with flags, grouped by continent, with continent filter and search. Tap a country to see its English/Spanish name, an example sentence and hear pronunciation.
   - **Fruits**: 53 fruits grouped by type with images, a type filter and search. Tap a fruit to see its English/Spanish name, an example sentence and hear pronunciation.
+  - **Animals**: 60 animals grouped by type (pets, farm, wild, sea, birds, insects & small animals) with emojis, a type filter and search. Tap an animal to see its English/Spanish name, an example sentence and hear pronunciation.
   - Spanish meanings are hidden by default and can be shown with the **Show translation** toggle (remembered on the device).
 - **Fill in the blank** — 24 exercises generated from personal grammar notes (the "Ejercicios / Ejemplos de práctica" sections).
 - **Flashcards** — 18 vocabulary entries from `vocabulario.md`, with a "Known" marker.
