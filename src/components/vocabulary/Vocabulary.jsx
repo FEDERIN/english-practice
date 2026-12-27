@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import { vocabularyCategories, getVocabularyCategory } from '../../data/vocabulary/index.js'
 import { useVocabularySettings } from '../../hooks/useVocabularySettings.js'
-import FamilyTree from './FamilyTree.jsx'
-
-var categoryModules = {
-  family: FamilyTree,
-}
+import { vocabularyModules } from './submodules.js'
 
 export default function Vocabulary() {
   var [activeCategoryId, setActiveCategoryId] = useState(null)
@@ -44,7 +40,7 @@ export default function Vocabulary() {
     )
   }
 
-  var Module = categoryModules[activeCategory.id]
+  var Module = vocabularyModules[activeCategory.id]
 
   return (
     <section className="screen vocabulary-screen">

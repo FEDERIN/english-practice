@@ -1,6 +1,6 @@
-import { useVocabulary } from '../../hooks/useVocabulary.js'
-import { SIDE_FILTERS } from '../../utils/vocabularySide.js'
-import FamilyDetail from './FamilyDetail.jsx'
+import { useVocabulary } from '../../../hooks/useVocabulary.js'
+import { SIDE_FILTERS } from '../../../utils/vocabularySide.js'
+import WordDetail from '../shared/WordDetail.jsx'
 
 var SIDE_LABELS = {
   paternal: "father's side",
@@ -13,7 +13,7 @@ var SIDE_FILTER_LABELS = {
   both: 'Both',
 }
 
-export default function FamilyTree({ category, showTranslation }) {
+export default function FamilyModule({ category, showTranslation }) {
   var vocab = useVocabulary(category)
   var sideLabelId = category.id + '-family-side'
 
@@ -94,7 +94,7 @@ export default function FamilyTree({ category, showTranslation }) {
               : 'Tap a person to see the word and hear it. Turn on Show translation to see the meaning.'}
           </p>
         </div>
-        <FamilyDetail
+        <WordDetail
           member={vocab.selectedMember}
           playing={vocab.playingId === vocab.selectedId}
           showTranslation={showTranslation}

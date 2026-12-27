@@ -1317,6 +1317,24 @@ h3 {
   padding: 18px 20px 20px;
 }
 
+.family-detail-flag {
+  display: block;
+  width: 80px;
+  height: 60px;
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  object-fit: cover;
+  background: #f7f5f0;
+}
+
+.family-detail-emoji {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 48px;
+  line-height: 1.1;
+}
+
 .family-detail-word {
   margin: 0;
   color: var(--navy);
@@ -1356,4 +1374,152 @@ h3 {
 
 .family-detail-audio {
   margin-top: 12px;
+}
+
+/* Countries */
+.countries-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin: 0 0 10px;
+}
+
+.countries-search {
+  flex: 1 1 220px;
+  min-width: 180px;
+  max-width: 320px;
+  margin: 0 0 6px 0;
+}
+
+.countries-search .search-input {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.countries-panel {
+  max-height: 560px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.country-group {
+  margin-bottom: 14px;
+}
+
+.country-group:last-child {
+  margin-bottom: 0;
+}
+
+.country-group-heading-wrap {
+  margin: 0 4px 8px;
+}
+
+.country-group-heading {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.country-group-title {
+  margin: 0;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.country-group-count {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.country-group-chevron {
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--teal);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.country-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -4px;
+}
+
+.country-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 112px;
+  min-width: 96px;
+  min-height: 88px;
+  margin: 4px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+}
+
+.country-flag {
+  display: block;
+  font-size: 28px;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.country-flag-img {
+  display: block;
+  width: 40px;
+  height: 30px;
+  margin-bottom: 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  object-fit: cover;
+  background: #f7f5f0;
+}
+
+.country-name {
+  display: block;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.country-es {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.country-card.is-active {
+  border-color: var(--navy);
+  background: var(--navy);
+}
+
+.country-card.is-active .country-name {
+  color: #fff;
+}
+
+.country-card.is-active .country-es {
+  color: #cfe0e7;
 }
