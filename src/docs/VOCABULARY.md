@@ -16,7 +16,7 @@ changing the components, as long as the data follows the contract below.
 ## 2. Category structure
 
 A category may group members by `generations` (tree rows, used by Family) or by
-`groups` (named sections, used by Countries and Fruits).
+`groups` (named sections, used by Countries, Fruits and Animals).
 
 ```js
 {
@@ -86,7 +86,7 @@ Each member has:
 | `es` | `string` | Spanish meaning. |
 | `generation` | `string` | Id of the generation row (for tree categories). |
 | `group` | `string` | Id of the section (for grouped categories). |
-| `emoji` | `string` | Simple emoji supported by iOS 12 (fallback flag). |
+| `emoji` | `string` | Simple emoji supported by iOS 12 (card/detail icon and fallback flag). |
 | `code` | `string` | Optional ISO 3166-1 alpha-2 code (used for FlagCDN images). |
 | `image` | `string` | Optional TheMealDB ingredient name (used for fruit images). |
 | `example` | `string` | Example sentence that contains the English word. |
@@ -165,17 +165,31 @@ the only available TheMealDB image is a can of juice, not a fruit photo. The too
 English or Spanish search and collapsible type headings, matching the Countries
 behavior.
 
-## 8. UI notes
+## 8. Animals
+
+The Animals submodule shows 60 animals in 6 groups of 10 (Pets, Farm animals,
+Wild animals, Sea animals, Birds, Insects & small animals). Each animal has an
+emoji, an English name, a Spanish name, an example sentence and an optional
+note. The default selection is `dog`. Animals use only the member `emoji` and
+never request remote images, so they work offline. Emojis must be supported by
+iOS 12; avoid newer ones such as the flamingo (🦩), sloth, otter or seal.
+
+The toolbar offers type chips (**All** by default), an English or Spanish
+search and collapsible group headings, matching the Countries and Fruits
+behavior.
+
+## 9. UI notes
 
 - Vocabulary opens on a topic list built from `vocabularyCategories`. Tapping a
-  topic opens its submodule (for example, **Family**, **Countries** or
-  **Fruits**) with a back button to return to the topic list. Submodule
+  topic opens its submodule (for example, **Family**, **Countries**, **Fruits**
+  or **Animals**) with a back button to return to the topic list. Submodule
   components live in `src/components/vocabulary/family/`,
-  `src/components/vocabulary/countries/`, `src/components/vocabulary/fruits/`
-  and the shared `src/components/vocabulary/shared/`.
+  `src/components/vocabulary/countries/`, `src/components/vocabulary/fruits/`,
+  `src/components/vocabulary/animals/` and the shared
+  `src/components/vocabulary/shared/`.
 - The Family tree is rendered as generation rows with simple CSS connectors and
-  horizontal scrolling on narrow screens. Countries and Fruits are rendered as
-  grouped card grids.
+  horizontal scrolling on narrow screens. Countries, Fruits and Animals are
+  rendered as grouped card grids.
 - Audio uses `speak()` from `src/services/tts.js`.
 - The **Show translation** toggle (off by default) controls whether the Spanish
   meaning (`member.es`) is rendered in the cards and the detail panel. The
@@ -183,8 +197,9 @@ behavior.
   `english-practice-vocabulary-settings-v1`; if storage is unavailable it falls
   back to off.
 - The detail panel (`WordDetail`) shows the selected member's image (flag or
-  fruit, with fallback), word, translation, example and any `alternateExamples`
-  under **Also:**.
+  fruit, with fallback) or its emoji when there is no image (Family and
+  Animals), word, translation, example and any `alternateExamples` under
+  **Also:**.
 - Selection and playback state are not persisted (intentional, like the
   Builder).
 - Keep CSS compatible with Safari 12: no flex `gap` without a fallback, no

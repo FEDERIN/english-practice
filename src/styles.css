@@ -1387,9 +1387,10 @@ h3 {
   margin-top: 12px;
 }
 
-/* Countries and Fruits */
+/* Countries, Fruits and Animals */
 .countries-toolbar,
-.fruits-toolbar {
+.fruits-toolbar,
+.animals-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -1397,7 +1398,8 @@ h3 {
 }
 
 .countries-search,
-.fruits-search {
+.fruits-search,
+.animals-search {
   flex: 1 1 220px;
   min-width: 180px;
   max-width: 320px;
@@ -1405,36 +1407,42 @@ h3 {
 }
 
 .countries-search .search-input,
-.fruits-search .search-input {
+.fruits-search .search-input,
+.animals-search .search-input {
   width: 100%;
   max-width: none;
   margin: 0;
 }
 
 .countries-panel,
-.fruits-panel {
+.fruits-panel,
+.animals-panel {
   max-height: 560px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .country-group,
-.fruit-group {
+.fruit-group,
+.animal-group {
   margin-bottom: 14px;
 }
 
 .country-group:last-child,
-.fruit-group:last-child {
+.fruit-group:last-child,
+.animal-group:last-child {
   margin-bottom: 0;
 }
 
 .country-group-heading-wrap,
-.fruit-group-heading-wrap {
+.fruit-group-heading-wrap,
+.animal-group-heading-wrap {
   margin: 0 4px 8px;
 }
 
 .country-group-heading,
-.fruit-group-heading {
+.fruit-group-heading,
+.animal-group-heading {
   display: flex;
   align-items: center;
   width: 100%;
@@ -1449,7 +1457,8 @@ h3 {
 }
 
 .country-group-title,
-.fruit-group-title {
+.fruit-group-title,
+.animal-group-title {
   margin: 0;
   color: var(--navy);
   font-size: 13px;
@@ -1459,7 +1468,8 @@ h3 {
 }
 
 .country-group-count,
-.fruit-group-count {
+.fruit-group-count,
+.animal-group-count {
   margin-left: 8px;
   color: var(--muted);
   font-size: 12px;
@@ -1467,7 +1477,8 @@ h3 {
 }
 
 .country-group-chevron,
-.fruit-group-chevron {
+.fruit-group-chevron,
+.animal-group-chevron {
   margin-left: auto;
   padding-left: 10px;
   color: var(--teal);
@@ -1477,14 +1488,16 @@ h3 {
 }
 
 .country-grid,
-.fruit-grid {
+.fruit-grid,
+.animal-grid {
   display: flex;
   flex-wrap: wrap;
   margin: -4px;
 }
 
 .country-card,
-.fruit-card {
+.fruit-card,
+.animal-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1501,9 +1514,17 @@ h3 {
   text-align: center;
 }
 
-.fruit-card {
+.fruit-card,
+.animal-card {
   flex-basis: 118px;
   min-height: 116px;
+}
+
+.animal-emoji {
+  display: block;
+  font-size: 34px;
+  line-height: 1.1;
+  margin-bottom: 4px;
 }
 
 .country-flag {
@@ -1536,7 +1557,8 @@ h3 {
 }
 
 .country-name,
-.fruit-name {
+.fruit-name,
+.animal-name {
   display: block;
   color: var(--navy);
   font-size: 13px;
@@ -1545,7 +1567,8 @@ h3 {
 }
 
 .country-es,
-.fruit-es {
+.fruit-es,
+.animal-es {
   display: block;
   margin-top: 2px;
   color: var(--muted);
@@ -1554,17 +1577,20 @@ h3 {
 }
 
 .country-card.is-active,
-.fruit-card.is-active {
+.fruit-card.is-active,
+.animal-card.is-active {
   border-color: var(--navy);
   background: var(--navy);
 }
 
 .country-card.is-active .country-name,
-.fruit-card.is-active .fruit-name {
+.fruit-card.is-active .fruit-name,
+.animal-card.is-active .animal-name {
   color: #fff;
 }
 
 .country-card.is-active .country-es,
-.fruit-card.is-active .fruit-es {
+.fruit-card.is-active .fruit-es,
+.animal-card.is-active .animal-es {
   color: #cfe0e7;
 }

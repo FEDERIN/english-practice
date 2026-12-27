@@ -3,6 +3,7 @@ import { vocabularyCategories, getVocabularyCategory } from '../src/data/vocabul
 import { familyTree } from '../src/data/vocabulary/family.js'
 import { countriesCategory } from '../src/data/vocabulary/countries.js'
 import { fruitsCategory } from '../src/data/vocabulary/fruits.js'
+import { animalsCategory } from '../src/data/vocabulary/animals.js'
 import { UNAVAILABLE_FRUIT_IMAGES, mealDbImageUrl } from '../src/components/vocabulary/shared/fruitImage.js'
 import { filterMembersBySide } from '../src/utils/vocabularySide.js'
 
@@ -152,5 +153,22 @@ var passionFruit = fruitsCategory.members.filter(function (member) { return memb
 assert.ok(passionFruit, 'passion_fruit must exist')
 assert.equal(passionFruit.image, 'Passion Fruit', 'passion fruit should keep its canonical ingredient name')
 assert.equal(mealDbImageUrl(passionFruit), '', 'passion fruit must skip TheMealDB because its image is a can of juice')
+
+// Animals-specific: 60 animals across 6 groups, emoji-only (no remote images).
+assert.equal(animalsCategory.id, 'animals')
+assert.equal(animalsCategory.members.length, 60)
+assert.equal(animalsCategory.groups.length, 6)
+assert.equal(animalsCategory.defaultMemberId, 'dog')
+var animalGroupIds = animalsCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(animalGroupIds, ['pets', 'farm', 'wild', 'sea', 'birds', 'insects'])
+animalsCategory.groups.forEach(function (group) {
+  var count = animalsCategory.members.filter(function (member) { return member.group === group.id }).length
+  assert.equal(count, 10, 'expected 10 animals in group ' + group.id)
+})
+animalsCategory.members.forEach(function (member) {
+  assert.ok(member.emoji && member.emoji.length > 0, 'animal missing emoji: ' + member.id)
+  assert.equal(member.image, undefined, 'animal must not rely on a remote image: ' + member.id)
+  assert.equal(member.code, undefined, 'animal must not rely on a flag image: ' + member.id)
+})
 
 console.log('vocabulary validation: OK')

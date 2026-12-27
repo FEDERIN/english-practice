@@ -16,8 +16,8 @@ export default function WordDetail({ member, playing, showTranslation, onPlay })
   var imageUrl = imageUrlFor(member)
   var imageFailed = failedId === member.id
   var showRemoteImage = imageUrl && !imageFailed
-  var showFlagFallback = member.code && imageFailed
   var showFruitPlaceholder = member.image && (imageFailed || !imageUrl)
+  var showEmoji = member.emoji && !showRemoteImage && !showFruitPlaceholder
 
   return (
     <aside className="family-detail" aria-live="polite">
@@ -34,7 +34,7 @@ export default function WordDetail({ member, playing, showTranslation, onPlay })
           onError={function () { setFailedId(member.id) }}
         />
       ) : null}
-      {showFlagFallback ? <span className="family-detail-emoji" aria-hidden="true">{member.emoji}</span> : null}
+      {showEmoji ? <span className="family-detail-emoji" aria-hidden="true">{member.emoji}</span> : null}
       {showFruitPlaceholder ? (
         <img
           className="family-detail-fruit"
