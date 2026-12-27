@@ -33,12 +33,11 @@ export var irregularVerbsCategory = {
     {
       id: "hit",
       en: "hit",
-      es: "golpear",
+      es: "golpear / pegar",
       past: "hit",
       participle: "hit",
       group: "same_form",
       example: "The ball hit the window.",
-      note: "Also: pegar (a person or thing).",
     },
     {
       id: "read",
@@ -53,22 +52,20 @@ export var irregularVerbsCategory = {
     {
       id: "let",
       en: "let",
-      es: "dejar",
+      es: "dejar / permitir",
       past: "let",
       participle: "let",
       group: "same_form",
       example: "My parents let me stay up late.",
-      note: "Here dejar means to allow.",
     },
     {
       id: "set",
       en: "set",
-      es: "poner",
+      es: "poner / ponerse (el sol)",
       past: "set",
       participle: "set",
       group: "same_form",
       example: "She set the table before dinner.",
-      note: "For the sun, set means ponerse.",
     },
     {
       id: "cost",
@@ -82,12 +79,11 @@ export var irregularVerbsCategory = {
     {
       id: "hurt",
       en: "hurt",
-      es: "doler",
+      es: "doler / lastimar",
       past: "hurt",
       participle: "hurt",
       group: "same_form",
       example: "My back hurt after the long trip.",
-      note: "Also: lastimar (to injure).",
     },
     {
       id: "shut",
@@ -101,12 +97,11 @@ export var irregularVerbsCategory = {
     {
       id: "quit",
       en: "quit",
-      es: "renunciar",
+      es: "renunciar / dejar (una actividad)",
       past: "quit",
       participle: "quit",
       group: "same_form",
       example: "She quit her job last month.",
-      note: "Also: dejar (an activity).",
     },
 
     // Past = participle
@@ -239,12 +234,11 @@ export var irregularVerbsCategory = {
     {
       id: "leave",
       en: "leave",
-      es: "irse",
+      es: "irse / dejar (algo en un lugar)",
       past: "left",
       participle: "left",
       group: "past_participle",
       example: "They left the party early.",
-      note: "Also: dejar (to leave something somewhere).",
     },
     {
       id: "sleep",
@@ -534,12 +528,11 @@ export var irregularVerbsCategory = {
     {
       id: "take_off",
       en: "take off",
-      es: "despegar",
+      es: "despegar / quitarse (la ropa)",
       past: "took off",
       participle: "taken off",
       group: "phrasal",
       example: "The plane took off on time.",
-      note: "Also: quitarse (clothes).",
     },
     {
       id: "give_up",

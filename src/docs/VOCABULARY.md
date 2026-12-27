@@ -194,6 +194,7 @@ which is also used by `pastForm`/`participleForm` in `sentenceBuilder.js`.
 Phrasal verbs reuse the head form from this map (for example `wake up` →
 `woke up` / `woken up`). The toolbar offers pattern chips (**All** by default),
 a search across base, Spanish, past and participle, and collapsible headings.
+Cards show only non-repeated forms; tapping a verb shows the full detail.
 Pronunciation reads the three forms together (for example "go, went, gone").
 
 ## 10. UI notes
@@ -216,8 +217,9 @@ Pronunciation reads the three forms together (for example "go, went, gone").
   back to off.
 - The detail panel (`WordDetail`) shows the selected member's image (flag or
   fruit, with fallback) or its emoji when there is no image (Family and
-  Animals), a Base / Past / Past participle block for irregular verbs, word,
-  translation, example and any `alternateExamples` under **Also:**.
+  Animals), the verb forms for irregular verbs (shown without repeating identical
+  forms), word, translation, example, `alternateExamples` under **Also:** and an
+  optional note.
 - Selection and playback state are not persisted (intentional, like the
   Builder).
 - Keep CSS compatible with Safari 12: no flex `gap` without a fallback, no
