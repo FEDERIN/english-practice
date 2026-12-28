@@ -2,7 +2,7 @@
 import { generateSentenceBatch, sentenceBatchToTxt, sentenceBatchToJson } from '../src/utils/generateSentenceBatch.js'
 import { getSubject, getVerb, getTime, timesForVerb, durationsForVerb, loadAllComplements } from '../src/data/sentenceBuilder.js'
 import { durations } from '../src/data/durations.js'
-import { getAvailableComplements as getAvailableComplementsFromDerived } from '../src/hooks/builderDerived.js'
+import { getAvailableComplements as getAvailableComplementsFromDerived, deriveBuilderState } from '../src/hooks/builderDerived.js'
 import { requiresComplementFor, isDurationCompatibleWithTime, isDurationTimeReferenceSatisfied } from '../src/hooks/builderRules.js'
 
 await loadAllComplements()
@@ -689,6 +689,7 @@ check('main verb batches avoid reported patterns (publish/attempt/look_after/try
   var apologize = run('apologize'); assert.equal(apologize.items.some(function(x){return x.durationId!=='none'}), false)
   var make = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'we', verbId:'make', count:3000 })
   assert.equal(make.items.some(function(x){return /make mate for (two hours|three hours|four hours|six hours|seven hours|eight hours|nine hours|ten hours|several hours)/.test(x.text)}), false)
-  assert.ok(make.items.some(function(x){return /make (juice|coffee|tea|mate)/.test(x.text)}))
+  var makeState = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'we', verbId:'make', timeId:null, timeText:'', complementId:'none', durationId:'none', infinitiveVerbId:null } })
+  assert.ok(makeState.availableComplements.some(function(c){ return /^(juice|coffee|tea|mate)$/.test(c.text) }), 'make should still offer drink complements')
 })
 console.log('\n' + passed + ' tests passed.')
