@@ -5,7 +5,7 @@ export var complement = {
   countable: false,
   applyArticle: false,
   applyPlural: false,
-  verbs: ["eat", "make", "prepare", "cook", "have", "skip", "love"],
+  verbs: ["eat", "make", "prepare", "cook", "have", "love"],
   valueRules: {
     timeExpression: {
       spinach: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
@@ -13,9 +13,9 @@ export var complement = {
       broccoli: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
     },
     duration: {
-      spinach: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      lettuce: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      broccoli: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
+      spinach: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
+      lettuce: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
+      broccoli: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
     },
   },
   context: "food",

@@ -15,6 +15,14 @@ export var complement = {
     "the",
     ""
   ],
+  "noTimeWithArticles": {
+    "a": {
+      "durationCategoryIds": true
+    },
+    "the": {
+      "durationCategoryIds": true
+    }
+  },
   "context": "education",
   "note": "Questions are things that can be asked, answered, and understood."
 }

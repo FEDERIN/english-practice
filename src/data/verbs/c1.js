@@ -116,6 +116,7 @@ export var verbs = [
   {
     id: "consolidate",
     base: "consolidate",
+    requiresComplement: true,
     level: "C1",
     stative: false,
     transitivity: ["transitive", "intransitive"],
@@ -181,6 +182,7 @@ export var verbs = [
   {
     id: "diminish",
     base: "diminish",
+    requiresComplement: true,
     level: "C1",
     stative: false,
     transitivity: ["transitive", "intransitive"],
@@ -233,6 +235,7 @@ export var verbs = [
     id: "endeavor",
     base: "endeavor",
     takesInfinitive: true,
+    requiresComplement: true,
     excludedSubjects: ["it"],
     level: "C1",
     stative: false,
@@ -378,6 +381,7 @@ export var verbs = [
   {
     id: "refrain",
     base: "refrain",
+    requiresComplement: true,
     level: "C1",
     stative: false,
     transitivity: ["intransitive"],

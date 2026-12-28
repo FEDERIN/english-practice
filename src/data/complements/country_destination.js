@@ -14,7 +14,8 @@ export var complement = {
     "travel",
     "fly",
     "move",
-    "return"
+    "return",
+    "go"
   ],
   "verbRules": {
     "travel": {
@@ -36,6 +37,12 @@ export var complement = {
       }
     },
     "return": {
+      "timeExpression": BLOCK_DAILY_TIME,
+      "duration": {
+        "blockCategories": ["daily_duration_short", "daily_duration_medium", "daily_duration_long"]
+      }
+    },
+    "go": {
       "timeExpression": BLOCK_DAILY_TIME,
       "duration": {
         "blockCategories": ["daily_duration_short", "daily_duration_medium", "daily_duration_long"]

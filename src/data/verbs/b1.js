@@ -22,10 +22,10 @@ export var verbs = [
   { id: "commute", base: "commute", excludedSubjects: ["it"], level: "B1" },
   { id: "negotiate", base: "negotiate", excludedSubjects: ["it"], level: "B1" },
   { id: "complain", base: "complain", excludedSubjects: ["it"], level: "B1" },
-  { id: "apologize", base: "apologize", excludedSubjects: ["it"], level: "B1" },
+  { id: "apologize", base: "apologize", excludedSubjects: ["it"], excludeDuration: true, level: "B1" },
   { id: "recover", base: "recover", excludedSubjects: ["it"], level: "B1" },
   { id: "increase", base: "increase", level: "B1" },
-  { id: "decrease", base: "decrease", level: "B1" },
+  { id: "decrease", base: "decrease", requiresComplement: true, level: "B1" },
   { id: "disappear", base: "disappear", level: "B1" },
   { id: "survive", base: "survive", level: "B1" },
   {
@@ -205,6 +205,7 @@ export var verbs = [
     base: "pretend",
     excludedSubjects: ["it"],
     takesInfinitive: true,
+    requiresComplement: true,
     level: "B1",
   },
   {
@@ -219,6 +220,7 @@ export var verbs = [
     base: "attempt",
     excludedSubjects: ["it"],
     takesInfinitive: true,
+    requiresComplement: true,
     level: "B1",
   },
   {

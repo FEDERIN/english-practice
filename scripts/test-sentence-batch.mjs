@@ -377,4 +377,318 @@ check('reported invalid patterns are absent from generated love batch', function
   }
 })
 
+check('reported invalid patterns are absent from generated go batch', function () {
+  var goExcludedInfinitives = ['get_up', 'stand', 'stand_up', 'sit_down', 'stop', 'hurry', 'resign', 'skip', 'exacerbate', 'concede', 'dissemble', 'promise', 'receive', 'wake_up', 'live', 'drop_out']
+  var noDurationInfinitiveVerbs = ['skip', 'hurry', 'resign', 'close', 'cancel', 'exacerbate', 'finish', 'publish', 'grow', 'begin', 'live', 'drop_out', 'claim']
+  var requiredInfinitiveVerbs = ['inveigh', 'mix', 'decrease', 'boil', 'adapt', 'develop', 'grow', 'begin', 'give', 'follow', 'cut', 'offer', 'claim']
+  var result = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'they',
+    verbId: 'go',
+    count: 3000,
+  })
+  assert.ok(result.items.length > 0)
+  var seenInfinitive = false
+  var seenBoil = false
+  var seenAdapt = false
+  var seenDevelop = false
+  var seenGrow = false
+  var seenBegin = false
+  var seenGive = false
+  var seenFollow = false
+  var seenPublish = false
+  var seenFinish = false
+  var seenOffer = false
+  var seenCut = false
+  var seenClaim = false
+  var seenCook = false
+  for (var i = 0; i < result.items.length; i++) {
+    var item = result.items[i]
+    if (item.infinitiveVerbId) seenInfinitive = true
+    assert.equal(goExcludedInfinitives.indexOf(item.infinitiveVerbId) === -1, true, 'excluded go infinitive: ' + item.text)
+    if (noDurationInfinitiveVerbs.indexOf(item.infinitiveVerbId) !== -1) {
+      assert.equal(item.durationId, 'none', 'duration with punctual/result infinitive: ' + item.text)
+    }
+    if (requiredInfinitiveVerbs.indexOf(item.infinitiveVerbId) !== -1) {
+      assert.notEqual(item.complementId, 'none', 'missing complement: ' + item.text)
+    }
+    if (item.infinitiveVerbId === 'boil') seenBoil = true
+    if (item.infinitiveVerbId === 'adapt') seenAdapt = true
+    if (item.infinitiveVerbId === 'develop') seenDevelop = true
+    if (item.infinitiveVerbId === 'grow') seenGrow = true
+    if (item.infinitiveVerbId === 'begin') seenBegin = true
+    if (item.infinitiveVerbId === 'give') seenGive = true
+    if (item.infinitiveVerbId === 'follow') seenFollow = true
+    if (item.infinitiveVerbId === 'publish') seenPublish = true
+    if (item.infinitiveVerbId === 'finish') seenFinish = true
+    if (item.infinitiveVerbId === 'offer') seenOffer = true
+    if (item.infinitiveVerbId === 'cut') seenCut = true
+    if (item.infinitiveVerbId === 'claim') seenClaim = true
+    if (item.infinitiveVerbId === 'cook') seenCook = true
+    assert.equal(/go to skip pears/.test(item.text), false, 'skip pears: ' + item.text)
+    assert.equal(/go to buy the book in the morning/.test(item.text), false, 'definite book in the morning: ' + item.text)
+    assert.equal(/go to concede/.test(item.text), false, 'go to concede: ' + item.text)
+    assert.equal(/go to dissemble/.test(item.text), false, 'go to dissemble: ' + item.text)
+    assert.equal(/go to receive/.test(item.text), false, 'go to receive: ' + item.text)
+    assert.equal(/go to wake up/.test(item.text), false, 'go to wake up: ' + item.text)
+    assert.equal(/go to live/.test(item.text), false, 'go to live: ' + item.text)
+    assert.equal(/go to promise/.test(item.text), false, 'go to promise: ' + item.text)
+    assert.equal(/go to drop out/.test(item.text), false, 'go to drop out: ' + item.text)
+    assert.equal(/go to boil(?! water| eggs| pasta| potatoes| rice)/.test(item.text), false, 'boil without object: ' + item.text)
+    assert.equal(/go to adapt(?! to )/.test(item.text), false, 'adapt without target: ' + item.text)
+    assert.equal(/go to develop(?! a project| projects| the project)/.test(item.text), false, 'develop without object: ' + item.text)
+    assert.equal(/go to grow(?! plants| flowers| tomatoes| vegetables| herbs)/.test(item.text), false, 'grow without object: ' + item.text)
+    assert.equal(/go to begin(?! a project| projects| the project)/.test(item.text), false, 'begin without object: ' + item.text)
+    assert.equal(/go to give(?! up| an answer| the answer| answers| a gift| gifts| a present| presents)/.test(item.text), false, 'give without object: ' + item.text)
+    assert.equal(/go to follow(?! the news| the instructions| the rules| the recipe| the story| a guide)/.test(item.text), false, 'follow without object: ' + item.text)
+    assert.equal(/go to cut(?! wood| paper| vegetables| bread| grass| hair)/.test(item.text), false, 'cut without object: ' + item.text)
+    assert.equal(/go to offer(?! (his|her|their|your|my|our) (services|help|support))/.test(item.text), false, 'offer without object: ' + item.text)
+    assert.equal(/go to claim(?! (his|her|their|your|my|our) (prize|reward|refund|package))/.test(item.text), false, 'claim without object: ' + item.text)
+    assert.equal(/go to finish .* for /.test(item.text), false, 'finish with duration: ' + item.text)
+    assert.equal(/go to publish .* for /.test(item.text), false, 'publish with duration: ' + item.text)
+    assert.equal(/go to drop out .* for /.test(item.text), false, 'drop out with duration: ' + item.text)
+    if (item.infinitiveVerbId === 'cook' && /a zucchini/.test(item.text)) {
+      assert.equal(/for (four|three|two) hours/.test(item.text), false, 'zucchini cooked too long: ' + item.text)
+    }
+    if (item.complementId === 'book__the' && item.timeId === 'in_the_morning') {
+      assert.fail('definite book with time_of_day: ' + item.text)
+    }
+  }
+  assert.ok(seenInfinitive, 'go batch should still generate purpose infinitives')
+  assert.ok(seenBoil, 'go batch should include boil with object')
+  assert.ok(seenAdapt, 'go batch should include adapt with target')
+  assert.ok(seenDevelop, 'go batch should include develop with object')
+  assert.ok(seenGrow, 'go batch should include grow with object')
+  assert.ok(seenBegin, 'go batch should include begin with object')
+  assert.ok(seenGive, 'go batch should include give with object')
+  assert.ok(seenFollow, 'go batch should include follow with object')
+  assert.ok(seenPublish, 'go batch should include publish without duration')
+  assert.ok(seenFinish, 'go batch should include finish without duration')
+  assert.ok(seenOffer, 'go batch should include offer with object')
+  assert.ok(seenCut, 'go batch should include cut with object')
+  assert.ok(seenClaim, 'go batch should include claim with object')
+  assert.ok(seenCook, 'go batch should include cook with object')
+})
+
+
+check('reported invalid patterns are absent from generated go batch (open/diminish/refrain/smile/break_down/order/start/leave/improve/pretend/unlock/ask/save)', function () {
+  var goExcludedInfinitives = ['leave', 'break_down']
+  var noDurationInfinitiveVerbs = ['open', 'smile', 'break_down', 'order', 'leave', 'unlock', 'save']
+  var requiredInfinitiveVerbs = ['diminish', 'refrain', 'start', 'improve', 'pretend', 'unlock', 'ask', 'save']
+  var result = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'she',
+    verbId: 'go',
+    count: 4000,
+  })
+  assert.ok(result.items.length > 0)
+  var seenInfinitive = false
+  var seenDiminish = false
+  var seenRefrain = false
+  var seenImprove = false
+  var seenPretend = false
+  var seenStart = false
+  var seenOpen = false
+  for (var i = 0; i < result.items.length; i++) {
+    var item = result.items[i]
+    if (item.infinitiveVerbId) seenInfinitive = true
+    assert.equal(goExcludedInfinitives.indexOf(item.infinitiveVerbId) === -1, true, 'excluded go infinitive: ' + item.text)
+    if (noDurationInfinitiveVerbs.indexOf(item.infinitiveVerbId) !== -1) {
+      assert.equal(item.durationId, 'none', 'duration with punctual infinitive: ' + item.text)
+    }
+    if (requiredInfinitiveVerbs.indexOf(item.infinitiveVerbId) !== -1) {
+      assert.notEqual(item.complementId, 'none', 'missing complement: ' + item.text)
+    }
+    if (item.infinitiveVerbId === 'diminish') seenDiminish = true
+    if (item.infinitiveVerbId === 'refrain') seenRefrain = true
+    if (item.infinitiveVerbId === 'improve') seenImprove = true
+    if (item.infinitiveVerbId === 'pretend') seenPretend = true
+    if (item.infinitiveVerbId === 'start') seenStart = true
+    if (item.infinitiveVerbId === 'open') seenOpen = true
+    if (item.infinitiveVerbId === 'ask' && /questions/.test(item.text)) seenAskPlural = true
+
+    assert.equal(/go to open .* for (three days|a week|four hours|three hours|two hours|an hour|30 minutes|15 minutes|a few minutes|several hours|six hours|seven hours|eight hours|nine hours|ten hours)/.test(item.text), false, 'open with duration: ' + item.text)
+    assert.equal(/go to diminish\b(?! (the noise|the pain|the risk|the stress|the cost))/.test(item.text), false, 'diminish without object: ' + item.text)
+    assert.equal(/go to refrain\b(?! (from smoking|from drinking|from eating sweets|from spending money))/.test(item.text), false, 'refrain without from-complement: ' + item.text)
+    assert.equal(/go to smile .* for /.test(item.text), false, 'smile with duration: ' + item.text)
+    assert.equal(/go to break down\b/.test(item.text), false, 'go to break down: ' + item.text)
+    assert.equal(/go to order .* for /.test(item.text), false, 'order with duration: ' + item.text)
+    assert.equal(/go to start\b(?! (a task|the task|tasks|a project|the project|projects))/.test(item.text), false, 'start without object: ' + item.text)
+    assert.equal(/go to leave\b/.test(item.text), false, 'go to leave: ' + item.text)
+    assert.equal(/go to improve\b(?! (his|her|their|your|my|our) (English|skills|health|pronunciation|memory))/.test(item.text), false, 'improve without object: ' + item.text)
+    assert.equal(/go to pretend\b(?! (to be someone else|to be asleep|to be a doctor|to be busy|to know the answer))/.test(item.text), false, 'pretend without complement: ' + item.text)
+    assert.equal(/go to unlock .* for /.test(item.text), false, 'unlock with duration: ' + item.text)
+    assert.equal(/go to ask (a|the|his|her|their|your|my|our) question for /.test(item.text), false, 'ask singular question with duration: ' + item.text)
+    assert.equal(/go to save .* for /.test(item.text), false, 'save with duration: ' + item.text)
+  }
+  assert.ok(seenInfinitive, 'go batch should still generate purpose infinitives')
+  assert.ok(seenDiminish, 'go batch should include diminish with object')
+  assert.ok(seenRefrain, 'go batch should include refrain with from-complement')
+  assert.ok(seenImprove, 'go batch should include improve with object')
+  assert.ok(seenPretend, 'go batch should include pretend with role')
+  assert.ok(seenStart, 'go batch should include start with object')
+  assert.ok(seenOpen, 'go batch should include open without duration')
+
+  // deterministic positive: ask as fixed infinitive includes plural and no singular+duration
+  var askFixed = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'she',
+    verbId: 'go',
+    infinitiveVerbId: 'ask',
+    count: 3000,
+  })
+  var sawAskPlural = false
+  for (var k = 0; k < askFixed.items.length; k++) {
+    var it = askFixed.items[k]
+    if (/questions\b/.test(it.text)) sawAskPlural = true
+    assert.equal(/ask (a|the) question for /.test(it.text), false, 'singular ask question with duration: ' + it.text)
+  }
+  assert.ok(sawAskPlural, 'go+ask should include plural questions alternative')
+})
+
+check('reported invalid patterns are absent from generated go batch (consolidate/achieve/make fruits/diminish stress-pain)', function () {
+  var result = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'you',
+    verbId: 'go',
+    count: 6000,
+  })
+  assert.ok(result.items.length > 0)
+  var seenConsolidate = false
+  var seenAchieve = false
+  var seenMake = false
+  var seenDiminish = false
+  for (var i = 0; i < result.items.length; i++) {
+    var item = result.items[i]
+    if (item.infinitiveVerbId === 'consolidate') {
+      seenConsolidate = true
+      assert.notEqual(item.complementId, 'none', 'consolidate without object: ' + item.text)
+      assert.equal(/go to consolidate\b(?! (your|my|his|her|our|their) (work|notes|files|data|knowledge))/.test(item.text), false, 'consolidate bad complement: ' + item.text)
+    }
+    if (item.infinitiveVerbId === 'achieve') {
+      seenAchieve = true
+      assert.equal(item.timeId, null, 'achieve should not have time: ' + item.text)
+      assert.equal(/go to achieve .* every /.test(item.text), false, 'achieve with recurring time: ' + item.text)
+    }
+    if (item.infinitiveVerbId === 'make') {
+      seenMake = true
+      assert.equal(/go to make (an? |)(orange|apple|banana|grape|strawberry|mango|pineapple|peach|pear|watermelon)s?\b/.test(item.text), false, 'make fruit: ' + item.text)
+    }
+    if (item.infinitiveVerbId === 'diminish') {
+      seenDiminish = true
+      assert.equal(/go to diminish (the stress|the pain)\b/.test(item.text), false, 'diminish stress/pain: ' + item.text)
+    }
+  }
+  assert.ok(seenConsolidate, 'go batch should include consolidate with object')
+  assert.ok(seenMake, 'go batch should include make')
+  assert.ok(seenDiminish, 'go batch should include diminish')
+
+  // deterministic: achieve is valid but has no times (small pool), so sample directly
+  var achieveFixed = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'you', verbId:'go', infinitiveVerbId:'achieve', count: 50 })
+  assert.ok(achieveFixed.items.length > 0, 'go batch should include achieve')
+  assert.equal(achieveFixed.items.some(function (x) { return x.timeId }), false)
+
+  // deterministic positives
+  var consolidate = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'you', verbId:'go', infinitiveVerbId:'consolidate', count: 200 })
+  assert.ok(consolidate.items.some(function (x) { return /consolidate your work/.test(x.text) }))
+  assert.equal(consolidate.items.some(function (x) { return x.complementId === 'none' }), false)
+
+  var achieve = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'you', verbId:'go', infinitiveVerbId:'achieve', count: 200 })
+  assert.ok(achieve.items.length > 0)
+  assert.equal(achieve.items.some(function (x) { return x.timeId }), false)
+
+  var make = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'you', verbId:'go', infinitiveVerbId:'make', count: 400 })
+  assert.ok(make.items.some(function (x) { return /make juice/.test(x.text) }), 'make should still allow juice')
+  assert.equal(make.items.some(function (x) { return /make (an? |)(orange|apple|banana|grape|strawberry|mango|pineapple|peach|pear|watermelon)s?\b/.test(x.text) }), false)
+})
+
+check('main verb batches avoid reported patterns (consolidate/achieve/make fruits/diminish stress-pain)', function () {
+  var consolidate = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'you', verbId:'consolidate', count: 200 })
+  assert.ok(consolidate.items.length > 0)
+  assert.equal(consolidate.items.some(function (x) { return x.complementId === 'none' }), false)
+  assert.ok(consolidate.items.some(function (x) { return /consolidate your work/.test(x.text) }))
+
+  var achieve = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'you', verbId:'achieve', count: 200 })
+  assert.ok(achieve.items.length > 0)
+  assert.equal(achieve.items.some(function (x) { return x.timeId }), false)
+
+  var make = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'you', verbId:'make', count: 400 })
+  assert.equal(make.items.some(function (x) { return /make (an? |)(orange|apple|banana|grape|strawberry|mango|pineapple|peach|pear|watermelon)s?\b/.test(x.text) }), false)
+  assert.ok(make.items.some(function (x) { return /make juice/.test(x.text) }))
+
+  var diminish = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'you', verbId:'diminish', count: 200 })
+  assert.ok(diminish.items.length > 0)
+  assert.equal(diminish.items.some(function (x) { return /diminish (the stress|the pain)\b/.test(x.text) }), false)
+  assert.ok(diminish.items.some(function (x) { return /diminish (the noise|the risk|the cost)\b/.test(x.text) }))
+})
+
+check('reported invalid patterns are absent from generated go batch (publish/attempt/look_after/try/movie/jump/camp/endeavor/boil/apologize/make mate)', function () {
+  var result = generateSentenceBatch({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    subjectId: 'we',
+    verbId: 'go',
+    count: 6000,
+  })
+  assert.ok(result.items.length > 0)
+  var seenPublish = false, seenAttempt=false, seenLookAfter=false, seenTry=false, seenWatch=false, seenJump=false, seenCamp=false, seenEndeavor=false, seenBoil=false, seenApologize=false, seenMake=false
+  for (var i = 0; i < result.items.length; i++) {
+    var item = result.items[i]
+    if (item.infinitiveVerbId === 'publish') { seenPublish = true; assert.notEqual(item.complementId,'none','publish no obj: '+item.text); assert.equal(item.durationId,'none','publish duration: '+item.text) }
+    if (item.infinitiveVerbId === 'attempt') { seenAttempt = true; assert.notEqual(item.complementId,'none','attempt no obj: '+item.text) }
+    if (item.infinitiveVerbId === 'look_after') { seenLookAfter = true; assert.equal(/look after ((a|the) child|children)/.test(item.text), true, 'look_after child: '+item.text) }
+    if (item.infinitiveVerbId === 'try') { seenTry = true; assert.notEqual(item.complementId,'none','try no obj: '+item.text) }
+    if (item.infinitiveVerbId === 'watch') { seenWatch = true; assert.equal(/watch the movie .*once a day/.test(item.text), false, 'watch the movie once a day: '+item.text) }
+    if (item.infinitiveVerbId === 'jump') { seenJump = true; assert.equal(/jump for (a week|three days)/.test(item.text), false, 'jump long duration: '+item.text) }
+    if (item.infinitiveVerbId === 'camp') { seenCamp = true; assert.equal(/camp for (15 minutes|30 minutes|an hour|a few minutes)/.test(item.text), false, 'camp short duration: '+item.text) }
+    if (item.infinitiveVerbId === 'endeavor') { seenEndeavor = true; assert.notEqual(item.complementId,'none','endeavor no obj: '+item.text) }
+    if (item.infinitiveVerbId === 'boil') { seenBoil = true; assert.equal(/boil .* for (two hours|three hours|four hours)/.test(item.text), false, 'boil long: '+item.text) }
+    if (item.infinitiveVerbId === 'apologize') { seenApologize = true; assert.equal(item.durationId,'none','apologize duration: '+item.text) }
+    if (item.infinitiveVerbId === 'make') { seenMake = true; assert.equal(/make mate for (two hours|three hours|four hours)/.test(item.text), false, 'make mate long: '+item.text) }
+
+    assert.equal(/go to publish(?! (an|the) article| articles)/.test(item.text), false, 'publish bare: '+item.text)
+    assert.equal(/go to attempt(?! (a|the) task| tasks| to )/.test(item.text), false, 'attempt bare: '+item.text)
+    assert.equal(/go to look at the child/.test(item.text), false, 'look at child: '+item.text)
+    assert.equal(/go to try(?! (an|the) exercise| exercises| to )/.test(item.text), false, 'try bare: '+item.text)
+    assert.equal(/go to endeavor(?! to )/.test(item.text), false, 'endeavor bare: '+item.text)
+  }
+  assert.ok(seenPublish, 'go batch should include publish')
+  assert.ok(seenAttempt, 'go batch should include attempt')
+  assert.ok(seenTry, 'go batch should include try')
+  assert.ok(seenWatch, 'go batch should include watch')
+  assert.ok(seenJump, 'go batch should include jump')
+  assert.ok(seenCamp, 'go batch should include camp')
+  assert.ok(seenEndeavor, 'go batch should include endeavor')
+  assert.ok(seenBoil, 'go batch should include boil')
+  assert.ok(seenApologize, 'go batch should include apologize')
+  assert.ok(seenMake, 'go batch should include make')
+
+  var lookAfter = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'we', verbId:'go', infinitiveVerbId:'look_after', count:200 })
+  assert.ok(lookAfter.items.some(function (x) { return /look after (the child|a child|children)/.test(x.text) }))
+  assert.equal(lookAfter.items.some(function (x) { return /look at the child/.test(x.text) }), false)
+  var watch = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'we', verbId:'watch', count:2000 })
+  assert.equal(watch.items.some(function (x) { return /watch the movie .*once a day/.test(x.text) }), false)
+  assert.ok(watch.items.some(function (x) { return /watch movies/.test(x.text) }))
+})
+
+check('main verb batches avoid reported patterns (publish/attempt/look_after/try/watch/jump/camp/endeavor/boil/apologize/make mate)', function () {
+  function run(id){ return generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'we', verbId:id, count:1200 }) }
+  var publish = run('publish'); assert.ok(publish.items.length>0); assert.equal(publish.items.some(function(x){return x.complementId==='none'}), false); assert.equal(publish.items.some(function(x){return x.durationId!=='none'}), false)
+  var attempt = run('attempt'); assert.ok(attempt.items.length>0); assert.equal(attempt.items.some(function(x){return !x.infinitiveVerbId && x.complementId==='none'}), false)
+  var lookAfter = run('look_after'); assert.ok(lookAfter.items.length>0); assert.ok(lookAfter.items.some(function(x){return /look after (a|the) child|look after children/.test(x.text)}))
+  var tr = run('try'); assert.ok(tr.items.length>0); assert.equal(tr.items.some(function(x){return !x.infinitiveVerbId && x.complementId==='none'}), false)
+  var watch = run('watch'); assert.equal(watch.items.some(function(x){return /watch the movie .*once a day/.test(x.text)}), false)
+  var jump = run('jump'); assert.equal(jump.items.some(function(x){return /jump for (a week|three days)/.test(x.text)}), false)
+  var camp = run('camp'); assert.equal(camp.items.some(function(x){return /camp for (15 minutes|30 minutes|an hour|a few minutes)/.test(x.text)}), false)
+  var endeavor = run('endeavor'); assert.ok(endeavor.items.length>0); assert.equal(endeavor.items.some(function(x){return !x.infinitiveVerbId && x.complementId==='none'}), false)
+  var boil = run('boil'); assert.equal(boil.items.some(function(x){return /boil .* for (two hours|three hours|four hours)/.test(x.text)}), false)
+  var apologize = run('apologize'); assert.equal(apologize.items.some(function(x){return x.durationId!=='none'}), false)
+  var make = generateSentenceBatch({ tenseId:'present_simple', polarity:'affirmative', subjectId:'we', verbId:'make', count:3000 })
+  assert.equal(make.items.some(function(x){return /make mate for (two hours|three hours|four hours|six hours|seven hours|eight hours|nine hours|ten hours|several hours)/.test(x.text)}), false)
+  assert.ok(make.items.some(function(x){return /make (juice|coffee|tea|mate)/.test(x.text)}))
+})
 console.log('\n' + passed + ' tests passed.')

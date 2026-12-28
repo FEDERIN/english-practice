@@ -10,7 +10,7 @@ export var complement = {
     "help",
     "meet",
     "watch",
-    "look_at"
+    "look_after"
   ],
   "articles": [
     "a",

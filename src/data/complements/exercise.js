@@ -9,7 +9,8 @@ export var complement = {
     "do",
     "finish",
     "complete",
-    "repeat"
+    "repeat",
+    "try"
   ],
   "articles": [
     "an",

@@ -25,7 +25,12 @@ export var complement = {
         blockCategories: ["yearly_frequency"],
         blockIds: ["every_month"]
       },
-    }
+    },
+    make: {
+      duration: {
+        allowCategories: ["daily_duration_short"],
+      },
+    },
   },
   valueRules: {
     timeExpression: {

@@ -28,7 +28,12 @@ export var complement = {
         blockCategories: ["yearly_frequency"],
         blockIds: ["every_month"]
       },
-    }
+    },
+    make: {
+      duration: {
+        allowCategories: ["daily_duration_short"],
+      },
+    },
   },
   context: "beverage",
   note: "Countable beverages refer to individual drinks or servings. Singular forms require an article or another determiner."

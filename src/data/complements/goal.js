@@ -13,6 +13,11 @@ export var complement = {
     "the",
     ""
   ],
+  "verbRules": {
+    "achieve": {
+      "timeExpression": true
+    }
+  },
   "context": "work",
   "note": "Goals are results that can be achieved."
 }
