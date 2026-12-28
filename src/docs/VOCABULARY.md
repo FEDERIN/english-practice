@@ -218,7 +218,14 @@ Image URLs and unavailable-image handling are shared through
 `UNAVAILABLE_MEALDB_IMAGES`). Members whose image is unavailable or fails to
 load use the local vegetable placeholder (`public/vocabulary/vegetable-placeholder.svg`).
 
-## 12. UI notes
+## 12. Sports
+
+The Sports submodule shows 40 sports grouped by type (Ball sports,
+Racket & target, Water & adventure, Winter & wheels, Fitness & combat). Each
+sport has an English name, Spanish name, an emoji and an example sentence. The
+default selection is `soccer`. Sport entries do not use `image` or `code`.
+
+## 13. UI notes
 
 - Vocabulary opens on a topic list built from `vocabularyManifest` metadata.
   Tapping a topic lazy-loads its data and submodule, then renders it with a back
@@ -227,7 +234,7 @@ load use the local vegetable placeholder (`public/vocabulary/vegetable-placehold
   `src/components/vocabulary/shared/`.
 - The Family tree is rendered as generation rows with simple CSS connectors and
   horizontal scrolling on narrow screens. Countries, Fruits, Animals, Irregular
-  Verbs, Vegetables and Vehicles are rendered as grouped card grids.
+  Verbs, Vegetables, Vehicles and Sports are rendered as grouped card grids.
 - Audio uses `speak()` from `src/services/tts.js`.
 - The **Show translation** toggle (off by default) controls whether the Spanish
   meaning (`member.es`) is rendered in the cards and the detail panel. The

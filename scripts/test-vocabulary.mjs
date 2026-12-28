@@ -7,6 +7,7 @@ import { animalsCategory } from '../src/data/vocabulary/animals.js'
 import { irregularVerbsCategory } from '../src/data/vocabulary/irregularVerbs.js'
 import { vegetablesCategory } from '../src/data/vocabulary/vegetables.js'
 import { vehiclesCategory } from '../src/data/vocabulary/vehicles.js'
+import { sportsCategory } from '../src/data/vocabulary/sports.js'
 import { IRREGULAR_VERB_FORMS } from '../src/data/irregularVerbForms.js'
 import { pastForm, participleForm } from '../src/data/sentenceBuilder.js'
 import { UNAVAILABLE_MEALDB_IMAGES, UNAVAILABLE_FRUIT_IMAGES, mealDbImageUrl } from '../src/components/vocabulary/shared/fruitImage.js'
@@ -261,6 +262,32 @@ assert.equal(vehicleGroupCounts.rail, 8, 'unexpected rail vehicle count')
 assert.equal(vehicleGroupCounts.air, 8, 'unexpected air vehicle count')
 assert.equal(vehicleGroupCounts.water, 8, 'unexpected water vehicle count')
 assert.equal(vehicleGroupCounts.special, 8, 'unexpected special vehicle count')
+
+// Sports: 40 sports across 5 groups with emoji icons.
+assert.equal(sportsCategory.id, 'sports')
+assert.equal(sportsCategory.label, 'Sports')
+assert.equal(sportsCategory.members.length, 40)
+assert.equal(sportsCategory.groups.length, 5)
+assert.equal(sportsCategory.defaultMemberId, 'soccer')
+var sportGroupIds = sportsCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(sportGroupIds, ['ball', 'racket', 'water', 'winter', 'fitness'])
+var sportIds = new Set()
+sportsCategory.members.forEach(function (member) {
+  assert.ok(!sportIds.has(member.id), 'duplicate sport id: ' + member.id)
+  sportIds.add(member.id)
+  assert.ok(member.emoji && member.emoji.length > 0, 'sport missing emoji: ' + member.id)
+  assert.equal(member.image, undefined, 'sport must not rely on a remote image: ' + member.id)
+  assert.equal(member.code, undefined, 'sport must not rely on a flag image: ' + member.id)
+})
+var sportGroupCounts = {}
+sportsCategory.members.forEach(function (member) {
+  sportGroupCounts[member.group] = (sportGroupCounts[member.group] || 0) + 1
+})
+assert.equal(sportGroupCounts.ball, 8, 'unexpected ball sport count')
+assert.equal(sportGroupCounts.racket, 8, 'unexpected racket sport count')
+assert.equal(sportGroupCounts.water, 8, 'unexpected water sport count')
+assert.equal(sportGroupCounts.winter, 8, 'unexpected winter sport count')
+assert.equal(sportGroupCounts.fitness, 8, 'unexpected fitness sport count')
 
 // Irregular verbs: 60 verbs in 4 pattern groups sharing forms with the Builder.
 assert.equal(irregularVerbsCategory.id, 'irregular_verbs')
