@@ -5,6 +5,7 @@ export var noTimeWithDefiniteHabitual = {
       "sleep_daily",
       "daily_frequency",
       "daily_count_frequency",
+      "time_of_day",
       "time_of_day_habitual",
       "periodic_frequency",
       "weekday_frequency",

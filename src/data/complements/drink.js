@@ -24,7 +24,12 @@ export var complement = {
         blockCategories: ["yearly_frequency"],
         blockIds: ["every_month"]
       },
-    }
+    },
+    make: {
+      duration: {
+        allowCategories: ["daily_duration_short"],
+      },
+    },
   },
   "context": "beverage",
   "note": "Drinks are liquids consumed for hydration, refreshment, or enjoyment. They can be drunk, made, brewed, poured, bought, and desired."

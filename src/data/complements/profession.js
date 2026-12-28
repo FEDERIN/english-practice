@@ -32,6 +32,13 @@ export var complement = {
     "work_as",
     "train_as"
   ],
+  "verbRules": {
+    "be": {
+      "duration": {
+        "allowCategories": []
+      }
+    }
+  },
   "context": "profession",
   "note": "Professions are types of jobs or careers that people pursue."
 }

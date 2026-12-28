@@ -13,7 +13,8 @@ export var complement = {
     "start",
     "manage",
     "develop",
-    "have"
+    "have",
+    "begin"
   ],
   "sense": "activity",
   "articles": [
