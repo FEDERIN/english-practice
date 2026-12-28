@@ -55,4 +55,12 @@ export var vocabularyManifest = [
     load: function () { return import('./vehicles.js').then(function (m) { return m.vehiclesCategory }) },
     loadModule: function () { return import('../../components/vocabulary/vehicles/VehiclesModule.jsx').then(function (m) { return m.default }) },
   },
+  {
+    id: 'sports',
+    label: 'Sports',
+    description: 'Common sports, grouped by type.',
+    memberCount: 40,
+    load: function () { return import('./sports.js').then(function (m) { return m.sportsCategory }) },
+    loadModule: function () { return import('../../components/vocabulary/sports/SportsModule.jsx').then(function (m) { return m.default }) },
+  },
 ]
