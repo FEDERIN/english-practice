@@ -291,7 +291,7 @@ check('generic mode (fixed tense+polarity+subject+main verb) varies infinitive/c
     polarity: 'affirmative',
     subjectId: 'i',
     verbId: 'love',
-    count: 400,
+    count: 6000,
   })
   assert.ok(result.items.length >= 20)
   var seenInf = {}
