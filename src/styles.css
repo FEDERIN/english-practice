@@ -1774,16 +1774,33 @@ h3 {
 .body-search { flex: 1 1 220px; min-width: 180px; max-width: 320px; margin: 0 0 6px 0; }
 .body-search .search-input { width: 100%; max-width: none; margin: 0; }
 .body-layout { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 -8px; }
-.body-diagram-panel { flex: 0 1 220px; min-width: 190px; margin: 8px; padding: 14px 12px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-align: center; }
+.body-diagram-panel { flex: 0 1 250px; min-width: 210px; margin: 8px; padding: 14px 12px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-align: center; }
 .body-diagram-panel .eyebrow { margin: 0 0 4px; }
-.body-diagram-svg { display: block; width: 100%; max-width: 186px; height: auto; margin: 4px auto 8px; }
-.body-region { fill: #dbe7ea; stroke: #2c4a5a; stroke-width: 2; cursor: pointer; }
-.body-region:hover { fill: #c7dde3; }
-.body-region.is-active { fill: #f5c26b; stroke: #8a5b12; }
-.body-organ { fill: #f3a7a7; stroke: #9c3535; stroke-width: 2; cursor: pointer; }
-.body-organ:hover { fill: #ef8f8f; }
-.body-organ.is-active { fill: #f7c948; stroke: #8a5b12; }
+.body-diagram-svg { display: block; width: 100%; max-width: 230px; height: auto; margin: 4px auto 8px; }
+.body-region { cursor: pointer; pointer-events: all; transition: fill 0.15s ease, stroke 0.15s ease; }
+.body-region * { pointer-events: all; }
+.body-tone-skin { fill: #e3eef1; stroke: none; }
+.body-tone-hair { fill: #3e4f5a; stroke: none; }
+.body-tone-feature { fill: #435b66; stroke: none; }
+.body-tone-nose { fill: #c9a59c; stroke: none; }
+.body-tone-mouth { fill: #c87171; stroke: none; }
+.body-tone-hotspot { fill: rgba(255, 255, 255, 0); stroke: transparent; stroke-width: 1.5; }
+.body-tone-organ { fill: #f4a6a6; stroke: #9c3535; stroke-width: 1.5; }
+.body-tone-bone { fill: #fbf6e8; stroke: #9a8a64; stroke-width: 1.2; }
+.body-tone-muscle { fill: #e88d8d; stroke: #9c3535; stroke-width: 1.2; }
+.body-region:hover { fill: #bfe3e6; stroke: #16808c; stroke-width: 2; }
+.body-region.is-active { fill: #f5c26b; stroke: #8a5b12; stroke-width: 2; }
+.body-diagram-legend { display: flex; flex-wrap: wrap; justify-content: center; margin: 0 -4px 2px; }
+.body-legend-item { display: inline-flex; align-items: center; margin: 2px 6px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.body-legend-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 4px; border: 1px solid var(--line); border-radius: 4px; }
+.body-legend-swatch-skin { background: #e3eef1; border-color: #3b5663; }
+.body-legend-swatch-organ { background: #f4a6a6; border-color: #9c3535; }
 .body-diagram-caption { margin: 6px 0 0; text-align: center; }
+.body-diagram-list { margin: 8px 0 0; text-align: left; }
+.body-diagram-list summary { cursor: pointer; color: var(--teal); font-size: 12px; font-weight: 700; text-align: center; }
+.body-diagram-list-grid { display: flex; flex-wrap: wrap; max-height: 140px; margin: 6px -2px 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.body-diagram-option { margin: 2px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--navy); font-size: 11px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.body-diagram-option.is-active { border-color: var(--navy); background: var(--navy); color: #fff; }
 .family-tree-panel.body-panel { flex: 1 1 420px; max-height: 560px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .body-group { margin-bottom: 14px; }
 .body-group:last-child { margin-bottom: 0; }

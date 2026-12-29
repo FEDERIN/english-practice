@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { speak } from '../../../services/tts.js'
 import SearchInput from '../../SearchInput.jsx'
 import WordDetail from '../shared/WordDetail.jsx'
+import BodyDiagram from './BodyDiagram.jsx'
+import { bodyDiagramRegions } from './bodyDiagramRegions.js'
 
 var ALL = 'all'
 
@@ -25,15 +27,6 @@ function findMemberById(members, id) {
 function findMember(members, id) {
   var found = findMemberById(members, id)
   return found || members[0] || null
-}
-
-function keyActivate(handler) {
-  return function (event) {
-    if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
-      event.preventDefault()
-      handler()
-    }
-  }
 }
 
 export default function BodyModule({ category, showTranslation }) {
@@ -153,32 +146,6 @@ export default function BodyModule({ category, showTranslation }) {
     return visible.filter(function (member) { return member.group === groupId })
   }
 
-  function regionClass(memberId, extra) {
-    return (extra || 'body-region') + (selectedMember && selectedMember.id === memberId ? ' is-active' : '')
-  }
-
-  function regionProps(memberId, label) {
-    return {
-      role: 'button',
-      tabIndex: 0,
-      className: regionClass(memberId),
-      'aria-label': label,
-      onClick: function () { selectFromDiagram(memberId) },
-      onKeyDown: keyActivate(function () { selectFromDiagram(memberId) }),
-    }
-  }
-
-  function organProps(memberId, label) {
-    return {
-      role: 'button',
-      tabIndex: 0,
-      className: regionClass(memberId, 'body-organ'),
-      'aria-label': label,
-      onClick: function () { selectFromDiagram(memberId) },
-      onKeyDown: keyActivate(function () { selectFromDiagram(memberId) }),
-    }
-  }
-
   return (
     <div className="body-module">
       <div className="body-toolbar">
@@ -223,86 +190,44 @@ export default function BodyModule({ category, showTranslation }) {
       <div className="body-layout">
         <div className="body-diagram-panel">
           <p className="eyebrow">Body map</p>
-          <svg
-            className="body-diagram-svg"
-            viewBox="0 0 200 360"
-            role="group"
-            aria-label="Human body diagram. Tap a body area or organ to see its name."
-          >
-            <g {...regionProps('head', 'Head')}>
-              <ellipse cx="100" cy="46" rx="30" ry="36" />
-              <title>Head</title>
-            </g>
-            <g {...regionProps('neck', 'Neck')}>
-              <rect x="88" y="78" width="24" height="20" rx="6" />
-              <title>Neck</title>
-            </g>
-            <g {...regionProps('chest', 'Chest')}>
-              <path d="M62 100 Q100 88 138 100 L134 160 Q100 168 66 160 Z" />
-              <title>Chest</title>
-            </g>
-            <g {...regionProps('belly', 'Belly')}>
-              <path d="M66 160 Q100 168 134 160 L128 218 Q100 228 72 218 Z" />
-              <title>Belly</title>
-            </g>
-            <g {...regionProps('arm', 'Arm')}>
-              <path d="M62 100 L40 108 L24 190 L18 226 L34 230 L46 196 L64 140 Z" />
-              <title>Arm</title>
-            </g>
-            <g {...regionProps('arm', 'Arm')}>
-              <path d="M138 100 L160 108 L176 190 L182 226 L166 230 L154 196 L136 140 Z" />
-              <title>Arm</title>
-            </g>
-            <g {...regionProps('hand', 'Hand')}>
-              <circle cx="26" cy="240" r="12" />
-              <title>Hand</title>
-            </g>
-            <g {...regionProps('hand', 'Hand')}>
-              <circle cx="174" cy="240" r="12" />
-              <title>Hand</title>
-            </g>
-            <g {...regionProps('leg', 'Leg')}>
-              <path d="M72 224 L98 224 L94 304 L88 336 L66 336 L70 300 Z" />
-              <title>Leg</title>
-            </g>
-            <g {...regionProps('leg', 'Leg')}>
-              <path d="M128 224 L102 224 L106 304 L112 336 L134 336 L130 300 Z" />
-              <title>Leg</title>
-            </g>
-            <g {...regionProps('foot', 'Foot')}>
-              <ellipse cx="76" cy="342" rx="16" ry="8" />
-              <title>Foot</title>
-            </g>
-            <g {...regionProps('foot', 'Foot')}>
-              <ellipse cx="124" cy="342" rx="16" ry="8" />
-              <title>Foot</title>
-            </g>
-            <g {...organProps('brain', 'Brain')}>
-              <ellipse cx="100" cy="42" rx="18" ry="13" />
-              <title>Brain</title>
-            </g>
-            <g {...organProps('heart', 'Heart')}>
-              <ellipse cx="87" cy="126" rx="11" ry="11" />
-              <title>Heart</title>
-            </g>
-            <g {...organProps('lung', 'Lung')}>
-              <ellipse cx="116" cy="126" rx="14" ry="15" />
-              <title>Lung</title>
-            </g>
-            <g {...organProps('stomach', 'Stomach')}>
-              <ellipse cx="91" cy="180" rx="13" ry="10" />
-              <title>Stomach</title>
-            </g>
-            <g {...organProps('liver', 'Liver')}>
-              <ellipse cx="115" cy="177" rx="13" ry="9" />
-              <title>Liver</title>
-            </g>
-          </svg>
+          <BodyDiagram
+            selectedMemberId={selectedMember && selectedMember.id}
+            onSelect={selectFromDiagram}
+          />
+          <div className="body-diagram-legend" aria-hidden="true">
+            <span className="body-legend-item">
+              <span className="body-legend-swatch body-legend-swatch-skin"></span>
+              Body area
+            </span>
+            <span className="body-legend-item">
+              <span className="body-legend-swatch body-legend-swatch-organ"></span>
+              Inside the body
+            </span>
+          </div>
           <p className="small-note body-diagram-caption">
             {selectedMember
               ? 'Selected: ' + selectedMember.en
               : 'Tap a body area or organ.'}
           </p>
+          <details className="body-diagram-list">
+            <summary>Choose a part</summary>
+            <div className="body-diagram-list-grid" role="group" aria-label="Body diagram parts">
+              {bodyDiagramRegions.map(function (region) {
+                var isActive = selectedMember && selectedMember.id === region.memberId
+                return (
+                  <button
+                    key={region.memberId}
+                    type="button"
+                    className={'body-diagram-option' + (isActive ? ' is-active' : '')}
+                    aria-pressed={isActive}
+                    onClick={function () { selectFromDiagram(region.memberId) }}
+                  >
+                    {region.label}
+                  </button>
+                )
+              })}
+            </div>
+          </details>
         </div>
 
         <div className="family-tree-panel body-panel">
