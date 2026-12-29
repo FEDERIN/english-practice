@@ -9,6 +9,7 @@ import { vegetablesCategory } from '../src/data/vocabulary/vegetables.js'
 import { vehiclesCategory } from '../src/data/vocabulary/vehicles.js'
 import { sportsCategory } from '../src/data/vocabulary/sports.js'
 import { professionsCategory } from '../src/data/vocabulary/professions.js'
+import { bodyCategory } from '../src/data/vocabulary/body.js'
 import { IRREGULAR_VERB_FORMS } from '../src/data/irregularVerbForms.js'
 import { pastForm, participleForm } from '../src/data/sentenceBuilder.js'
 import { UNAVAILABLE_MEALDB_IMAGES, UNAVAILABLE_FRUIT_IMAGES, mealDbImageUrl } from '../src/components/vocabulary/shared/fruitImage.js'
@@ -315,6 +316,32 @@ assert.equal(professionGroupCounts.education, 8, 'unexpected education professio
 assert.equal(professionGroupCounts.service, 8, 'unexpected service profession count')
 assert.equal(professionGroupCounts.trades, 8, 'unexpected trades profession count')
 assert.equal(professionGroupCounts.arts, 8, 'unexpected arts profession count')
+
+// Human Body: 40 body parts across 5 area groups with emoji icons.
+assert.equal(bodyCategory.id, 'body')
+assert.equal(bodyCategory.label, 'Human Body')
+assert.equal(bodyCategory.members.length, 40)
+assert.equal(bodyCategory.groups.length, 5)
+assert.equal(bodyCategory.defaultMemberId, 'head')
+var bodyGroupIds = bodyCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(bodyGroupIds, ['head', 'torso', 'arms', 'legs', 'inside'])
+var bodyIds = new Set()
+bodyCategory.members.forEach(function (member) {
+  assert.ok(!bodyIds.has(member.id), 'duplicate body part id: ' + member.id)
+  bodyIds.add(member.id)
+  assert.ok(member.emoji && member.emoji.length > 0, 'body part missing emoji: ' + member.id)
+  assert.equal(member.image, undefined, 'body part must not rely on a remote image: ' + member.id)
+  assert.equal(member.code, undefined, 'body part must not rely on a flag image: ' + member.id)
+})
+var bodyGroupCounts = {}
+bodyCategory.members.forEach(function (member) {
+  bodyGroupCounts[member.group] = (bodyGroupCounts[member.group] || 0) + 1
+})
+assert.equal(bodyGroupCounts.head, 8, 'unexpected head body part count')
+assert.equal(bodyGroupCounts.torso, 8, 'unexpected torso body part count')
+assert.equal(bodyGroupCounts.arms, 8, 'unexpected arms body part count')
+assert.equal(bodyGroupCounts.legs, 8, 'unexpected legs body part count')
+assert.equal(bodyGroupCounts.inside, 8, 'unexpected inside body part count')
 
 // Irregular verbs: 60 verbs in 4 pattern groups sharing forms with the Builder.
 assert.equal(irregularVerbsCategory.id, 'irregular_verbs')

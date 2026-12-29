@@ -233,7 +233,20 @@ Each profession has an English name, Spanish name, an emoji and an example
 sentence. The default selection is `doctor`. Profession entries do not use
 `image` or `code`.
 
-## 14. UI notes
+## 14. Human Body
+
+The Human Body submodule shows 40 body parts grouped by area (Head & face,
+Torso, Arms & hands, Legs & feet, Inside the body). Each part has an English
+name, Spanish name, an emoji and an example sentence. The default selection is
+`head`. Body part entries do not use `image` or `code`.
+
+The module also renders an interactive inline SVG body map with clickable body
+areas (`head`, `neck`, `chest`, `belly`, `arm`, `hand`, `leg`, `foot`) and organ
+markers (`brain`, `heart`, `lung`, `stomach`, `liver`). Clicking or activating a
+region selects the matching member, clears any filter/search that hides it and
+updates the detail panel. The SVG uses no external assets or new dependencies.
+
+## 15. UI notes
 
 - Vocabulary opens on a topic list built from `vocabularyManifest` metadata.
   Tapping a topic lazy-loads its data and submodule, then renders it with a back
@@ -242,8 +255,9 @@ sentence. The default selection is `doctor`. Profession entries do not use
   `src/components/vocabulary/shared/`.
 - The Family tree is rendered as generation rows with simple CSS connectors and
   horizontal scrolling on narrow screens. Countries, Fruits, Animals, Irregular
-  Verbs, Vegetables, Vehicles, Sports and Professions are rendered as grouped
-  card grids.
+  Verbs, Vegetables, Vehicles, Sports, Professions and Human Body are rendered
+  as grouped card grids. The Human Body module adds an interactive SVG body map
+  beside the cards.
 - Audio uses `speak()` from `src/services/tts.js`.
 - The **Show translation** toggle (off by default) controls whether the Spanish
   meaning (`member.es`) is rendered in the cards and the detail panel. The

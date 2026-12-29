@@ -71,4 +71,12 @@ export var vocabularyManifest = [
     load: function () { return import('./professions.js').then(function (m) { return m.professionsCategory }) },
     loadModule: function () { return import('../../components/vocabulary/professions/ProfessionsModule.jsx').then(function (m) { return m.default }) },
   },
+  {
+    id: 'body',
+    label: 'Human Body',
+    description: 'Parts of the human body, grouped by area.',
+    memberCount: 40,
+    load: function () { return import('./body.js').then(function (m) { return m.bodyCategory }) },
+    loadModule: function () { return import('../../components/vocabulary/body/BodyModule.jsx').then(function (m) { return m.default }) },
+  },
 ]

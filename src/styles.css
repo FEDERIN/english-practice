@@ -1768,3 +1768,35 @@ h3 {
 .profession-card.is-active { border-color: var(--navy); background: var(--navy); }
 .profession-card.is-active .profession-name { color: #fff; }
 .profession-card.is-active .profession-es { color: #cfe0e7; }
+
+/* Human Body (shares layout patterns with other vocabulary modules) */
+.body-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 0 10px; }
+.body-search { flex: 1 1 220px; min-width: 180px; max-width: 320px; margin: 0 0 6px 0; }
+.body-search .search-input { width: 100%; max-width: none; margin: 0; }
+.body-layout { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 -8px; }
+.body-diagram-panel { flex: 0 1 220px; min-width: 190px; margin: 8px; padding: 14px 12px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-align: center; }
+.body-diagram-panel .eyebrow { margin: 0 0 4px; }
+.body-diagram-svg { display: block; width: 100%; max-width: 186px; height: auto; margin: 4px auto 8px; }
+.body-region { fill: #dbe7ea; stroke: #2c4a5a; stroke-width: 2; cursor: pointer; }
+.body-region:hover { fill: #c7dde3; }
+.body-region.is-active { fill: #f5c26b; stroke: #8a5b12; }
+.body-organ { fill: #f3a7a7; stroke: #9c3535; stroke-width: 2; cursor: pointer; }
+.body-organ:hover { fill: #ef8f8f; }
+.body-organ.is-active { fill: #f7c948; stroke: #8a5b12; }
+.body-diagram-caption { margin: 6px 0 0; text-align: center; }
+.family-tree-panel.body-panel { flex: 1 1 420px; max-height: 560px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.body-group { margin-bottom: 14px; }
+.body-group:last-child { margin-bottom: 0; }
+.body-group-heading-wrap { margin: 0 4px 8px; }
+.body-group-heading { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.body-group-title { margin: 0; color: var(--navy); font-size: 13px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
+.body-group-count { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.body-group-chevron { margin-left: auto; padding-left: 10px; color: var(--teal); font-size: 18px; font-weight: 700; line-height: 1; }
+.body-grid { display: flex; flex-wrap: wrap; margin: -4px; }
+.body-card { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 1 118px; min-width: 96px; min-height: 116px; margin: 4px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); text-align: center; }
+.body-emoji { display: block; margin-bottom: 4px; font-size: 26px; line-height: 1.1; }
+.body-name { display: block; color: var(--navy); font-size: 13px; font-weight: 700; line-height: 1.2; }
+.body-es { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.25; }
+.body-card.is-active { border-color: var(--navy); background: var(--navy); }
+.body-card.is-active .body-name { color: #fff; }
+.body-card.is-active .body-es { color: #cfe0e7; }
