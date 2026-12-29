@@ -241,19 +241,18 @@ name, Spanish name, an emoji and an example sentence. The default selection is
 `head`. Body part entries do not use `image` or `code`.
 
 The module also renders an interactive inline SVG body map (`BodyDiagram.jsx`)
-with 36 clickable regions defined in `bodyDiagramRegions.js`: the silhouette
-and face features (`head`, `hair`, `eye`, `ear`, `nose`, `mouth`), body areas and
-limb hotspots (`neck`, `shoulder`, `chest`, `waist`, `hip`, `belly`, `arm`,
-`elbow`, `wrist`, `hand`, `palm`, `thumb`, `finger`, `nail`, `leg`, `thigh`,
-`knee`, `calf`, `ankle`, `foot`, `heel`, `toe`) and internal markers (`brain`,
-`lung`, `heart`, `stomach`, `liver`, `kidney`, `bone`, `muscle`). The parts not
-shown on the front-view map (`tooth`, `tongue`, `back`, `skin`) remain available
-in the grouped cards.
+with 13 clickable segmented zones defined in `bodyDiagramRegions.js`:
+`head`, `neck`, `shoulder`, `chest`, `belly` (stomach area), `hip`, `arm`,
+`elbow`, `hand`, `thigh`, `knee`, `calf` (shins) and `foot`. The segmented
+layout follows the `cuerpo-zonas.html` structure (single front-view silhouette,
+background-colored strokes between zones, amber active highlight). The parts not
+mapped to a diagram zone remain available in the grouped cards, search and
+detail panel.
 
-Clicking, tapping or keyboard-activating a region selects the matching member,
+Clicking, tapping or keyboard-activating a zone selects the matching member,
 clears any filter/search that hides it and updates the detail panel. The panel
-also provides a legend, the selected word caption and a `<details>` list of
-region buttons for browsers where SVG focus is unreliable (Safari 12). The SVG
+shows the selected word as a large label and provides a `<details>` list of
+diagram zones for browsers where SVG focus is unreliable (Safari 12). The SVG
 uses no external assets or new dependencies.
 
 ## 15. UI notes

@@ -36,14 +36,14 @@ export default function BodyDiagram({ selectedMemberId, onSelect }) {
       className="body-diagram-svg"
       viewBox={BODY_DIAGRAM_VIEWBOX}
       role="group"
-      aria-label="Human body diagram. Tap a body area or organ to see its name."
+      aria-label="Human body diagram. Tap a body area to see its name."
     >
       {bodyDiagramRegions.map(function (region) {
         var isActive = selectedMemberId === region.memberId
         return (
           <g
             key={region.memberId}
-            className={'body-region body-tone-' + region.tone + (isActive ? ' is-active' : '')}
+            className={'body-zone' + (isActive ? ' is-active' : '')}
             role="button"
             tabIndex={0}
             aria-label={region.label}
