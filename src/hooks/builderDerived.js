@@ -51,6 +51,7 @@ export function expandComplement(item, subject) {
             noTimeWithArticles: noTimeWithArticles,
             verbRules: item.verbRules || null,
             valueRules: valueRules,
+            phraseType: item.phraseType || null,
           })
         }
         return
@@ -76,6 +77,7 @@ export function expandComplement(item, subject) {
             noTimeWithArticles: noTimeWithArticles,
             verbRules: item.verbRules || null,
             valueRules: valueRules,
+            phraseType: item.phraseType || null,
           })
         })
       } else if (articles && articles.length) {
@@ -97,6 +99,7 @@ export function expandComplement(item, subject) {
             noTimeWithArticles: noTimeWithArticles,
             verbRules: item.verbRules || null,
             valueRules: valueRules,
+            phraseType: item.phraseType || null,
           })
         })
       } else {
@@ -113,6 +116,7 @@ export function expandComplement(item, subject) {
           noTimeWithArticles: noTimeWithArticles,
           verbRules: item.verbRules || null,
           valueRules: valueRules,
+          phraseType: item.phraseType || null,
         })
       }
       if (item.possessive) {
@@ -133,6 +137,7 @@ export function expandComplement(item, subject) {
           noTimeWithArticles: noTimeWithArticles,
           verbRules: item.verbRules || null,
           valueRules: valueRules,
+          phraseType: item.phraseType || null,
         })
       }
     })
@@ -153,6 +158,7 @@ export function expandComplement(item, subject) {
       noTimeWithArticles: item.noTimeWithArticles,
       verbRules: item.verbRules || null,
       valueRules: resolveValueRules(item, item.text),
+      phraseType: item.phraseType || null,
     }]
   }
   var out2 = []
@@ -164,14 +170,14 @@ export function expandComplement(item, subject) {
     nonArrayVariants.forEach(function (art) {
       var text = art ? (art + ' ' + item.text) : pluralize(item.text)
       var id = item.id + '__' + (art ? art : 'plural')
-      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules })
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules, phraseType: item.phraseType || null })
     })
   } else if (Array.isArray(item.articles)) {
     item.articles.forEach(function (art) {
       var resolvedArt = (art === 'a' || art === 'an') ? articleFor(item.text) : art
       var text = resolvedArt ? (resolvedArt + ' ' + item.text) : pluralize(item.text)
       var id = item.id + '__' + (art ? art : 'plural')
-      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: resolvedArt, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules })
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: resolvedArt, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules, phraseType: item.phraseType || null })
     })
   }
   if (item.possessive) {
@@ -187,6 +193,7 @@ export function expandComplement(item, subject) {
       noTimeWithArticles: item.noTimeWithArticles,
       verbRules: item.verbRules || null,
       valueRules: flatValueRules,
+      phraseType: item.phraseType || null,
     })
   }
   return out2.length ? out2 : [item]

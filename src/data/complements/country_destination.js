@@ -8,6 +8,7 @@ var BLOCK_DAILY_TIME = {
 export var complement = {
   "id": "country_destination",
   "label": "Country or Continent (destination)",
+  "phraseType": "prepositional_phrase_destination",
   "value": country.value.map(function (value) { return "to " + value }),
   "countable": false,
   "verbs": [

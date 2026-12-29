@@ -30,7 +30,7 @@ export var complement = {
     },
     timeExpression: {
       experience: {
-        blockCategories: ["sleep_daily", "daily_frequency", "daily_count_frequency", "time_of_day_habitual", "time_of_day", "periodic_frequency", "weekday_frequency", "weekend_daypart_frequency", "weekday_daypart_frequency", "once_daily", "repeated_frequency", "weekly_daypart_once"],
+        allowCategories: [],
       },
       opportunity: {
         blockCategories: ["sleep_daily", "daily_frequency", "daily_count_frequency", "time_of_day_habitual", "time_of_day", "periodic_frequency", "weekday_frequency", "weekend_daypart_frequency", "weekday_daypart_frequency", "once_daily", "repeated_frequency", "weekly_daypart_once"],

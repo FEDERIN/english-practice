@@ -165,10 +165,9 @@ check('present_simple clean batch omits bare long durations while simple_past ke
       assert.equal(/twice a day for (three days|a week)\b/.test(item.text), false, 'reported pattern leaked: ' + item.text)
     }
   }
-  assert.ok(weekItems > 0, 'habitual general_duration_short items should still exist')
-  assert.ok(present.items.some(function (item) {
+  assert.equal(present.items.some(function (item) {
     return durationCategoryById[item.durationId] === 'general_duration_short' && item.timeId === 'every_month'
-  }), 'every_month general_duration_short should still exist')
+  }), false, 'every_month general_duration_short should be blocked')
 
   var past = generateSentenceBatch({
     tenseId: 'simple_past',
@@ -691,5 +690,14 @@ check('main verb batches avoid reported patterns (publish/attempt/look_after/try
   assert.equal(make.items.some(function(x){return /make mate for (two hours|three hours|four hours|six hours|seven hours|eight hours|nine hours|ten hours|several hours)/.test(x.text)}), false)
   var makeState = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'we', verbId:'make', timeId:null, timeText:'', complementId:'none', durationId:'none', infinitiveVerbId:null } })
   assert.ok(makeState.availableComplements.some(function(c){ return /^(juice|coffee|tea|mate)$/.test(c.text) }), 'make should still offer drink complements')
+})
+check('have + uncountable experience keeps preposition phrases and blocks durations/times', function () {
+  var result = generateSentenceBatch({ tenseId: 'present_simple', polarity: 'affirmative', subjectId: 'she', verbId: 'have', count: 4000 })
+  var experienceItems = result.items.filter(function (x) { return x.complementId && x.complementId.indexOf('experience_uncountable__') === 0 })
+  assert.ok(experienceItems.length > 0)
+  assert.ok(experienceItems.some(function (x) { return /experience (with|in|as) |experience (teaching|managing|working) /.test(x.text) }))
+  assert.equal(experienceItems.some(function (x) { return x.durationId && x.durationId !== 'none' }), false)
+  assert.equal(experienceItems.some(function (x) { return x.timeId && x.timeId !== 'none' }), false)
+  assert.equal(result.items.some(function (x) { return /an experience (with|in|as|teaching|managing|working)/.test(x.text) }), false)
 })
 console.log('\n' + passed + ' tests passed.')

@@ -1,16 +1,19 @@
-import { timeExpressionIdsForBlockedDayparts } from '../timeExpressionDayparts.js'
+import { timeExpressionIdsForBlockedDayparts } from "../timeExpressionDayparts.js";
 
 export var complement = {
   id: "food_items",
   label: "Food Items",
-  value: [
-    "meal",
-  ],
+  value: ["meal"],
   countable: true,
   applyArticle: true,
   applyPlural: true,
   plural_subjects: true,
   verbs: ["eat", "make", "prepare", "cook", "have", "skip"],
+  verbRules: {
+    have: {
+      duration: { allowCategories: [] },
+    },
+  },
   valueRules: {
     timeExpression: {
       meal: {
@@ -29,7 +32,13 @@ export var complement = {
     duration: {
       meal: {
         allowCategories: ["daily_duration_short", "daily_duration_medium"],
-        blockIds: ["for_a_few_minutes", "for_15_minutes", "for_four_hours", "for_three_hours", "for_two_hours"],
+        blockIds: [
+          "for_a_few_minutes",
+          "for_15_minutes",
+          "for_four_hours",
+          "for_three_hours",
+          "for_two_hours",
+        ],
       },
     },
   },

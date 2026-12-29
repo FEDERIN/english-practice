@@ -1,6 +1,7 @@
 export var complement = {
   "id": "go_adverbial",
   "label": "Adverbial (no 'to')",
+  "phraseType": "adverbial_phrase",
   "value": [
     "home",
     "there",

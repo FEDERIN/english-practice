@@ -1,6 +1,7 @@
 export var complement = {
   "id": "state_being",
   "label": "State of Being",
+  "phraseType": "adjective_phrase",
   "value": [
     "happy",
     "ready",
