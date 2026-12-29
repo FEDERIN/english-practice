@@ -344,9 +344,9 @@ assert.equal(bodyGroupCounts.arms, 8, 'unexpected arms body part count')
 assert.equal(bodyGroupCounts.legs, 8, 'unexpected legs body part count')
 assert.equal(bodyGroupCounts.inside, 8, 'unexpected inside body part count')
 
-// Body diagram: 36 mapped regions, every one points at a body member.
-assert.ok(typeof BODY_DIAGRAM_VIEWBOX === 'string' && BODY_DIAGRAM_VIEWBOX.length > 0, 'body diagram needs a viewBox')
-assert.ok(Array.isArray(bodyDiagramRegions) && bodyDiagramRegions.length >= 25, 'body diagram needs regions')
+// Body diagram: 13 mapped zones, every one points at a body member.
+assert.equal(BODY_DIAGRAM_VIEWBOX, '0 0 300 620', 'unexpected body diagram viewBox')
+assert.ok(Array.isArray(bodyDiagramRegions) && bodyDiagramRegions.length === 13, 'body diagram needs 13 zones')
 var diagramMemberIds = new Set()
 bodyDiagramRegions.forEach(function (region) {
   assert.ok(region.memberId && typeof region.memberId === 'string', 'diagram region needs a memberId')
@@ -354,21 +354,19 @@ bodyDiagramRegions.forEach(function (region) {
   assert.ok(bodyIds.has(region.memberId), 'diagram region references unknown body member: ' + region.memberId)
   assert.ok(!diagramMemberIds.has(region.memberId), 'duplicate diagram region member: ' + region.memberId)
   diagramMemberIds.add(region.memberId)
-  assert.ok(region.tone && typeof region.tone === 'string', 'diagram region needs a tone: ' + region.memberId)
   assert.ok(Array.isArray(region.shapes) && region.shapes.length > 0, 'diagram region needs shapes: ' + region.memberId)
   region.shapes.forEach(function (shape) {
     assert.ok(shape && (shape.type === 'path' || shape.type === 'ellipse' || shape.type === 'circle' || shape.type === 'rect'), 'unsupported diagram shape for: ' + region.memberId)
     if (shape.type === 'path') {
       assert.ok(typeof shape.d === 'string' && shape.d.length > 0, 'diagram path needs d: ' + region.memberId)
+    } else if (shape.type === 'rect') {
+      assert.ok(typeof shape.x === 'number' && typeof shape.y === 'number', 'diagram rect needs coordinates: ' + region.memberId)
     } else {
       assert.ok(typeof shape.cx === 'number' && typeof shape.cy === 'number', 'diagram shape needs coordinates: ' + region.memberId)
     }
   })
 })
-assert.equal(diagramMemberIds.size, 36, 'unexpected diagram region count')
-;['head', 'hair', 'eye', 'ear', 'nose', 'mouth', 'neck', 'shoulder', 'chest', 'waist', 'hip', 'belly', 'arm', 'elbow', 'wrist', 'hand', 'finger', 'thumb', 'palm', 'nail', 'leg', 'thigh', 'knee', 'calf', 'ankle', 'foot', 'heel', 'toe', 'brain', 'heart', 'lung', 'stomach', 'liver', 'kidney', 'bone', 'muscle'].forEach(function (id) {
-  assert.ok(diagramMemberIds.has(id), 'diagram missing region for: ' + id)
-})
+assert.deepEqual(Array.from(diagramMemberIds), ['head', 'neck', 'shoulder', 'chest', 'belly', 'hip', 'arm', 'elbow', 'hand', 'thigh', 'knee', 'calf', 'foot'])
 
 // Irregular verbs: 60 verbs in 4 pattern groups sharing forms with the Builder.
 assert.equal(irregularVerbsCategory.id, 'irregular_verbs')

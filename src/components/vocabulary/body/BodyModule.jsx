@@ -190,25 +190,13 @@ export default function BodyModule({ category, showTranslation }) {
       <div className="body-layout">
         <div className="body-diagram-panel">
           <p className="eyebrow">Body map</p>
+          <output className="body-diagram-output" aria-live="polite">
+            {selectedMember ? selectedMember.en : 'Tap a body part'}
+          </output>
           <BodyDiagram
             selectedMemberId={selectedMember && selectedMember.id}
             onSelect={selectFromDiagram}
           />
-          <div className="body-diagram-legend" aria-hidden="true">
-            <span className="body-legend-item">
-              <span className="body-legend-swatch body-legend-swatch-skin"></span>
-              Body area
-            </span>
-            <span className="body-legend-item">
-              <span className="body-legend-swatch body-legend-swatch-organ"></span>
-              Inside the body
-            </span>
-          </div>
-          <p className="small-note body-diagram-caption">
-            {selectedMember
-              ? 'Selected: ' + selectedMember.en
-              : 'Tap a body area or organ.'}
-          </p>
           <details className="body-diagram-list">
             <summary>Choose a part</summary>
             <div className="body-diagram-list-grid" role="group" aria-label="Body diagram parts">
