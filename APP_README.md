@@ -19,6 +19,7 @@ The iPad mini 2 stops at **iOS 12.5.8**. Current React Native versions require i
   - **Vehicles**: 40 common vehicles grouped by type (road, rail, air & cable, water, special) with emojis, a type filter and search. Tap a vehicle to see its English/Spanish name, an example sentence and hear pronunciation.
   - **Sports**: 40 common sports grouped by type (ball, racket & target, water & adventure, winter & wheels, fitness & combat) with emojis, a type filter and search. Tap a sport to see its English/Spanish name, an example sentence and hear pronunciation.
   - **Professions**: 40 common professions grouped by field (health & care, education & science, public service & law, trades & transport, arts & business) with emojis, a field filter and search. Tap a profession to see its English/Spanish name, an example sentence and hear pronunciation.
+  - **Human Body**: 40 body parts grouped by area (head & face, torso, arms & hands, legs & feet, inside the body) with emojis, an area filter, search and an interactive SVG body map. Tap a body part or a region on the map to see its English/Spanish name, an example sentence and hear pronunciation.
   - Spanish meanings are hidden by default and can be shown with the **Show translation** toggle (remembered on the device).
 - **Fill in the blank** — 24 exercises generated from personal grammar notes (the "Ejercicios / Ejemplos de práctica" sections).
 - **Flashcards** — 18 vocabulary entries from `vocabulario.md`, with a "Known" marker.
