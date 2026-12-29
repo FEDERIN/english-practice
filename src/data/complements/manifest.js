@@ -27,6 +27,7 @@ export var complementManifest = [
   { id: "daily_activities", verbs: ["have"], load: function () { return import('./daily_activities.js').then(function (m) { return m.complement }) } },
   { id: "personal_experiences", verbs: ["have"], load: function () { return import('./personal_experiences.js').then(function (m) { return m.complement }) } },
   { id: "experience_uncountable", verbs: ["have"], load: function () { return import('./experience_uncountable.js').then(function (m) { return m.complement }) } },
+  { id: "experience_job", verbs: ["have"], load: function () { return import('./experience_job.js').then(function (m) { return m.complement }) } },
   { id: "good_time", verbs: ["have"], load: function () { return import('./good_time.js').then(function (m) { return m.complement }) } },
   { id: "fun", verbs: ["have"], load: function () { return import('./fun.js').then(function (m) { return m.complement }) } },
   { id: "hobbies", verbs: ["love","like","enjoy","prefer"], load: function () { return import('./hobbies.js').then(function (m) { return m.complement }) } },
