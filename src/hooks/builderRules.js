@@ -236,6 +236,10 @@ function isBlockedByRule(rule, itemId, categoryId) {
   if (!rule || rule === false) return false
   if (typeof rule !== 'object') return false
   if (Array.isArray(rule.blockIds) && itemId && rule.blockIds.indexOf(itemId) !== -1) return true
+  if (Array.isArray(rule.allowIds)) {
+    if (!itemId || rule.allowIds.indexOf(itemId) === -1) return true
+    return false
+  }
   if (Array.isArray(rule.allowCategories)) {
     if (!categoryId || rule.allowCategories.indexOf(categoryId) === -1) return true
     return false

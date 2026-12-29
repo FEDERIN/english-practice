@@ -24,6 +24,7 @@ import {
   pastForm,
   participleForm,
   pluralize,
+  articleFor,
   isVerbCompatibleWithSubject,
   VERB_LEVELS,
   loadAllComplements,
@@ -679,6 +680,54 @@ check('builds a sentence with article variant plural "books"', function () {
   assert.equal(result.text, 'I read books every day.')
 })
 
+check('articleFor handles hyphenated compounds by their first segment', function () {
+  assert.equal(articleFor('one-hour test'), 'a')
+  assert.equal(articleFor('one-hour exam'), 'a')
+  assert.equal(articleFor('one-year plan'), 'a')
+  assert.equal(articleFor('hour-long class'), 'an')
+  assert.equal(articleFor('eight-hour shift'), 'an')
+  assert.equal(articleFor('apple'), 'an')
+  assert.equal(articleFor('university'), 'a')
+})
+
+check('builds a question with "a one-hour test"', function () {
+  var result = buildSentence(
+    'present_simple',
+    getSubject('they'),
+    getVerb('have'),
+    getTime('every_wednesday'),
+    'question',
+    getComplement('work_study_activities__one_hour_test__a', getSubject('they')),
+    ''
+  )
+  assert.equal(result.text, 'Do they have a one-hour test every Wednesday?')
+})
+
+check('uncountable experience offers preposition and -ing patterns without article', function () {
+  var available = getAvailableComplements(getSubject('she'), getVerb('have'))
+  var examples = [
+    ['experience with animals', 'Does she have experience with animals?'],
+    ['experience with Excel', 'Does she have experience with Excel?'],
+    ['experience with elderly patients', 'Does she have experience with elderly patients?'],
+    ['experience in sales', 'Does she have experience in sales?'],
+    ['experience in marketing', 'Does she have experience in marketing?'],
+    ['experience in customer service', 'Does she have experience in customer service?'],
+    ['experience teaching English', 'Does she have experience teaching English?'],
+    ['experience managing a team', 'Does she have experience managing a team?'],
+    ['experience working remotely', 'Does she have experience working remotely?'],
+    ['experience as a nurse', 'Does she have experience as a nurse?'],
+    ['experience as a receptionist', 'Does she have experience as a receptionist?'],
+  ]
+  examples.forEach(function (pair) {
+    var item = available.filter(function (c) { return c.text === pair[0] })[0]
+    assert.ok(item, 'missing complement: ' + pair[0])
+    assert.equal(item.phraseType, 'noun_phrase')
+    var built = buildSentence('present_simple', getSubject('she'), getVerb('have'), null, 'question', item, '', null, null)
+    assert.equal(built.text, pair[1])
+  })
+  assert.equal(available.some(function (c) { return /^an experience (with|in|as|teaching|managing|working)/.test(c.text) }), false)
+})
+
 check('builds a sentence with a duration', function () {
   var result = buildSentence(
     'present_simple',
@@ -824,7 +873,7 @@ check('present simple long durations require a time reference and are cleared/ge
     'for a week'
   )
   assert.equal(habitualWeek.grammatical, true)
-  assert.equal(habitualWeek.natural, true)
+  assert.equal(habitualWeek.natural, false)
 
   var reported = evaluateSentence(
     'present_simple',

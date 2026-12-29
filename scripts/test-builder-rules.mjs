@@ -647,9 +647,7 @@ check('verbRules governs and valueRules narrows only the remaining times', funct
   assert.equal(breakfastIds.indexOf('at_night'), -1) // valueRules (breakfast)
   assert.equal(breakfastIds.indexOf('every_night'), -1) // valueRules (breakfast)
   var breakfastDurationIds = breakfastOut.availableDurations.map(function (d) { return d.id })
-  assert.equal(breakfastDurationIds.indexOf('for_three_hours'), -1) // valueRules duration (breakfast)
-  assert.equal(breakfastDurationIds.indexOf('for_two_hours'), -1) // valueRules duration (breakfast)
-  assert.ok(breakfastDurationIds.indexOf('for_an_hour') !== -1)
+  assert.equal(breakfastDurationIds.length, 0) // have + meal blocks duration
 
   var lunchOut = deriveBuilderState({
     tenseId: 'present_simple',
@@ -662,8 +660,18 @@ check('verbRules governs and valueRules narrows only the remaining times', funct
   assert.equal(lunchIds.indexOf('in_the_morning'), -1) // valueRules (lunch)
   assert.ok(lunchIds.indexOf('in_the_afternoon') !== -1) // lunch window
   var lunchDurationIds = lunchOut.availableDurations.map(function (d) { return d.id })
-  assert.equal(lunchDurationIds.indexOf('for_three_hours'), -1) // valueRules duration (lunch)
-  assert.ok(lunchDurationIds.indexOf('for_an_hour') !== -1)
+  assert.equal(lunchDurationIds.length, 0) // have + meal blocks duration
+
+  // cook still gets meal duration rules (eat has no durations globally)
+  var cookBreakfastOut = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'i', verbId: 'cook', timeId: null, timeText: '', complementId: 'meal_occasions__breakfast', durationId: 'none', infinitiveVerbId: null },
+  })
+  var cookBreakfastDurationIds = cookBreakfastOut.availableDurations.map(function (d) { return d.id })
+  assert.equal(cookBreakfastDurationIds.indexOf('for_three_hours'), -1) // valueRules duration (breakfast)
+  assert.equal(cookBreakfastDurationIds.indexOf('for_two_hours'), -1) // valueRules duration (breakfast)
+  assert.ok(cookBreakfastDurationIds.indexOf('for_an_hour') !== -1)
 })
 
 check('valueRules cannot re-allow categories blocked by verbRules', function () {
@@ -749,7 +757,8 @@ check('present_simple blocks bounded general durations with daily count and at n
   assert.equal(isDurationCompatibleWithTime(atNight, 'present_simple', 'for_three_days', 'general_duration_short', 'clean'), false)
   assert.equal(isDurationCompatibleWithTime(atNight, 'simple_past', 'for_three_days', 'general_duration_short', 'study'), true)
   assert.equal(isDurationCompatibleWithTime(atNight, 'present_simple', 'for_30_minutes', 'daily_duration_short', 'clean'), true)
-  assert.equal(isDurationCompatibleWithTime(everyMonth, 'present_simple', 'for_three_days', 'general_duration_short', 'clean'), true)
+  assert.equal(isDurationCompatibleWithTime(everyMonth, 'present_simple', 'for_three_days', 'general_duration_short', 'clean'), false)
+  assert.equal(isDurationCompatibleWithTime(everyMonth, 'present_simple', 'for_a_week', 'general_duration_short', 'clean'), false)
 })
 
 check('specific_time_of_day duration is blocked for conflicting frequency time expressions', function () {
@@ -1835,6 +1844,88 @@ check('make+drink blocks long durations but keeps short ones (main and go-infini
   // nearby allowed: drink verb still governed by its own rule, and make+meal still works
   var makeMeal = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'we', verbId:'make', timeId:'every_morning', timeText:'every morning', complementId:'meal_occasions__breakfast', durationId:'for_30_minutes', infinitiveVerbId:null } })
   assert.ok(makeMeal.availableDurations.some(function (d) { return d.id === 'for_30_minutes' }))
+})
+
+check('play excludes bowling (unnatural collocation) but keeps other playable sports; go offers bowling', function () {
+  var play = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'i', verbId:'play', timeId:null, timeText:'', complementId:'none', durationId:'none', infinitiveVerbId:null } })
+  assert.equal(play.availableComplements.some(function (c) { return c.text === 'bowling' }), false, 'play should not offer bowling')
+  assert.ok(play.availableComplements.some(function (c) { return c.text === 'soccer' }), 'play should still offer soccer')
+  assert.ok(play.availableComplements.some(function (c) { return c.text === 'tennis' }), 'play should still offer tennis')
+
+  var go = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'i', verbId:'go', timeId:null, timeText:'', complementId:'none', durationId:'none', infinitiveVerbId:null } })
+  assert.ok(go.availableComplements.some(function (c) { return c.text === 'bowling' }), 'go should offer bowling (natural alternative)')
+})
+
+check('play excludes curling (unnatural collocation) but keeps other playable sports; go offers curling', function () {
+  var play = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'i', verbId:'play', timeId:null, timeText:'', complementId:'none', durationId:'none', infinitiveVerbId:null } })
+  assert.equal(play.availableComplements.some(function (c) { return c.text === 'curling' }), false, 'play should not offer curling')
+  assert.ok(play.availableComplements.some(function (c) { return c.text === 'ice hockey' }), 'play should still offer ice hockey')
+
+  var go = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'i', verbId:'go', timeId:null, timeText:'', complementId:'none', durationId:'none', infinitiveVerbId:null } })
+  assert.ok(go.availableComplements.some(function (c) { return c.text === 'curling' }), 'go should offer curling (natural alternative)')
+})
+
+check('every_month blocks multi-day general durations but keeps them in other contexts', function () {
+  var everyMonth = getTime('every_month')
+  assert.equal(isDurationCompatibleWithTime(everyMonth, 'present_simple', 'for_three_days', 'general_duration_short', 'play'), false)
+  assert.equal(isDurationCompatibleWithTime(everyMonth, 'present_simple', 'for_a_week', 'general_duration_short', 'play'), false)
+
+  var out = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'she', verbId:'play', timeId:'every_month', timeText:'every month', complementId:'sport__badminton', durationId:'for_three_days', infinitiveVerbId:null } })
+  assert.equal(out.compatibleDurationIds.for_three_days, undefined)
+  assert.equal(out.compatibleDurationIds.for_a_week, undefined)
+  // nearby allowed: multi-day durations remain compatible in other contexts
+  var later = getTime('later')
+  assert.equal(isDurationCompatibleWithTime(later, 'simple_past', 'for_three_days', 'general_duration_short', 'play'), true)
+  assert.equal(isDurationCompatibleWithTime(later, 'simple_past', 'for_a_week', 'general_duration_short', 'play'), true)
+})
+
+check('have + fruits/vegetables blocks duration but cook keeps it', function () {
+  var haveCarrot = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'i', verbId:'have', timeId:'in_the_afternoons', timeText:'in the afternoons', complementId:'vegetables__carrot__a', durationId:'for_an_hour', infinitiveVerbId:null } })
+  assert.equal(haveCarrot.combination.durationId, 'none', 'have + carrot should clear duration')
+  assert.equal(haveCarrot.availableDurations.length, 0, 'have + carrot should expose no durations')
+
+  var haveApple = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'i', verbId:'have', timeId:'in_the_afternoons', timeText:'in the afternoons', complementId:'fruits__apple__a', durationId:'for_an_hour', infinitiveVerbId:null } })
+  assert.equal(haveApple.combination.durationId, 'none', 'have + apple should clear duration')
+  assert.equal(haveApple.availableDurations.length, 0, 'have + apple should expose no durations')
+
+  var haveSpinach = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'i', verbId:'have', timeId:'in_the_afternoons', timeText:'in the afternoons', complementId:'vegetables_uncountable__spinach', durationId:'for_an_hour', infinitiveVerbId:null } })
+  assert.equal(haveSpinach.combination.durationId, 'none', 'have + spinach should clear duration')
+  assert.equal(haveSpinach.availableDurations.length, 0, 'have + spinach should expose no durations')
+
+  var cookCarrot = deriveBuilderState({ tenseId:'present_simple', polarity:'affirmative', combination:{ subjectId:'i', verbId:'cook', timeId:'in_the_afternoons', timeText:'in the afternoons', complementId:'vegetables__carrot__a', durationId:'for_15_minutes', infinitiveVerbId:null } })
+  assert.equal(cookCarrot.combination.durationId, 'for_15_minutes', 'cook + carrot should keep short duration')
+  assert.ok(cookCarrot.availableDurations.some(function (d) { return d.id === 'for_15_minutes' }), 'cook + carrot should offer short durations')
+})
+check('uncountable experience blocks time/duration in main and infinitive forms', function () {
+  var comp = getComplement('experience_uncountable__experience_with_animals', { id: 'she' })
+  assert.ok(comp)
+  assert.equal(comp.text, 'experience with animals')
+  assert.equal(comp.phraseType, 'noun_phrase')
+  assert.equal(isTimeBlockedByValueComplementRule(comp, getTime('every_day')), true)
+  assert.equal(isDurationBlockedByValueComplementRule(comp, { id: 'for_30_minutes', categoryId: 'daily_duration_short' }), true)
+
+  var main = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'have', timeId: 'every_day', timeText: 'every day', complementId: 'experience_uncountable__experience_with_animals', durationId: 'for_30_minutes', infinitiveVerbId: null },
+  })
+  assert.equal(main.availableTimes.length, 0)
+  assert.equal(main.availableDurations.length, 0)
+  assert.equal(main.combination.timeId, null)
+  assert.equal(main.combination.durationId, 'none')
+  assert.equal(main.complement && main.complement.text, 'experience with animals')
+  assert.equal(main.complement && main.complement.phraseType, 'noun_phrase')
+
+  var asInfinitive = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'she', verbId: 'go', timeId: 'every_day', timeText: 'every day', complementId: 'experience_uncountable__experience_in_sales', durationId: 'for_30_minutes', infinitiveVerbId: 'have' },
+  })
+  assert.equal(asInfinitive.availableTimes.length, 0)
+  assert.equal(asInfinitive.availableDurations.length, 0)
+  assert.equal(asInfinitive.combination.timeId, null)
+  assert.equal(asInfinitive.combination.durationId, 'none')
+  assert.equal(asInfinitive.complement && asInfinitive.complement.text, 'experience in sales')
 })
 console.log('\n' + passed + ' tests passed.')
 
