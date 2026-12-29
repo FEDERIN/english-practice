@@ -17,7 +17,10 @@ var examValues = shortHourAdjectives.map(function (d) { return d.text + ' exam' 
 var testValues = shortHourAdjectives.map(function (d) { return d.text + ' test' })
 
 var durationRules = {
-  job : { blockCategories: ["daily_duration_short"] }
+  job: NO_DURATION,
+  class: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_a_few_minutes", "for_15_minutes"] },
+  discussion: { allowCategories: ["daily_duration_short"], blockIds: ["for_a_few_minutes"] },
+  training_session: { allowCategories: ["daily_duration_short"], blockIds: ["for_a_few_minutes"] },
 }
 examValues.forEach(function (v) { durationRules[slugify(v)] = NO_DURATION })
 testValues.forEach(function (v) { durationRules[slugify(v)] = NO_DURATION })

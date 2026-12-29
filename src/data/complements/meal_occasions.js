@@ -55,6 +55,7 @@ export var complement = {
   verbs: ["eat", "make", "prepare", "cook", "have", "skip", "love"],
   verbRules: {
     have: {
+      duration: { allowCategories: [] },
       timeExpression: {
         blockCategories: ["yearly_frequency"],
         blockIds: ["every_month"],
