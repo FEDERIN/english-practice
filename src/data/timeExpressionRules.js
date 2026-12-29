@@ -201,7 +201,6 @@ export var timeExpressionRules = {
         "duration": {
           "compatible": {
             "categories": [
-              "general_duration_short",
               "general_duration_long"
             ]
           },

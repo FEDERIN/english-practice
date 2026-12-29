@@ -1,8 +1,11 @@
 export var complement = {
   "id": "go_activity",
   "label": "Activity (-ing)",
+  "phraseType": "gerund_phrase",
   "value": [
+    "bowling",
     "camping",
+    "curling",
     "dancing",
     "fishing",
     "hiking",

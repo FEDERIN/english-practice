@@ -1,40 +1,35 @@
-import { timeExpressionIdsForBlockedDayparts } from '../timeExpressionDayparts.js'
+import { fruitsCategory } from '../vocabulary/fruits.js'
+
+var fruitValues = fruitsCategory.members
+  .filter(function (member) { return member.group !== 'savory' })
+  .map(function (member) { return member.en })
+
+function buildFruitRules(values) {
+  var timeExpression = {}
+  var duration = {}
+  for (var i = 0; i < values.length; i++) {
+    var value = values[i]
+    timeExpression[value] = { blockCategories: ["special_occasions"], blockIds: ["every_month"] }
+    duration[value] = { allowCategories: ["daily_duration_short", "daily_duration_medium"] }
+  }
+  return { timeExpression: timeExpression, duration: duration }
+}
 
 export var complement = {
   id: "fruits",
   label: "Fruits",
-  value: ["apple", "banana", "orange", "grape", "strawberry", "mango", "pineapple", "peach", "pear", "watermelon"],
+  value: fruitValues,
   countable: true,
   applyArticle: true,
   applyPlural: true,
   plural_subjects: true,
   verbs: ["eat", "prepare", "have", "love"],
-  valueRules: {
-    timeExpression: {
-      apple: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      banana: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      orange: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      grape: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      strawberry: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      mango: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      pineapple: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      peach: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      pear: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      watermelon: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-    },
-    duration: {
-      apple: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      banana: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      orange: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      grape: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      strawberry: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      mango: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      pineapple: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      peach: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      pear: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
-      watermelon: { allowCategories: ["daily_duration_short", "daily_duration_medium"] },
+  verbRules: {
+    have: {
+      duration: { allowCategories: [] },
     },
   },
+  valueRules: buildFruitRules(fruitValues),
   context: "food",
   sense: "activity",
   note: "Fruit items eaten as food.",

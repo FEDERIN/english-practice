@@ -11,7 +11,8 @@ export var complement = {
     "sing",
     "write",
     "compose",
-    "record"
+    "record",
+    "play"
   ],
   "articles": [
     "a",
@@ -20,5 +21,5 @@ export var complement = {
   ],
   "noTimeWithArticles": noTimeWithDefiniteHabitual,
   "context": "entertainment",
-  "note": "Songs are musical compositions that can be sung, written, composed, and recorded."
+  "note": "Songs are musical compositions that can be sung, written, composed, recorded, and played."
 }

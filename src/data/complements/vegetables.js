@@ -1,38 +1,36 @@
+import { vegetablesCategory } from '../vocabulary/vegetables.js'
+import { UNCOUNTABLE_VEGETABLE_IDS } from '../vegetableUncountableIds.js'
+
+var vegetableValues = vegetablesCategory.members
+  .filter(function (member) { return UNCOUNTABLE_VEGETABLE_IDS[member.id] !== true })
+  .map(function (member) { return member.en })
+
+function buildVegetableRules(values) {
+  var timeExpression = {}
+  var duration = {}
+  for (var i = 0; i < values.length; i++) {
+    var value = values[i]
+    timeExpression[value] = { blockCategories: ["special_occasions"], blockIds: ["every_month"] }
+    duration[value] = { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] }
+  }
+  return { timeExpression: timeExpression, duration: duration }
+}
+
 export var complement = {
   id: "vegetables",
   label: "Vegetables",
-  value: ["carrot", "pepper", "tomato", "cucumber", "onion", "potato", "zucchini"],
+  value: vegetableValues,
   countable: true,
   applyArticle: true,
   applyPlural: true,
   plural_subjects: true,
   verbs: ["eat", "make", "prepare", "cook", "have", "love"],
-  valueRules: {
-    timeExpression: {
-      broccoli: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      carrot: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      spinach: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      pepper: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      tomato: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      cucumber: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      lettuce: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      onion: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      potato: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-      zucchini: { blockCategories: ["special_occasions"], blockIds: ["every_month"] },
-    },
-    duration: {
-      broccoli: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
-      carrot: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
-      spinach: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
-      pepper: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
-      tomato: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
-      cucumber: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
-      lettuce: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
-      onion: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
-      potato: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
-      zucchini: { allowCategories: ["daily_duration_short", "daily_duration_medium"], blockIds: ["for_four_hours", "for_three_hours", "for_two_hours"] },
+  verbRules: {
+    have: {
+      duration: { allowCategories: [] },
     },
   },
+  valueRules: buildVegetableRules(vegetableValues),
   context: "food",
   sense: "activity",
   note: "Vegetable items eaten as food.",
