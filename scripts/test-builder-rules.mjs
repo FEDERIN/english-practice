@@ -20,6 +20,8 @@ import {
 import { deriveBuilderState, sameCombination } from '../src/hooks/builderDerived.js'
 import { getComplement, getTime, getVerb, loadAllComplements } from '../src/data/sentenceBuilder.js'
 import { timeExpressionIdsByDaypart, timeExpressionIdsForBlockedDayparts } from '../src/data/timeExpressionDayparts.js'
+import { professionsCategory } from '../src/data/vocabulary/professions.js'
+import { complement as experienceJobComplement } from '../src/data/complements/experience_job.js'
 
 await loadAllComplements()
 
@@ -1926,6 +1928,25 @@ check('uncountable experience blocks time/duration in main and infinitive forms'
   assert.equal(asInfinitive.combination.timeId, null)
   assert.equal(asInfinitive.combination.durationId, 'none')
   assert.equal(asInfinitive.complement && asInfinitive.complement.text, 'experience in sales')
+})
+check('experience_job derives every value from professions vocabulary', function () {
+  var comp = experienceJobComplement
+  assert.equal(comp.id, 'experience_job')
+  assert.equal(comp.value.length, professionsCategory.members.length)
+  assert.equal(comp.value.length, 40)
+  professionsCategory.members.forEach(function (member, index) {
+    var article = /^[aeiou]/i.test(member.en) ? 'an' : 'a'
+    var expected = 'experience as ' + article + ' ' + member.en
+    assert.equal(comp.value[index], expected)
+    var slug = expected.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+    assert.equal(comp.valueRules.timeExpression[slug].allowCategories.length, 0)
+    assert.equal(comp.valueRules.duration[slug].allowCategories.length, 0)
+    var valueComp = getComplement('experience_job__' + slug, { id: 'she' })
+    assert.ok(valueComp)
+    assert.equal(valueComp.text, expected)
+    assert.equal(isTimeBlockedByValueComplementRule(valueComp, getTime('every_day')), true)
+    assert.equal(isDurationBlockedByValueComplementRule(valueComp, { id: 'for_30_minutes', categoryId: 'daily_duration_short' }), true)
+  })
 })
 console.log('\n' + passed + ' tests passed.')
 

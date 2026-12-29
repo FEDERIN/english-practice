@@ -43,6 +43,7 @@ import { verbs as verbsB2 } from '../src/data/verbs/b2.js'
 import { verbs as verbsC1 } from '../src/data/verbs/c1.js'
 import { verbs as verbsC2 } from '../src/data/verbs/c2.js'
 import { generateSentenceBatch } from '../src/utils/generateSentenceBatch.js'
+import { professionsCategory } from '../src/data/vocabulary/professions.js'
 
 function evaluate(tenseId, subjectId, verbId, timeId, sentence) {
   return evaluateSentence(
@@ -715,8 +716,6 @@ check('uncountable experience offers preposition and -ing patterns without artic
     ['experience teaching English', 'Does she have experience teaching English?'],
     ['experience managing a team', 'Does she have experience managing a team?'],
     ['experience working remotely', 'Does she have experience working remotely?'],
-    ['experience as a nurse', 'Does she have experience as a nurse?'],
-    ['experience as a receptionist', 'Does she have experience as a receptionist?'],
   ]
   examples.forEach(function (pair) {
     var item = available.filter(function (c) { return c.text === pair[0] })[0]
@@ -726,6 +725,18 @@ check('uncountable experience offers preposition and -ing patterns without artic
     assert.equal(built.text, pair[1])
   })
   assert.equal(available.some(function (c) { return /^an experience (with|in|as|teaching|managing|working)/.test(c.text) }), false)
+})
+
+check('experience_job offers profession roles from the professions vocabulary', function () {
+  var available = getAvailableComplements(getSubject('she'), getVerb('have'))
+  var jobItems = available.filter(function (c) { return c.id.indexOf('experience_job__') === 0 })
+  assert.equal(jobItems.length, professionsCategory.members.length)
+  var nurse = jobItems.filter(function (c) { return c.text === 'experience as a nurse' })[0]
+  assert.ok(nurse)
+  var built = buildSentence('present_simple', getSubject('she'), getVerb('have'), null, 'question', nurse, '', null, null)
+  assert.equal(built.text, 'Does she have experience as a nurse?')
+  assert.ok(jobItems.some(function (c) { return c.text === 'experience as an artist' }))
+  assert.ok(jobItems.some(function (c) { return c.text === 'experience as an office worker' }))
 })
 
 check('builds a sentence with a duration', function () {

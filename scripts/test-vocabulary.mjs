@@ -8,6 +8,7 @@ import { irregularVerbsCategory } from '../src/data/vocabulary/irregularVerbs.js
 import { vegetablesCategory } from '../src/data/vocabulary/vegetables.js'
 import { vehiclesCategory } from '../src/data/vocabulary/vehicles.js'
 import { sportsCategory } from '../src/data/vocabulary/sports.js'
+import { professionsCategory } from '../src/data/vocabulary/professions.js'
 import { IRREGULAR_VERB_FORMS } from '../src/data/irregularVerbForms.js'
 import { pastForm, participleForm } from '../src/data/sentenceBuilder.js'
 import { UNAVAILABLE_MEALDB_IMAGES, UNAVAILABLE_FRUIT_IMAGES, mealDbImageUrl } from '../src/components/vocabulary/shared/fruitImage.js'
@@ -288,6 +289,32 @@ assert.equal(sportGroupCounts.racket, 8, 'unexpected racket sport count')
 assert.equal(sportGroupCounts.water, 8, 'unexpected water sport count')
 assert.equal(sportGroupCounts.winter, 8, 'unexpected winter sport count')
 assert.equal(sportGroupCounts.fitness, 8, 'unexpected fitness sport count')
+
+// Professions: 40 professions across 5 field groups with emoji icons.
+assert.equal(professionsCategory.id, 'professions')
+assert.equal(professionsCategory.label, 'Professions')
+assert.equal(professionsCategory.members.length, 40)
+assert.equal(professionsCategory.groups.length, 5)
+assert.equal(professionsCategory.defaultMemberId, 'doctor')
+var professionGroupIds = professionsCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(professionGroupIds, ['health', 'education', 'service', 'trades', 'arts'])
+var professionIds = new Set()
+professionsCategory.members.forEach(function (member) {
+  assert.ok(!professionIds.has(member.id), 'duplicate profession id: ' + member.id)
+  professionIds.add(member.id)
+  assert.ok(member.emoji && member.emoji.length > 0, 'profession missing emoji: ' + member.id)
+  assert.equal(member.image, undefined, 'profession must not rely on a remote image: ' + member.id)
+  assert.equal(member.code, undefined, 'profession must not rely on a flag image: ' + member.id)
+})
+var professionGroupCounts = {}
+professionsCategory.members.forEach(function (member) {
+  professionGroupCounts[member.group] = (professionGroupCounts[member.group] || 0) + 1
+})
+assert.equal(professionGroupCounts.health, 8, 'unexpected health profession count')
+assert.equal(professionGroupCounts.education, 8, 'unexpected education profession count')
+assert.equal(professionGroupCounts.service, 8, 'unexpected service profession count')
+assert.equal(professionGroupCounts.trades, 8, 'unexpected trades profession count')
+assert.equal(professionGroupCounts.arts, 8, 'unexpected arts profession count')
 
 // Irregular verbs: 60 verbs in 4 pattern groups sharing forms with the Builder.
 assert.equal(irregularVerbsCategory.id, 'irregular_verbs')

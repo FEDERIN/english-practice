@@ -17,9 +17,7 @@ var values = [
   "experience in customer service",
   "experience teaching English",
   "experience managing a team",
-  "experience working remotely",
-  "experience as a nurse",
-  "experience as a receptionist",
+  "experience working remotely"
 ];
 
 var timeRules = {};
