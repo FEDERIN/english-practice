@@ -10,6 +10,7 @@ import { vehiclesCategory } from '../src/data/vocabulary/vehicles.js'
 import { sportsCategory } from '../src/data/vocabulary/sports.js'
 import { professionsCategory } from '../src/data/vocabulary/professions.js'
 import { bodyCategory } from '../src/data/vocabulary/body.js'
+import { relationshipsCategory } from '../src/data/vocabulary/relationships.js'
 import { BODY_DIAGRAM_VIEWBOX, bodyDiagramRegions } from '../src/components/vocabulary/body/bodyDiagramRegions.js'
 import { IRREGULAR_VERB_FORMS } from '../src/data/irregularVerbForms.js'
 import { pastForm, participleForm } from '../src/data/sentenceBuilder.js'
@@ -114,18 +115,20 @@ assert.equal(getVocabularyCategoryMeta('missing-category').id, vocabularyCategor
   assert.ok(Array.isArray(member.alternateExamples) && member.alternateExamples.length > 0, id + ' must define alternateExamples')
 })
 
-// Family side filter: paternal and maternal show 16 members each (side + central), both shows all 21.
+// Family side filter: paternal and maternal show 26 members each (side + central), both shows all 31.
 var paternal = filterMembersBySide(familyTree.members, 'paternal')
 var maternal = filterMembersBySide(familyTree.members, 'maternal')
 var both = filterMembersBySide(familyTree.members, 'both')
-assert.equal(paternal.length, 16)
-assert.equal(maternal.length, 16)
+assert.equal(paternal.length, 26)
+assert.equal(maternal.length, 26)
 assert.equal(both.length, familyTree.members.length)
-assert.equal(both.length, 21)
+assert.equal(both.length, 31)
 assert.ok(paternal.every(function (member) { return !member.side || member.side === 'paternal' }), 'paternal filter leaked a non-paternal side')
 assert.ok(maternal.every(function (member) { return !member.side || member.side === 'maternal' }), 'maternal filter leaked a non-maternal side')
 assert.ok(paternal.some(function (member) { return member.id === 'you' }), 'central member you must stay visible in paternal')
 assert.ok(maternal.some(function (member) { return member.id === 'you' }), 'central member you must stay visible in maternal')
+assert.ok(paternal.some(function (member) { return member.id === 'wife' }), 'marriage/in-law members must stay visible in paternal')
+assert.ok(maternal.some(function (member) { return member.id === 'husband' }), 'marriage/in-law members must stay visible in maternal')
 
 // Countries-specific: 196 countries across 5 continents, each with a flag.
 assert.equal(countriesCategory.id, 'countries')
@@ -367,6 +370,31 @@ bodyDiagramRegions.forEach(function (region) {
   })
 })
 assert.deepEqual(Array.from(diagramMemberIds), ['head', 'neck', 'shoulder', 'chest', 'belly', 'hip', 'arm', 'elbow', 'hand', 'thigh', 'knee', 'calf', 'foot'])
+
+// Relationships: 30 people/roles across 4 groups with emoji icons.
+assert.equal(relationshipsCategory.id, 'relationships')
+assert.equal(relationshipsCategory.label, 'Relationships')
+assert.equal(relationshipsCategory.members.length, 30)
+assert.equal(relationshipsCategory.groups.length, 4)
+assert.equal(relationshipsCategory.defaultMemberId, 'friend')
+var relationshipGroupIds = relationshipsCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(relationshipGroupIds, ['friendship', 'love', 'work_school', 'community'])
+var relationshipIds = new Set()
+relationshipsCategory.members.forEach(function (member) {
+  assert.ok(!relationshipIds.has(member.id), 'duplicate relationship id: ' + member.id)
+  relationshipIds.add(member.id)
+  assert.ok(member.emoji && member.emoji.length > 0, 'relationship missing emoji: ' + member.id)
+  assert.equal(member.image, undefined, 'relationship must not rely on a remote image: ' + member.id)
+  assert.equal(member.code, undefined, 'relationship must not rely on a flag image: ' + member.id)
+})
+var relationshipGroupCounts = {}
+relationshipsCategory.members.forEach(function (member) {
+  relationshipGroupCounts[member.group] = (relationshipGroupCounts[member.group] || 0) + 1
+})
+assert.equal(relationshipGroupCounts.friendship, 8, 'unexpected friendship relationship count')
+assert.equal(relationshipGroupCounts.love, 6, 'unexpected love relationship count')
+assert.equal(relationshipGroupCounts.work_school, 8, 'unexpected work/school relationship count')
+assert.equal(relationshipGroupCounts.community, 8, 'unexpected community relationship count')
 
 // Irregular verbs: 60 verbs in 4 pattern groups sharing forms with the Builder.
 assert.equal(irregularVerbsCategory.id, 'irregular_verbs')

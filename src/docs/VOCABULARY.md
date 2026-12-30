@@ -116,8 +116,8 @@ The Family submodule uses `you` (the member with `anchor: true`) as the fixed
 reference person. The **Family side** filter offers **Paternal**, **Maternal**
 and **Both** and starts on **Paternal** each time the submodule opens (it is
 not persisted). Members without `side` (central family: parents, siblings,
-children, grandchildren) are always visible; members with a `side` are shown
-only when the filter matches or is **Both**.
+children, grandchildren, plus family by marriage) are always visible; members
+with a `side` are shown only when the filter matches or is **Both**.
 
 The Family data represents both sides of the family with separate people that
 share the same vocabulary words: `grandfather`/`grandmother`, `uncle`/`aunt` and
@@ -127,6 +127,12 @@ share the same vocabulary words: `grandfather`/`grandmother`, `uncle`/`aunt` and
 (`side: "maternal"`). For example, the two grandfather examples are
 "My father's father is my grandfather." and
 "My mother's father is my grandfather.".
+
+The `Family by marriage` row groups non-blood/marriage family ties: `husband`,
+`wife`, `father-in-law`, `mother-in-law`, `stepfather`, `stepmother`,
+`stepbrother` and `stepsister`. `half-brother` and `half-sister` are in the
+`You, siblings & cousins` row because they share one parent. These added
+members have no `side` and are always visible.
 
 Grandchildren and nephews/nieces list extra possible phrases in
 `alternateExamples` (for example `granddaughter` shows "My daughter's daughter
@@ -255,7 +261,16 @@ shows the selected word as a large label and provides a `<details>` list of
 diagram zones for browsers where SVG focus is unreliable (Safari 12). The SVG
 uses no external assets or new dependencies.
 
-## 15. UI notes
+## 15. Relationships
+
+The Relationships submodule shows 30 people and relationship roles grouped by
+type (Friendship & social, Love & partnership, Work & school, Community & roles).
+Each item has an English name, Spanish name, an emoji and an example sentence.
+The default selection is `friend`. Relationship entries do not use `image` or
+`code`. Family members by blood or marriage (for example spouse, in-laws,
+stepfamily) belong in the Family topic instead.
+
+## 16. UI notes
 
 - Vocabulary opens on a topic list built from `vocabularyManifest` metadata.
   Tapping a topic lazy-loads its data and submodule, then renders it with a back
@@ -264,9 +279,9 @@ uses no external assets or new dependencies.
   `src/components/vocabulary/shared/`.
 - The Family tree is rendered as generation rows with simple CSS connectors and
   horizontal scrolling on narrow screens. Countries, Fruits, Animals, Irregular
-  Verbs, Vegetables, Vehicles, Sports, Professions and Human Body are rendered
-  as grouped card grids. The Human Body module adds an interactive SVG body map
-  beside the cards.
+  Verbs, Vegetables, Vehicles, Sports, Professions, Human Body and Relationships
+  are rendered as grouped card grids. The Human Body module adds an interactive
+  SVG body map beside the cards.
 - Audio uses `speak()` from `src/services/tts.js`.
 - The **Show translation** toggle (off by default) controls whether the Spanish
   meaning (`member.es`) is rendered in the cards and the detail panel. The

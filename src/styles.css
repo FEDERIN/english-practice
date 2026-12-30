@@ -1803,3 +1803,23 @@ h3 {
 .body-card.is-active { border-color: var(--navy); background: var(--navy); }
 .body-card.is-active .body-name { color: #fff; }
 .body-card.is-active .body-es { color: #cfe0e7; }
+
+/* Relationships (shares layout patterns with other vocabulary modules) */
+.relationships-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 0 10px; }
+.relationships-search { flex: 1 1 220px; min-width: 180px; max-width: 320px; margin: 0 0 6px 0; }
+.relationships-search .search-input { width: 100%; max-width: none; margin: 0; }
+.relationships-panel { max-height: 560px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.relationship-group { margin-bottom: 14px; }
+.relationship-group:last-child { margin-bottom: 0; }
+.relationship-group-heading-wrap { margin: 0 4px 8px; }
+.relationship-group-heading { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.relationship-group-title { margin: 0; color: var(--navy); font-size: 13px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
+.relationship-group-count { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.relationship-group-chevron { margin-left: auto; padding-left: 10px; color: var(--teal); font-size: 18px; font-weight: 700; line-height: 1; }
+.relationship-grid { display: flex; flex-wrap: wrap; margin: -4px; }
+.relationship-card { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 1 118px; min-width: 96px; min-height: 116px; margin: 4px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); text-align: center; }
+.relationship-name { display: block; color: var(--navy); font-size: 13px; font-weight: 700; line-height: 1.2; }
+.relationship-es { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.25; }
+.relationship-card.is-active { border-color: var(--navy); background: var(--navy); }
+.relationship-card.is-active .relationship-name { color: #fff; }
+.relationship-card.is-active .relationship-es { color: #cfe0e7; }

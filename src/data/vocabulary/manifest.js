@@ -3,7 +3,7 @@ export var vocabularyManifest = [
     id: 'family',
     label: 'Family',
     description: 'People in a family and the words we use to talk about them.',
-    memberCount: 21,
+    memberCount: 31,
     load: function () { return import('./family.js').then(function (m) { return m.familyTree }) },
     loadModule: function () { return import('../../components/vocabulary/family/FamilyModule.jsx').then(function (m) { return m.default }) },
   },
@@ -78,5 +78,13 @@ export var vocabularyManifest = [
     memberCount: 40,
     load: function () { return import('./body.js').then(function (m) { return m.bodyCategory }) },
     loadModule: function () { return import('../../components/vocabulary/body/BodyModule.jsx').then(function (m) { return m.default }) },
+  },
+  {
+    id: 'relationships',
+    label: 'Relationships',
+    description: 'People and the relationships we have with them.',
+    memberCount: 30,
+    load: function () { return import('./relationships.js').then(function (m) { return m.relationshipsCategory }) },
+    loadModule: function () { return import('../../components/vocabulary/relationships/RelationshipsModule.jsx').then(function (m) { return m.default }) },
   },
 ]
