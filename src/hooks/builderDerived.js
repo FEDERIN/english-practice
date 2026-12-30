@@ -17,6 +17,7 @@ import {
   timesForVerb,
   durationsForVerb,
   isVerbCompatibleWithSubject,
+  isComplementCompatibleWithSubject,
   isVerbLevelAllowed,
   areComplementsLoadedForVerb,
   resolveValueRules,
@@ -52,6 +53,8 @@ export function expandComplement(item, subject) {
             verbRules: item.verbRules || null,
             valueRules: valueRules,
             phraseType: item.phraseType || null,
+            excludedSubjects: item.excludedSubjects || null,
+            allowedSubjects: item.allowedSubjects || null,
           })
         }
         return
@@ -62,7 +65,8 @@ export function expandComplement(item, subject) {
         if (item.applyArticle && pluralize(value) !== value) variants.push(articleFor(value))
         if (item.applyPlural) variants.push('')
         variants.forEach(function (art) {
-          var text = art ? (art + ' ' + value) : pluralize(value)
+          var noun = art ? (art + ' ' + value) : pluralize(value)
+          var text = (item.textPrefix || '') + noun
           out.push({
             id: prefix + '__' + (art ? art : 'plural'),
             text: text,
@@ -78,12 +82,15 @@ export function expandComplement(item, subject) {
             verbRules: item.verbRules || null,
             valueRules: valueRules,
             phraseType: item.phraseType || null,
+            excludedSubjects: item.excludedSubjects || null,
+            allowedSubjects: item.allowedSubjects || null,
           })
         })
       } else if (articles && articles.length) {
         articles.forEach(function (art) {
           var resolvedArt = (art === 'a' || art === 'an') ? articleFor(value) : art
-          var text = resolvedArt ? (resolvedArt + ' ' + value) : pluralize(value)
+          var noun = resolvedArt ? (resolvedArt + ' ' + value) : pluralize(value)
+          var text = (item.textPrefix || '') + noun
           var baseId = item.value.length === 1 ? item.id : complementValueId(item.id, value)
           out.push({
             id: baseId + '__' + (art ? art : 'plural'),
@@ -100,12 +107,14 @@ export function expandComplement(item, subject) {
             verbRules: item.verbRules || null,
             valueRules: valueRules,
             phraseType: item.phraseType || null,
+            excludedSubjects: item.excludedSubjects || null,
+            allowedSubjects: item.allowedSubjects || null,
           })
         })
       } else {
         out.push({
           id: complementValueId(item.id, value),
-          text: value,
+          text: (item.textPrefix || '') + value,
           verbs: item.verbs,
           countable: item.countable,
           plural_subjects: item.plural_subjects,
@@ -117,6 +126,8 @@ export function expandComplement(item, subject) {
           verbRules: item.verbRules || null,
           valueRules: valueRules,
           phraseType: item.phraseType || null,
+          excludedSubjects: item.excludedSubjects || null,
+          allowedSubjects: item.allowedSubjects || null,
         })
       }
       if (item.possessive) {
@@ -138,6 +149,8 @@ export function expandComplement(item, subject) {
           verbRules: item.verbRules || null,
           valueRules: valueRules,
           phraseType: item.phraseType || null,
+          excludedSubjects: item.excludedSubjects || null,
+          allowedSubjects: item.allowedSubjects || null,
         })
       }
     })
@@ -159,6 +172,8 @@ export function expandComplement(item, subject) {
       verbRules: item.verbRules || null,
       valueRules: resolveValueRules(item, item.text),
       phraseType: item.phraseType || null,
+      excludedSubjects: item.excludedSubjects || null,
+      allowedSubjects: item.allowedSubjects || null,
     }]
   }
   var out2 = []
@@ -168,16 +183,18 @@ export function expandComplement(item, subject) {
     if (item.applyArticle && pluralize(item.text) !== item.text) nonArrayVariants.push(articleFor(item.text))
     if (item.applyPlural) nonArrayVariants.push('')
     nonArrayVariants.forEach(function (art) {
-      var text = art ? (art + ' ' + item.text) : pluralize(item.text)
+      var noun = art ? (art + ' ' + item.text) : pluralize(item.text)
+      var text = (item.textPrefix || '') + noun
       var id = item.id + '__' + (art ? art : 'plural')
-      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules, phraseType: item.phraseType || null })
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules, phraseType: item.phraseType || null, excludedSubjects: item.excludedSubjects || null, allowedSubjects: item.allowedSubjects || null })
     })
   } else if (Array.isArray(item.articles)) {
     item.articles.forEach(function (art) {
       var resolvedArt = (art === 'a' || art === 'an') ? articleFor(item.text) : art
-      var text = resolvedArt ? (resolvedArt + ' ' + item.text) : pluralize(item.text)
+      var noun = resolvedArt ? (resolvedArt + ' ' + item.text) : pluralize(item.text)
+      var text = (item.textPrefix || '') + noun
       var id = item.id + '__' + (art ? art : 'plural')
-      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: resolvedArt, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules, phraseType: item.phraseType || null })
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: resolvedArt, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules, phraseType: item.phraseType || null, excludedSubjects: item.excludedSubjects || null, allowedSubjects: item.allowedSubjects || null })
     })
   }
   if (item.possessive) {
@@ -194,6 +211,8 @@ export function expandComplement(item, subject) {
       verbRules: item.verbRules || null,
       valueRules: flatValueRules,
       phraseType: item.phraseType || null,
+      excludedSubjects: item.excludedSubjects || null,
+      allowedSubjects: item.allowedSubjects || null,
     })
   }
   return out2.length ? out2 : [item]
@@ -204,6 +223,7 @@ export function getAvailableComplements(subject, complementVerb) {
     .filter(function (item) {
       if (item.id === 'none' && complementVerb && complementVerb.requiresComplement) return false
       if (item.id === 'none') return true
+      if (!isComplementCompatibleWithSubject(item, subject ? subject.id : null)) return false
       return item.verbs.indexOf(complementVerb.id) !== -1
     })
     .reduce(function (acc, item) { return acc.concat(expandComplement(item, subject)) }, [])
@@ -315,7 +335,10 @@ export function deriveBuilderState(input) {
   }
 
   var subjectCompatVerb = combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : getVerb(combination.verbId)
-  var availableSubjects = subjects.filter(function (s) { return isVerbCompatibleWithSubject(subjectCompatVerb, s.id) })
+  var selectedComplementForSubject = getComplement(combination.complementId || 'none', subject)
+  var availableSubjects = subjects.filter(function (s) {
+    return isVerbCompatibleWithSubject(subjectCompatVerb, s.id) && (selectedComplementForSubject.id === 'none' || isComplementCompatibleWithSubject(selectedComplementForSubject, s.id))
+  })
   if (!availableSubjects.length) availableSubjects = subjects.slice()
   if (subject && !availableSubjects.some(function (s) { return s.id === subject.id })) {
     combination.subjectId = availableSubjects[0].id

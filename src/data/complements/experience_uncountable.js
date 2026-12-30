@@ -1,4 +1,4 @@
-function slugify(text) {
+﻿function slugify(text) {
   return String(text)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
@@ -34,6 +34,7 @@ export var complement = {
   value: values,
   countable: false,
   applyArticle: false,
+  excludedSubjects: ["it"],
   verbs: ["have"],
   sense: "experience",
   valueRules: {
@@ -43,3 +44,4 @@ export var complement = {
   context: "experience",
   note: "Uncountable experience takes a preposition or -ing depending on what follows: with + people/tools/things, in + field, -ing for activities, as + role.",
 };
+

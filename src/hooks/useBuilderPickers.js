@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { verbs, timeExpressions } from '../data/sentenceBuilder.js'
 import { durations as durationsList } from '../data/durations.js'
 import { shuffleVerbs, shuffleTimes, shuffleComplements, shuffleDurations } from './builderPickers.js'
@@ -54,9 +54,17 @@ export function useBuilderPickers(params) {
   var availableInfinitiveVerbsKey = listKey(availableInfinitiveVerbs)
   var availableVerbsKey = listKey(availableVerbs)
 
+  var prevTenseRef = useRef(tenseId)
   useEffect(function () {
     var pool = availableVerbs && availableVerbs.length ? availableVerbs : verbs
-    setDisplayedVerbs(shuffleVerbs(pool, activeCombination && activeCombination.verbId))
+    var tenseChanged = prevTenseRef.current !== tenseId
+    prevTenseRef.current = tenseId
+    setDisplayedVerbs(function (prev) {
+      if (!tenseChanged && prev.length > 0 && prev.every(function (d) { return pool.some(function (p) { return p.id === d.id }) })) {
+        return prev
+      }
+      return shuffleVerbs(pool, activeCombination && activeCombination.verbId)
+    })
   }, [tenseId, (activeCombination && activeCombination.subjectId), availableVerbsKey])
 
   useEffect(function () {

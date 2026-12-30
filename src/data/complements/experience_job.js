@@ -1,4 +1,4 @@
-import { professionsCategory } from "../vocabulary/professions.js";
+﻿import { professionsCategory } from "../vocabulary/professions.js";
 
 function slugify(text) {
   return String(text)
@@ -10,12 +10,8 @@ function slugify(text) {
 var NO_DURATION = { allowCategories: [] };
 var NO_TIME = { allowCategories: [] };
 
-function articleFor(text) {
-  return /^[aeiou]/i.test(text) ? "an" : "a";
-}
-
 var values = professionsCategory.members.map(function (member) {
-  return "experience as " + articleFor(member.en) + " " + member.en;
+  return member.en;
 });
 
 var timeRules = {};
@@ -27,11 +23,15 @@ values.forEach(function (value) {
 
 export var complement = {
   id: "experience_job",
-  label: "Experience Job",
+  label: "Experience (Role)",
   phraseType: "noun_phrase",
+  textPrefix: "experience as ",
   value: values,
-  countable: false,
-  applyArticle: false,
+  countable: true,
+  applyArticle: true,
+  applyPlural: true,
+  plural_subjects: true,
+  excludedSubjects: ["it"],
   verbs: ["have"],
   sense: "experience",
   valueRules: {
@@ -41,3 +41,4 @@ export var complement = {
   context: "experience",
   note: "Uncountable experience takes a preposition or -ing depending on what follows: with + people/tools/things, in + field, -ing for activities, as + role.",
 };
+

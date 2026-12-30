@@ -553,6 +553,13 @@ export function isSubjectCompatibleWithVerb(subjectId, verb) {
   return isVerbCompatibleWithSubject(verb, subjectId)
 }
 
+export function isComplementCompatibleWithSubject(complement, subjectId) {
+  if (!complement || !subjectId) return true
+  if (Array.isArray(complement.excludedSubjects) && complement.excludedSubjects.indexOf(subjectId) !== -1) return false
+  if (Array.isArray(complement.allowedSubjects) && complement.allowedSubjects.length) return complement.allowedSubjects.indexOf(subjectId) !== -1
+  return true
+}
+
 export function complementValueId(categoryId, value) {
   return categoryId + '__' + slugify(value)
 }
@@ -644,7 +651,7 @@ export function resolveValueRules(base, value) {
 function makeComplementFromValue(base, value, id) {
   return {
     id: id,
-    text: value,
+    text: (base.textPrefix || '') + value,
     verbs: base.verbs,
     countable: base.countable,
     plural_subjects: base.plural_subjects,
@@ -656,6 +663,9 @@ function makeComplementFromValue(base, value, id) {
     verbRules: base.verbRules || null,
     valueRules: resolveValueRules(base, value),
     phraseType: base.phraseType || null,
+    textPrefix: base.textPrefix || '',
+    excludedSubjects: base.excludedSubjects || null,
+    allowedSubjects: base.allowedSubjects || null,
   }
 }
 
@@ -668,12 +678,13 @@ function findCategoryValue(values, slug) {
 
 function makeArticleComplement(base, value, article, id, subject) {
   var pluralText = pluralize(value)
-  var text
+  var noun
   if (article === 'possessive') {
-    text = possessiveForSubject(subject) + ' ' + value
+    noun = possessiveForSubject(subject) + ' ' + value
   } else {
-    text = article === 'plural' ? pluralText : (article ? (article + ' ' + value) : pluralText)
+    noun = article === 'plural' ? pluralText : (article ? (article + ' ' + value) : pluralText)
   }
+  var text = article === 'possessive' ? noun : ((base.textPrefix || '') + noun)
   return {
     id: id,
     text: text,
@@ -691,6 +702,9 @@ function makeArticleComplement(base, value, article, id, subject) {
     verbRules: base.verbRules || null,
     valueRules: resolveValueRules(base, value),
     phraseType: base.phraseType || null,
+    textPrefix: base.textPrefix || '',
+    excludedSubjects: base.excludedSubjects || null,
+    allowedSubjects: base.allowedSubjects || null,
   }
 }
 
@@ -732,8 +746,9 @@ export function getComplement(id, subject) {
       var pluralText = pluralize(base.text)
       var resolvedFlatArt = flatArt
       if (resolvedFlatArt === 'a' || resolvedFlatArt === 'an') resolvedFlatArt = articleFor(base.text)
-      var text = flatArt === 'plural' ? pluralText : (resolvedFlatArt + ' ' + base.text)
-      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : resolvedFlatArt, plural_subjects: base.plural_subjects, noTimeWithArticles: base.noTimeWithArticles, verbRules: base.verbRules || null, valueRules: resolveValueRules(base, flatValue), phraseType: base.phraseType || null }
+      var noun = flatArt === 'plural' ? pluralText : (resolvedFlatArt + ' ' + base.text)
+      var text = (base.textPrefix || '') + noun
+      return { id: id, text: text, verbs: base.verbs, baseId: base.id, article: flatArt === 'plural' ? '' : resolvedFlatArt, plural_subjects: base.plural_subjects, noTimeWithArticles: base.noTimeWithArticles, verbRules: base.verbRules || null, valueRules: resolveValueRules(base, flatValue), phraseType: base.phraseType || null, textPrefix: base.textPrefix || '', excludedSubjects: base.excludedSubjects || null, allowedSubjects: base.allowedSubjects || null }
     }
   }
   if (parts.length === 3) {
@@ -1512,9 +1527,14 @@ export function randomCombination(tenseId, selectedVerbLevels) {
   }
 
   var complementPool = complements.filter(function (item) { return item.id !== 'none' })
-  function randomComplementId() {
-    if (!complementPool.length) return 'none'
-    var category = complementPool[Math.floor(Math.random() * complementPool.length)]
+  function randomComplementId(subjectId, verbId) {
+    var pool = complementPool.filter(function (item) {
+      if (!isComplementCompatibleWithSubject(item, subjectId)) return false
+      if (verbId && Array.isArray(item.verbs) && item.verbs.length && item.verbs.indexOf(verbId) === -1) return false
+      return true
+    })
+    if (!pool.length) return 'none'
+    var category = pool[Math.floor(Math.random() * pool.length)]
     if (Array.isArray(category.value) && category.value.length) {
       var value = category.value[Math.floor(Math.random() * category.value.length)]
       if (category.applyArticle || category.applyPlural) {
@@ -1562,7 +1582,7 @@ export function randomCombination(tenseId, selectedVerbLevels) {
     verbId: chosenVerb.id,
     timeId: chosenTime ? chosenTime.id : null,
     timeText: chosenTimeText,
-    complementId: Math.random() < 0.7 ? randomComplementId() : 'none',
+    complementId: Math.random() < 0.7 ? randomComplementId(chosenSubject.id, chosenInfinitive || chosenVerb.id) : 'none',
     infinitiveVerbId: chosenInfinitive,
   }
 }

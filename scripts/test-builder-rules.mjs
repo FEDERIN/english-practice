@@ -52,6 +52,42 @@ check('isTimeCompatibleWithPolarity respects expressionRules polarity', function
   assert.equal(isTimeCompatibleWithPolarity({ id: 'today' }, 'present_perfect', 'affirmative'), true)
 })
 
+check('N-times-per-period frequencies are blocked in negative (standalone contrastive)', function () {
+  var blocked = ['once_a_day', 'twice_a_day', 'once_a_week', 'twice_a_week', 'three_times_a_month', 'one_morning_every_week']
+  blocked.forEach(function (id) {
+    var t = getTime(id)
+    assert.ok(t, 'missing time: ' + id)
+    assert.equal(isTimeCompatibleWithPolarity(t, 'present_simple', 'negative'), false, id + ' negative')
+    assert.equal(isTimeCompatibleWithPolarity(t, 'present_simple', 'question_negative'), false, id + ' question_negative')
+    assert.equal(isTimeCompatibleWithPolarity(t, 'present_simple', 'affirmative'), true, id + ' affirmative')
+    assert.equal(isTimeCompatibleWithPolarity(t, 'present_simple', 'question'), true, id + ' question')
+  })
+
+  var allowedInNegative = ['every_day', 'every_week', 'every_two_days']
+  allowedInNegative.forEach(function (id) {
+    var t = getTime(id)
+    assert.ok(t, 'missing time: ' + id)
+    assert.equal(isTimeCompatibleWithPolarity(t, 'present_simple', 'negative'), true, id + ' should stay allowed in negative')
+  })
+
+  var outNeg = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'negative',
+    combination: { subjectId: 'i', verbId: 'work', timeId: 'once_a_day', timeText: 'once a day', complementId: 'work_on_project__on_a_project', durationId: 'for_three_hours', infinitiveVerbId: null },
+  })
+  assert.equal(outNeg.availableTimes.some(function (t) { return t.id === 'once_a_day' }), false)
+  assert.equal(outNeg.availableTimes.some(function (t) { return t.id === 'twice_a_day' }), false)
+  assert.equal(outNeg.availableTimes.some(function (t) { return t.id === 'once_a_week' }), false)
+  assert.notEqual(outNeg.combination.timeId, 'once_a_day')
+
+  var outAff = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'i', verbId: 'work', timeId: 'once_a_day', timeText: 'once a day', complementId: 'work_on_project__on_a_project', durationId: 'for_three_hours', infinitiveVerbId: null },
+  })
+  assert.ok(outAff.availableTimes.some(function (t) { return t.id === 'once_a_day' }))
+})
+
 check('deriveBuilderState clears time incompatible with polarity', function () {
   var out = deriveBuilderState({
     tenseId: 'present_perfect',
@@ -946,7 +982,7 @@ check('love takes infinitive and uses infinitive verb for time/complement rules'
 })
 
 check('transitive verbs require and receive a complement', function () {
-  var required = ['cancel', 'see', 'want', 'tell', 'submit', 'receive', 'train_as', 'work_as', 'promise', 'refuse', 'know', 'own', 'belong', 'exacerbate']
+  var required = ['cancel', 'see', 'want', 'tell', 'submit', 'receive', 'promise', 'refuse', 'know', 'own', 'belong', 'exacerbate']
   required.forEach(function (id) {
     assert.equal(getVerb(id).requiresComplement, true, id + ' should require a complement')
     var out = deriveBuilderState({
@@ -959,14 +995,24 @@ check('transitive verbs require and receive a complement', function () {
   })
 })
 
-check('profession complement attaches to train_as and work_as IDs', function () {
-  var out = deriveBuilderState({
-    tenseId: 'present_simple',
-    polarity: 'affirmative',
-    combination: { subjectId: 'she', verbId: 'train_as', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+check('as_profession attaches to practice/serve/train/qualify and uses as + subject agreement', function () {
+  ['practice', 'serve', 'train', 'qualify'].forEach(function (verbId) {
+    var singular = deriveBuilderState({
+      tenseId: 'present_simple',
+      polarity: 'affirmative',
+      combination: { subjectId: 'she', verbId: verbId, timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+    })
+    assert.ok(singular.availableComplements.some(function (c) { return c.text === 'as a pharmacist' }), verbId + ' should offer singular role')
+    assert.equal(singular.availableComplements.some(function (c) { return c.text === 'as pharmacists' }), false, verbId + ' should not offer plural role for singular subject')
+
+    var plural = deriveBuilderState({
+      tenseId: 'present_simple',
+      polarity: 'affirmative',
+      combination: { subjectId: 'we', verbId: verbId, timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+    })
+    assert.ok(plural.availableComplements.some(function (c) { return c.text === 'as pharmacists' }), verbId + ' should offer plural role')
+    assert.equal(plural.availableComplements.some(function (c) { return c.text === 'as a pharmacist' }), false, verbId + ' should not offer singular role for plural subject')
   })
-  assert.ok(out.availableComplements.some(function (c) { return c.text === 'a doctor' }))
-  assert.equal(out.availableComplements.some(function (c) { return c.id === 'none' }), false)
 })
 
 check('country destinations use to for travel/fly/return but not visit', function () {
@@ -1305,11 +1351,9 @@ check('do and save require a complement, including as go infinitives', function 
   })
 })
 
-check('profession blocks duration with be but keeps it with work_as and train_as', function () {
+check('profession blocks duration with be', function () {
   var profession = getComplement('profession')
   assert.equal(isDurationBlockedByVerbComplementRule(profession, 'be', { id: 'for_an_hour', categoryId: 'daily_duration_short' }), true)
-  assert.equal(isDurationBlockedByVerbComplementRule(profession, 'work_as', { id: 'for_an_hour', categoryId: 'daily_duration_short' }), false)
-  assert.equal(isDurationBlockedByVerbComplementRule(profession, 'train_as', { id: 'for_an_hour', categoryId: 'daily_duration_short' }), false)
 })
 
 check('go excludes point/body/valency verbs but keeps purposeful infinitives', function () {
@@ -1929,25 +1973,106 @@ check('uncountable experience blocks time/duration in main and infinitive forms'
   assert.equal(asInfinitive.combination.durationId, 'none')
   assert.equal(asInfinitive.complement && asInfinitive.complement.text, 'experience in sales')
 })
-check('experience_job derives every value from professions vocabulary', function () {
+check('experience_job derives every role from professions vocabulary and blocks time/duration', function () {
   var comp = experienceJobComplement
   assert.equal(comp.id, 'experience_job')
+  assert.equal(comp.textPrefix, 'experience as ')
+  assert.equal(comp.applyArticle, true)
+  assert.equal(comp.applyPlural, true)
+  assert.equal(comp.plural_subjects, true)
   assert.equal(comp.value.length, professionsCategory.members.length)
   assert.equal(comp.value.length, 40)
   professionsCategory.members.forEach(function (member, index) {
     var article = /^[aeiou]/i.test(member.en) ? 'an' : 'a'
-    var expected = 'experience as ' + article + ' ' + member.en
-    assert.equal(comp.value[index], expected)
-    var slug = expected.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+    var role = member.en
+    var slug = role.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+    assert.equal(comp.value[index], role)
     assert.equal(comp.valueRules.timeExpression[slug].allowCategories.length, 0)
     assert.equal(comp.valueRules.duration[slug].allowCategories.length, 0)
-    var valueComp = getComplement('experience_job__' + slug, { id: 'she' })
-    assert.ok(valueComp)
-    assert.equal(valueComp.text, expected)
-    assert.equal(isTimeBlockedByValueComplementRule(valueComp, getTime('every_day')), true)
-    assert.equal(isDurationBlockedByValueComplementRule(valueComp, { id: 'for_30_minutes', categoryId: 'daily_duration_short' }), true)
+    var singularComp = getComplement('experience_job__' + slug + '__' + article, { id: 'she' })
+    assert.ok(singularComp)
+    assert.equal(singularComp.text, 'experience as ' + article + ' ' + role)
+    assert.equal(isTimeBlockedByValueComplementRule(singularComp, getTime('every_day')), true)
+    assert.equal(isDurationBlockedByValueComplementRule(singularComp, { id: 'for_30_minutes', categoryId: 'daily_duration_short' }), true)
   })
 })
+
+check('experience_job agrees role number with subject (reported: We have experience as a paramedic)', function () {
+  var pluralOut = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'negative',
+    combination: { subjectId: 'we', verbId: 'have', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  var weTexts = pluralOut.availableComplements.filter(function (c) { return c.baseId === 'experience_job' }).map(function (c) { return c.text })
+  assert.ok(weTexts.indexOf('experience as paramedics') !== -1)
+  assert.equal(weTexts.indexOf('experience as a paramedic'), -1)
+
+  var singularOut = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'negative',
+    combination: { subjectId: 'i', verbId: 'have', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  var iTexts = singularOut.availableComplements.filter(function (c) { return c.baseId === 'experience_job' }).map(function (c) { return c.text })
+  assert.ok(iTexts.indexOf('experience as a paramedic') !== -1)
+  assert.equal(iTexts.indexOf('experience as paramedics'), -1)
+
+  var youOut = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'you', verbId: 'have', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  var youTexts = youOut.availableComplements.filter(function (c) { return c.baseId === 'experience_job' }).map(function (c) { return c.text })
+  assert.ok(youTexts.indexOf('experience as a paramedic') !== -1)
+  assert.ok(youTexts.indexOf('experience as paramedics') !== -1)
+
+  // Infinitive parity: have is infinitive verb, subject still governs role number.
+  var asInfinitive = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'we', verbId: 'love', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: 'have' },
+  })
+  var infTexts = asInfinitive.availableComplements.filter(function (c) { return c.baseId === 'experience_job' }).map(function (c) { return c.text })
+  assert.ok(infTexts.indexOf('experience as paramedics') !== -1)
+  assert.equal(infTexts.indexOf('experience as a paramedic'), -1)
+})
+check('profession-role complements exclude it subject but keep valid it complements', function () {
+  var serveIt = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'it', verbId: 'serve', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.equal(serveIt.availableComplements.some(function (c) { return c.baseId === 'as_profession' }), false)
+
+  var serveHe = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'he', verbId: 'serve', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(serveHe.availableComplements.some(function (c) { return c.baseId === 'as_profession' && c.text === 'as a doctor' }))
+
+  var itWithRole = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'it', verbId: 'serve', timeId: null, timeText: '', complementId: 'as_profession__doctor__a', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.notEqual(itWithRole.combination.complementId, 'as_profession__doctor__a')
+  assert.equal(itWithRole.availableSubjects.some(function (s) { return s.id === 'it' }), true)
+
+  var heWithRole = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'he', verbId: 'serve', timeId: null, timeText: '', complementId: 'as_profession__doctor__a', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.equal(heWithRole.availableSubjects.some(function (s) { return s.id === 'it' }), false)
+
+  var workIt = deriveBuilderState({
+    tenseId: 'present_simple',
+    polarity: 'affirmative',
+    combination: { subjectId: 'it', verbId: 'work', timeId: null, timeText: '', complementId: 'none', durationId: 'none', infinitiveVerbId: null },
+  })
+  assert.ok(workIt.availableComplements.some(function (c) { return /computer/.test(c.text) }))
+})
+
 console.log('\n' + passed + ' tests passed.')
 
 
