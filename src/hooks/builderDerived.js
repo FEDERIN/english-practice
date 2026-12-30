@@ -1,4 +1,4 @@
-﻿import { durations as durationsList } from '../data/durations.js'
+import { durations as durationsList } from '../data/durations.js'
 import {
   subjects,
   verbs,
@@ -11,7 +11,6 @@ import {
   getComplement,
   complementValueId,
   articleFor,
-  pluralize,
   possessiveForSubject,
   verbsForTime,
   timesForVerb,
@@ -23,6 +22,7 @@ import {
   resolveValueRules,
 } from '../data/sentenceBuilder.js'
 import { applyExpressionRules, isTimeCompatibleWithComplement, applyComplementTimeRules, isDurationCompatibleWithComplement, applyComplementDurationRules, isDurationTimeReferenceSatisfied, durationRequiresTimeReference, isDurationCompatibleWithTime, pickTimeForDurationRequirement, isTimeCompatibleWithPolarity, isTimeBlockedByVerbComplementRule, isDurationBlockedByVerbComplementRule, isTimeBlockedByValueComplementRule, isDurationBlockedByValueComplementRule } from './builderRules.js'
+import { pluralize } from '../utils/pluralize.js'
 
 var CONTINUOUS_TENSES = ['present_continuous', 'past_continuous', 'future_continuous', 'present_perfect_continuous', 'past_perfect_continuous', 'future_perfect_continuous']
 
@@ -38,13 +38,14 @@ export function expandComplement(item, subject) {
           var possOnlyBaseId = item.value.length === 1 ? item.id : complementValueId(item.id, value)
           out.push({
             id: possOnlyBaseId + '__possessive',
-            text: possessiveForSubject(subject) + ' ' + value,
+            text: (item.textPrefix || '') + possessiveForSubject(subject) + ' ' + value,
             verbs: item.verbs,
             countable: item.countable,
             plural_subjects: item.plural_subjects,
             baseId: item.id,
             article: 'possessive',
             possessive: true,
+
             value: value,
             label: item.label,
             context: item.context,
@@ -53,6 +54,7 @@ export function expandComplement(item, subject) {
             verbRules: item.verbRules || null,
             valueRules: valueRules,
             phraseType: item.phraseType || null,
+            textPrefix: item.textPrefix || '',
             excludedSubjects: item.excludedSubjects || null,
             allowedSubjects: item.allowedSubjects || null,
           })
@@ -82,6 +84,7 @@ export function expandComplement(item, subject) {
             verbRules: item.verbRules || null,
             valueRules: valueRules,
             phraseType: item.phraseType || null,
+            textPrefix: item.textPrefix || '',
             excludedSubjects: item.excludedSubjects || null,
             allowedSubjects: item.allowedSubjects || null,
           })
@@ -107,6 +110,7 @@ export function expandComplement(item, subject) {
             verbRules: item.verbRules || null,
             valueRules: valueRules,
             phraseType: item.phraseType || null,
+            textPrefix: item.textPrefix || '',
             excludedSubjects: item.excludedSubjects || null,
             allowedSubjects: item.allowedSubjects || null,
           })
@@ -126,6 +130,7 @@ export function expandComplement(item, subject) {
           verbRules: item.verbRules || null,
           valueRules: valueRules,
           phraseType: item.phraseType || null,
+            textPrefix: item.textPrefix || '',
           excludedSubjects: item.excludedSubjects || null,
           allowedSubjects: item.allowedSubjects || null,
         })
@@ -134,13 +139,14 @@ export function expandComplement(item, subject) {
         var possBaseId = item.value.length === 1 ? item.id : complementValueId(item.id, value)
         out.push({
           id: possBaseId + '__possessive',
-          text: possessiveForSubject(subject) + ' ' + value,
+          text: (item.textPrefix || '') + possessiveForSubject(subject) + ' ' + value,
           verbs: Array.isArray(item.possessiveVerbs) ? item.possessiveVerbs : item.verbs,
           countable: item.countable,
           plural_subjects: item.plural_subjects,
           baseId: item.id,
           article: 'possessive',
           possessive: true,
+
           value: value,
           label: item.label,
           context: item.context,
@@ -149,6 +155,7 @@ export function expandComplement(item, subject) {
           verbRules: item.verbRules || null,
           valueRules: valueRules,
           phraseType: item.phraseType || null,
+            textPrefix: item.textPrefix || '',
           excludedSubjects: item.excludedSubjects || null,
           allowedSubjects: item.allowedSubjects || null,
         })
@@ -161,17 +168,19 @@ export function expandComplement(item, subject) {
     if (!item.possessive) return [item]
     return [{
       id: item.id + '__possessive',
-      text: possessiveForSubject(subject) + ' ' + item.text,
+      text: (item.textPrefix || '') + possessiveForSubject(subject) + ' ' + item.text,
       verbs: item.verbs,
       baseId: item.id,
       article: 'possessive',
       possessive: true,
+
       value: item.text,
       plural_subjects: item.plural_subjects,
       noTimeWithArticles: item.noTimeWithArticles,
       verbRules: item.verbRules || null,
       valueRules: resolveValueRules(item, item.text),
       phraseType: item.phraseType || null,
+            textPrefix: item.textPrefix || '',
       excludedSubjects: item.excludedSubjects || null,
       allowedSubjects: item.allowedSubjects || null,
     }]
@@ -186,7 +195,8 @@ export function expandComplement(item, subject) {
       var noun = art ? (art + ' ' + item.text) : pluralize(item.text)
       var text = (item.textPrefix || '') + noun
       var id = item.id + '__' + (art ? art : 'plural')
-      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules, phraseType: item.phraseType || null, excludedSubjects: item.excludedSubjects || null, allowedSubjects: item.allowedSubjects || null })
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: art, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules, phraseType: item.phraseType || null,
+            textPrefix: item.textPrefix || '', excludedSubjects: item.excludedSubjects || null, allowedSubjects: item.allowedSubjects || null })
     })
   } else if (Array.isArray(item.articles)) {
     item.articles.forEach(function (art) {
@@ -194,23 +204,26 @@ export function expandComplement(item, subject) {
       var noun = resolvedArt ? (resolvedArt + ' ' + item.text) : pluralize(item.text)
       var text = (item.textPrefix || '') + noun
       var id = item.id + '__' + (art ? art : 'plural')
-      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: resolvedArt, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules, phraseType: item.phraseType || null, excludedSubjects: item.excludedSubjects || null, allowedSubjects: item.allowedSubjects || null })
+      out2.push({ id: id, text: text, verbs: item.verbs, baseId: item.id, article: resolvedArt, plural_subjects: item.plural_subjects, noTimeWithArticles: item.noTimeWithArticles, verbRules: item.verbRules || null, valueRules: flatValueRules, phraseType: item.phraseType || null,
+            textPrefix: item.textPrefix || '', excludedSubjects: item.excludedSubjects || null, allowedSubjects: item.allowedSubjects || null })
     })
   }
   if (item.possessive) {
     out2.push({
       id: item.id + '__possessive',
-      text: possessiveForSubject(subject) + ' ' + item.text,
+      text: (item.textPrefix || '') + possessiveForSubject(subject) + ' ' + item.text,
       verbs: Array.isArray(item.possessiveVerbs) ? item.possessiveVerbs : item.verbs,
       baseId: item.id,
       article: 'possessive',
       possessive: true,
+
       value: item.text,
       plural_subjects: item.plural_subjects,
       noTimeWithArticles: item.noTimeWithArticles,
       verbRules: item.verbRules || null,
       valueRules: flatValueRules,
       phraseType: item.phraseType || null,
+            textPrefix: item.textPrefix || '',
       excludedSubjects: item.excludedSubjects || null,
       allowedSubjects: item.allowedSubjects || null,
     })
@@ -337,7 +350,7 @@ export function deriveBuilderState(input) {
   var subjectCompatVerb = combination.infinitiveVerbId ? getVerb(combination.infinitiveVerbId) : getVerb(combination.verbId)
   var selectedComplementForSubject = getComplement(combination.complementId || 'none', subject)
   var availableSubjects = subjects.filter(function (s) {
-    return isVerbCompatibleWithSubject(subjectCompatVerb, s.id) && (selectedComplementForSubject.id === 'none' || isComplementCompatibleWithSubject(selectedComplementForSubject, s.id))
+    return isVerbCompatibleWithSubject(subjectCompatVerb, s.id) && (!selectedComplementForSubject || selectedComplementForSubject.id === 'none' || isComplementCompatibleWithSubject(selectedComplementForSubject, s.id))
   })
   if (!availableSubjects.length) availableSubjects = subjects.slice()
   if (subject && !availableSubjects.some(function (s) { return s.id === subject.id })) {
@@ -467,7 +480,7 @@ export function deriveBuilderState(input) {
   }
   if (!complement) complement = getComplement(combination.complementId || 'none', subject)
   if (complement && complement.possessive) {
-    complement = Object.assign({}, complement, { text: possessiveForSubject(subject) + ' ' + (complement.value || complement.text) })
+    complement = Object.assign({}, complement, { text: (complement.textPrefix || '') + possessiveForSubject(subject) + ' ' + (complement.value || complement.text) })
   }
   if (complement && complement.noTimeWithArticles) {
     availableTimes = availableTimes.filter(function (t) {
@@ -508,6 +521,13 @@ export function deriveBuilderState(input) {
     })
     availableDurations = availableDurations.filter(function (d) {
       return !isDurationBlockedByValueComplementRule(complement, d)
+    })
+    // Hide durations that require a time reference when no compatible time is available.
+    availableDurations = availableDurations.filter(function (d) {
+      if (!durationRequiresTimeReference(d, tenseId)) return true
+      return availableTimes.some(function (t) {
+        return isDurationCompatibleWithTime(t, tenseId, d.id, d.categoryId || d.category || null, filterVerbId)
+      })
     })
     if (combination.durationId && combination.durationId !== 'none') {
       var selectedDurationObj2 = durationsList.filter(function (d) { return d.id === combination.durationId })[0] || null

@@ -13,7 +13,10 @@ const registered = new Set(complementManifest.map(e => e.id + '.js'))
 
 // manifest entries have matching files
 for (const entry of complementManifest) {
-  assert.ok(fs.existsSync(path.join(dir, entry.id + '.js')), 'missing file for manifest entry: ' + entry.id)
+  var loadSource = String(entry.load)
+  var match = loadSource.match(/import\(['"]([^'"]+)['"]\)/)
+  var relativePath = match ? match[1].replace(/^\.\//, '') : (entry.id + '.js')
+  assert.ok(fs.existsSync(path.join(dir, relativePath)), 'missing file for manifest entry: ' + entry.id)
 }
 
 // no orphan files

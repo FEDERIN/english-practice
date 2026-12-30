@@ -328,8 +328,15 @@ check('reported invalid patterns are absent from generated love batch', function
       assert.notEqual(item.complementId, 'none', 'missing complement: ' + item.text)
     }
     if (item.infinitiveVerbId && ['travel', 'fly', 'move', 'return'].indexOf(item.infinitiveVerbId) !== -1 && item.complementId !== 'none') {
-      assert.ok(item.complementId.indexOf('country_destination') === 0, 'country destination id: ' + item.text)
-      assert.ok(/ to /.test(item.text), 'missing to preposition: ' + item.text)
+      var isCountryDestination = item.complementId.indexOf('country_destination') === 0
+      var isByTransport = item.complementId.indexOf('by_transport') === 0
+      var isWithRelationship = item.complementId.indexOf('with_relationship') === 0
+      var isTravelFor = item.complementId.indexOf('travel_for') === 0
+      assert.ok(isCountryDestination || isByTransport || isWithRelationship || isTravelFor, 'travel complement id: ' + item.text)
+      if (isCountryDestination) assert.ok(/ to /.test(item.text), 'missing to preposition: ' + item.text)
+      if (isByTransport) assert.ok(/ by /.test(item.text), 'missing by preposition: ' + item.text)
+      if (isWithRelationship) assert.ok(/ with /.test(item.text), 'missing with preposition: ' + item.text)
+      if (isTravelFor) assert.ok(/ for /.test(item.text), 'missing for preposition: ' + item.text)
     }
     if ((item.infinitiveVerbId === 'buy' || item.infinitiveVerbId === 'sell') && item.complementId && (item.complementId.indexOf('house') === 0 || item.complementId.indexOf('car') === 0)) {
       assert.equal(item.durationId, 'none', 'buy/sell short duration: ' + item.text)
