@@ -11,7 +11,9 @@ import { sportsCategory } from '../src/data/vocabulary/sports.js'
 import { professionsCategory } from '../src/data/vocabulary/professions.js'
 import { bodyCategory } from '../src/data/vocabulary/body.js'
 import { relationshipsCategory } from '../src/data/vocabulary/relationships.js'
+import { houseCategory } from '../src/data/vocabulary/house.js'
 import { BODY_DIAGRAM_VIEWBOX, bodyDiagramRegions } from '../src/components/vocabulary/body/bodyDiagramRegions.js'
+import { HOUSE_DIAGRAM_VIEWBOX, houseDiagramRegions } from '../src/components/vocabulary/house/houseDiagramRegions.js'
 import { IRREGULAR_VERB_FORMS } from '../src/data/irregularVerbForms.js'
 import { pastForm, participleForm } from '../src/data/sentenceBuilder.js'
 import { UNAVAILABLE_MEALDB_IMAGES, UNAVAILABLE_FRUIT_IMAGES, mealDbImageUrl } from '../src/components/vocabulary/shared/fruitImage.js'
@@ -395,6 +397,54 @@ assert.equal(relationshipGroupCounts.friendship, 8, 'unexpected friendship relat
 assert.equal(relationshipGroupCounts.love, 6, 'unexpected love relationship count')
 assert.equal(relationshipGroupCounts.work_school, 8, 'unexpected work/school relationship count')
 assert.equal(relationshipGroupCounts.community, 8, 'unexpected community relationship count')
+
+// House Parts: 40 items across 5 groups with emoji icons and an interactive map.
+assert.equal(houseCategory.id, 'house')
+assert.equal(houseCategory.label, 'House Parts')
+assert.equal(houseCategory.members.length, 40)
+assert.equal(houseCategory.groups.length, 5)
+assert.equal(houseCategory.defaultMemberId, 'bedroom')
+var houseGroupIds = houseCategory.groups.map(function (group) { return group.id })
+assert.deepEqual(houseGroupIds, ['outside', 'rooms', 'inside_parts', 'kitchen_bath', 'home_items'])
+var houseIds = new Set()
+houseCategory.members.forEach(function (member) {
+  assert.ok(!houseIds.has(member.id), 'duplicate house part id: ' + member.id)
+  houseIds.add(member.id)
+  assert.ok(member.emoji && member.emoji.length > 0, 'house part missing emoji: ' + member.id)
+  assert.equal(member.image, undefined, 'house part must not rely on a remote image: ' + member.id)
+  assert.equal(member.code, undefined, 'house part must not rely on a flag image: ' + member.id)
+})
+var houseGroupCounts = {}
+houseCategory.members.forEach(function (member) {
+  houseGroupCounts[member.group] = (houseGroupCounts[member.group] || 0) + 1
+})
+assert.equal(houseGroupCounts.outside, 8, 'unexpected outside house part count')
+assert.equal(houseGroupCounts.rooms, 8, 'unexpected rooms house part count')
+assert.equal(houseGroupCounts.inside_parts, 8, 'unexpected inside parts house part count')
+assert.equal(houseGroupCounts.kitchen_bath, 8, 'unexpected kitchen/bath house part count')
+assert.equal(houseGroupCounts.home_items, 8, 'unexpected home items house part count')
+
+assert.equal(HOUSE_DIAGRAM_VIEWBOX, '0 0 320 320', 'unexpected house diagram viewBox')
+assert.ok(Array.isArray(houseDiagramRegions) && houseDiagramRegions.length >= 10, 'house diagram needs zones')
+var houseDiagramMemberIds = new Set()
+houseDiagramRegions.forEach(function (region) {
+  assert.ok(region.memberId && typeof region.memberId === 'string', 'house diagram region needs a memberId')
+  assert.ok(region.label && typeof region.label === 'string', 'house diagram region needs a label: ' + region.memberId)
+  assert.ok(houseIds.has(region.memberId), 'house diagram region references unknown member: ' + region.memberId)
+  assert.ok(!houseDiagramMemberIds.has(region.memberId), 'duplicate house diagram region member: ' + region.memberId)
+  houseDiagramMemberIds.add(region.memberId)
+  assert.ok(Array.isArray(region.shapes) && region.shapes.length > 0, 'house diagram region needs shapes: ' + region.memberId)
+  region.shapes.forEach(function (shape) {
+    assert.ok(shape && (shape.type === 'path' || shape.type === 'ellipse' || shape.type === 'circle' || shape.type === 'rect'), 'unsupported house diagram shape for: ' + region.memberId)
+    if (shape.type === 'path') {
+      assert.ok(typeof shape.d === 'string' && shape.d.length > 0, 'house diagram path needs d: ' + region.memberId)
+    } else if (shape.type === 'rect') {
+      assert.ok(typeof shape.x === 'number' && typeof shape.y === 'number', 'house diagram rect needs coordinates: ' + region.memberId)
+    } else {
+      assert.ok(typeof shape.cx === 'number' && typeof shape.cy === 'number', 'house diagram shape needs coordinates: ' + region.memberId)
+    }
+  })
+})
 
 // Irregular verbs: 60 verbs in 4 pattern groups sharing forms with the Builder.
 assert.equal(irregularVerbsCategory.id, 'irregular_verbs')

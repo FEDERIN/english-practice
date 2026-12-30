@@ -87,4 +87,12 @@ export var vocabularyManifest = [
     load: function () { return import('./relationships.js').then(function (m) { return m.relationshipsCategory }) },
     loadModule: function () { return import('../../components/vocabulary/relationships/RelationshipsModule.jsx').then(function (m) { return m.default }) },
   },
+  {
+    id: 'house',
+    label: 'House Parts',
+    description: 'Parts of a house and common things at home, grouped by area.',
+    memberCount: 40,
+    load: function () { return import('./house.js').then(function (m) { return m.houseCategory }) },
+    loadModule: function () { return import('../../components/vocabulary/house/HouseModule.jsx').then(function (m) { return m.default }) },
+  },
 ]

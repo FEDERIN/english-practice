@@ -1823,3 +1823,38 @@ h3 {
 .relationship-card.is-active { border-color: var(--navy); background: var(--navy); }
 .relationship-card.is-active .relationship-name { color: #fff; }
 .relationship-card.is-active .relationship-es { color: #cfe0e7; }
+
+/* House Parts (shares layout patterns with other vocabulary modules) */
+.house-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 0 10px; }
+.house-search { flex: 1 1 220px; min-width: 180px; max-width: 320px; margin: 0 0 6px 0; }
+.house-search .search-input { width: 100%; max-width: none; margin: 0; }
+.house-layout { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 -8px; }
+.house-diagram-panel { flex: 0 1 320px; min-width: 220px; margin: 8px; padding: 14px 12px 12px; border: 1px solid var(--line); border-radius: 18px; background: #eef4f7; box-shadow: var(--shadow); text-align: center; }
+.house-diagram-panel .eyebrow { margin: 0 0 4px; }
+.house-diagram-output { display: block; min-height: 42px; margin: 0 0 6px; color: var(--navy); font-size: 30px; font-weight: 700; line-height: 1.1; }
+.house-diagram-svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 6px; }
+.house-zone { fill: #b9d3df; stroke: #eef4f7; stroke-width: 3; cursor: pointer; pointer-events: all; transition: fill 0.15s ease, opacity 0.15s ease; }
+.house-zone * { pointer-events: all; }
+.house-zone:hover { fill: #ffb000; opacity: 0.7; }
+.house-zone.is-active { fill: #ffb000; opacity: 1; }
+.house-diagram-list { margin: 8px 0 0; text-align: left; }
+.house-diagram-list summary { cursor: pointer; color: var(--teal); font-size: 12px; font-weight: 700; text-align: center; }
+.house-diagram-list-grid { display: flex; flex-wrap: wrap; max-height: 140px; margin: 6px -2px 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.house-diagram-option { margin: 2px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--navy); font-size: 11px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.house-diagram-option.is-active { border-color: var(--navy); background: var(--navy); color: #fff; }
+.house-panel { flex: 1 1 420px; max-height: 560px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.house-group { margin-bottom: 14px; }
+.house-group:last-child { margin-bottom: 0; }
+.house-group-heading-wrap { margin: 0 4px 8px; }
+.house-group-heading { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.house-group-title { margin: 0; color: var(--navy); font-size: 13px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
+.house-group-count { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.house-group-chevron { margin-left: auto; padding-left: 10px; color: var(--teal); font-size: 18px; font-weight: 700; line-height: 1; }
+.house-grid { display: flex; flex-wrap: wrap; margin: -4px; }
+.house-card { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 1 118px; min-width: 96px; min-height: 116px; margin: 4px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); text-align: center; }
+.house-emoji { display: block; margin-bottom: 4px; font-size: 26px; line-height: 1.1; }
+.house-name { display: block; color: var(--navy); font-size: 13px; font-weight: 700; line-height: 1.2; }
+.house-es { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.25; }
+.house-card.is-active { border-color: var(--navy); background: var(--navy); }
+.house-card.is-active .house-name { color: #fff; }
+.house-card.is-active .house-es { color: #cfe0e7; }
