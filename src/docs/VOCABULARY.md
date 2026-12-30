@@ -270,7 +270,27 @@ The default selection is `friend`. Relationship entries do not use `image` or
 `code`. Family members by blood or marriage (for example spouse, in-laws,
 stepfamily) belong in the Family topic instead.
 
-## 16. UI notes
+## 16. House Parts
+
+The House Parts submodule shows 40 house-related words grouped by area
+(Outside, Rooms, Inside parts, Kitchen & bath, Home items). Each item has an
+English name, Spanish name, an emoji and an example sentence. The default
+selection is `bedroom`. House entries do not use `image` or `code`.
+
+The module also renders an interactive inline SVG house cross-section
+(`HouseDiagram.jsx`) with clickable zones defined in `houseDiagramRegions.js`.
+Zones map to vocabulary members (for example roof, chimney, bedroom, kitchen,
+bathroom, living room, stairs, door, window, garage, garden). Parts not mapped
+to a diagram zone remain available in the grouped cards, search and detail
+panel.
+
+Clicking, tapping or keyboard-activating a zone selects the matching member,
+clears any filter/search that hides it and updates the detail panel. The panel
+shows the selected word as a large label and provides a `<details>` list of
+diagram zones for browsers where SVG focus is unreliable (Safari 12). The SVG
+uses no external assets or new dependencies.
+
+## 17. UI notes
 
 - Vocabulary opens on a topic list built from `vocabularyManifest` metadata.
   Tapping a topic lazy-loads its data and submodule, then renders it with a back
@@ -279,9 +299,10 @@ stepfamily) belong in the Family topic instead.
   `src/components/vocabulary/shared/`.
 - The Family tree is rendered as generation rows with simple CSS connectors and
   horizontal scrolling on narrow screens. Countries, Fruits, Animals, Irregular
-  Verbs, Vegetables, Vehicles, Sports, Professions, Human Body and Relationships
-  are rendered as grouped card grids. The Human Body module adds an interactive
-  SVG body map beside the cards.
+  Verbs, Vegetables, Vehicles, Sports, Professions, Human Body, Relationships
+  and House Parts are rendered as grouped card grids. The Human Body module adds
+  an interactive SVG body map beside the cards, and House Parts adds an
+  interactive SVG house map.
 - Audio uses `speak()` from `src/services/tts.js`.
 - The **Show translation** toggle (off by default) controls whether the Spanish
   meaning (`member.es`) is rendered in the cards and the detail panel. The
