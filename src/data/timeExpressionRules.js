@@ -101,6 +101,7 @@ export var timeExpressionRules = {
         }
       },
       "global": {
+        "polarity": ["affirmative", "question"],
         "duration": {
           "compatible": {
             "idsVerb": {
@@ -343,6 +344,7 @@ export var timeExpressionRules = {
   "once_daily": {
     "expressions": {
       "global": {
+        "polarity": ["affirmative", "question"],
         "appliesTo": {
           "notVerbs": [
             "sleep"
@@ -370,6 +372,7 @@ export var timeExpressionRules = {
   "repeated_frequency": {
     "expressions": {
       "global": {
+        "polarity": ["affirmative", "question"],
         "duration": {
           "compatible": {
             categoriesVerb:{
@@ -388,6 +391,7 @@ export var timeExpressionRules = {
   "weekly_daypart_once": {
     "expressions": {
       "global": {
+        "polarity": ["affirmative", "question"],
         "duration": {
           "compatible": {
             "idsVerb": {

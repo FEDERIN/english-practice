@@ -312,7 +312,7 @@ check('generic mode (fixed tense+polarity+subject+main verb) varies infinitive/c
 })
 
 check('reported invalid patterns are absent from generated love batch', function () {
-  var requiredInfinitiveVerbs = ['cancel', 'see', 'want', 'tell', 'submit', 'receive', 'train_as', 'work_as', 'promise', 'refuse', 'know', 'own', 'belong', 'exacerbate', 'expect', 'mean', 'undermine', 'update', 'rent', 'remember', 'decide', 'answer', 'ask', 'listen', 'sell', 'repeat', 'fix', 'lock', 'unlock']
+  var requiredInfinitiveVerbs = ['cancel', 'see', 'want', 'tell', 'submit', 'receive', 'promise', 'refuse', 'know', 'own', 'belong', 'exacerbate', 'expect', 'mean', 'undermine', 'update', 'rent', 'remember', 'decide', 'answer', 'ask', 'listen', 'sell', 'repeat', 'fix', 'lock', 'unlock']
   var loveExcludedInfinitives = ['like', 'love', 'hate', 'prefer', 'believe', 'want', 'need', 'know', 'understand', 'mean', 'own', 'belong', 'hope', 'expect', 'agree', 'wait', 'depart', 'enjoy', 'promise']
   var result = generateSentenceBatch({
     tenseId: 'present_simple',
@@ -700,4 +700,14 @@ check('have + uncountable experience keeps preposition phrases and blocks durati
   assert.equal(experienceItems.some(function (x) { return x.timeId && x.timeId !== 'none' }), false)
   assert.equal(result.items.some(function (x) { return /an experience (with|in|as|teaching|managing|working)/.test(x.text) }), false)
 })
+check('negative present simple work batch excludes N-times-per-period frequencies', function () {
+  var neg = generateSentenceBatch({ tenseId: 'present_simple', polarity: 'negative', subjectId: 'i', verbId: 'work', count: 4000 })
+  var badPattern = /\b(once a day|twice a day|once a week|twice a week|three times a month|one (morning|afternoon|evening|night) every week)\b/
+  assert.equal(neg.items.some(function (x) { return badPattern.test(x.text) }), false)
+  assert.ok(neg.items.some(function (x) { return /every day/.test(x.text) }))
+
+  var aff = generateSentenceBatch({ tenseId: 'present_simple', polarity: 'affirmative', subjectId: 'i', verbId: 'work', count: 4000 })
+  assert.ok(aff.items.some(function (x) { return badPattern.test(x.text) }))
+})
+
 console.log('\n' + passed + ' tests passed.')

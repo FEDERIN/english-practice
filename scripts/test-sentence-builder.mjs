@@ -729,7 +729,7 @@ check('uncountable experience offers preposition and -ing patterns without artic
 
 check('experience_job offers profession roles from the professions vocabulary', function () {
   var available = getAvailableComplements(getSubject('she'), getVerb('have'))
-  var jobItems = available.filter(function (c) { return c.id.indexOf('experience_job__') === 0 })
+  var jobItems = available.filter(function (c) { return c.baseId === 'experience_job' })
   assert.equal(jobItems.length, professionsCategory.members.length)
   var nurse = jobItems.filter(function (c) { return c.text === 'experience as a nurse' })[0]
   assert.ok(nurse)
@@ -737,6 +737,15 @@ check('experience_job offers profession roles from the professions vocabulary', 
   assert.equal(built.text, 'Does she have experience as a nurse?')
   assert.ok(jobItems.some(function (c) { return c.text === 'experience as an artist' }))
   assert.ok(jobItems.some(function (c) { return c.text === 'experience as an office worker' }))
+
+  var pluralAvailable = getAvailableComplements(getSubject('we'), getVerb('have'))
+  var pluralJobItems = pluralAvailable.filter(function (c) { return c.baseId === 'experience_job' })
+  assert.ok(pluralJobItems.some(function (c) { return c.text === 'experience as paramedics' }))
+  assert.equal(pluralJobItems.some(function (c) { return c.text === 'experience as a paramedic' }), false)
+
+  var pluralParamedic = pluralJobItems.filter(function (c) { return c.text === 'experience as paramedics' })[0]
+  var pluralBuilt = buildSentence('present_simple', getSubject('we'), getVerb('have'), null, 'negative', pluralParamedic, '', null, null)
+  assert.equal(pluralBuilt.text, "We don't have experience as paramedics.")
 })
 
 check('builds a sentence with a duration', function () {

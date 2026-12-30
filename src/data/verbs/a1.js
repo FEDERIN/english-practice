@@ -135,14 +135,6 @@ export var verbs = [
   { id: "complete", base: "complete", level: "A1" },
   { id: "do", base: "do", requiresComplement: true, level: "A1" },
   {
-    id: "work_as",
-    base: "work as",
-    excludedSubjects: ["it"],
-    requiresComplement: true,
-    level: "A1",
-    expression: true,
-  },
-  {
     id: "ask",
     base: "ask",
     excludedSubjects: ["it"],

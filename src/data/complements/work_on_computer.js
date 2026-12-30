@@ -10,6 +10,15 @@ export var complement = {
   "verbs": [
     "work"
   ],
+  verbRules: {
+    work: {
+      timeExpression: 
+      {
+        blockCategories: ["yearly_frequency","special_occasions"],
+        blockIds: ["every_month"]
+      },
+    },
+  },
   "context": "technology",
   "note": "Use for working on a computer."
 }
