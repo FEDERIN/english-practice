@@ -9,6 +9,7 @@ import { verbs } from './verbs.js'
 
 import { complementManifest } from './complements/manifest.js'
 import { IRREGULAR_VERB_FORMS } from './irregularVerbForms.js'
+import { pluralize } from '../utils/pluralize.js'
 
 export var NONE_COMPLEMENT = { id: 'none', text: '', verbs: [] }
 var complementCache = {}
@@ -34,22 +35,23 @@ function manifestEntriesForVerb(verbId) {
   return out
 }
 
-export function loadComplementsForVerb(verbId) {
+export async function loadComplementsForVerb(verbId) {
   var entries = manifestEntriesForVerb(verbId)
   var missing = []
   for (var i = 0; i < entries.length; i++) {
     if (!complementCache[entries[i].id]) missing.push(entries[i])
   }
   if (!missing.length) return Promise.resolve(complementsForVerb(verbId))
-  return Promise.all(missing.map(function (entry) {
+  await Promise.all(missing.map(function (entry) {
     return entry.load().then(function (item) {
       registerComplement(item)
       return item
     })
-  })).then(function () { return complementsForVerb(verbId) })
+  }))
+  return complementsForVerb(verbId)
 }
 
-export function loadComplementByBaseId(baseId) {
+export async function loadComplementByBaseId(baseId) {
   if (!baseId || baseId === 'none') return Promise.resolve(NONE_COMPLEMENT)
   if (complementCache[baseId]) return Promise.resolve(complementCache[baseId])
   var entry = null
@@ -57,18 +59,20 @@ export function loadComplementByBaseId(baseId) {
     if (complementManifest[i].id === baseId) { entry = complementManifest[i]; break }
   }
   if (!entry) return Promise.resolve(null)
-  return entry.load().then(function (item) { return registerComplement(item) })
+  const item = await entry.load()
+  return registerComplement(item)
 }
 
-export function loadAllComplements() {
+export async function loadAllComplements() {
   var missing = []
   for (var i = 0; i < complementManifest.length; i++) {
     if (!complementCache[complementManifest[i].id]) missing.push(complementManifest[i])
   }
   if (!missing.length) return Promise.resolve(complements.slice())
-  return Promise.all(missing.map(function (entry) {
+  await Promise.all(missing.map(function (entry) {
     return entry.load().then(function (item) { registerComplement(item); return item })
-  })).then(function () { return complements.slice() })
+  }))
+  return complements.slice()
 }
 
 export function areComplementsLoadedForVerb(verbId) {
@@ -581,56 +585,7 @@ export function possessiveForSubject(subject) {
   return (subject && map[subject.id]) || 'their'
 }
 
-var PLURAL_EXCEPTIONS = {
-  child: 'children',
-  person: 'people',
-  man: 'men',
-  woman: 'women',
-  foot: 'feet',
-  tooth: 'teeth',
-  mouse: 'mice',
-  goose: 'geese',
-  ox: 'oxen',
-  sheep: 'sheep',
-  fish: 'fish',
-  deer: 'deer',
-  series: 'series',
-  species: 'species',
-  knife: 'knives',
-  wife: 'wives',
-  life: 'lives',
-  leaf: 'leaves',
-  half: 'halves',
-  shelf: 'shelves',
-  wolf: 'wolves',
-  cactus: 'cacti',
-  focus: 'foci',
-  fungus: 'fungi',
-  nucleus: 'nuclei',
-  spinach: 'spinach',
-  lettuce: 'lettuce',
-  broccoli: 'broccoli',
-  tomato: 'tomatoes',
-  potato: 'potatoes',
-  syllabus: 'syllabi'
-}
-
-export function pluralize(text) {
-  var raw = String(text == null ? '' : text).trim()
-  if (!raw) return raw
-  var space = raw.lastIndexOf(' ')
-  var head = space === -1 ? '' : raw.slice(0, space + 1)
-  var word = space === -1 ? raw : raw.slice(space + 1)
-  var lower = word.toLowerCase()
-  var known = PLURAL_EXCEPTIONS[lower]
-  if (known) {
-    if (word[0] === word[0].toUpperCase()) known = known.charAt(0).toUpperCase() + known.slice(1)
-    return head + known
-  }
-  if (/(s|x|z|ch|sh)$/i.test(word)) return head + word + 'es'
-  if (/[^aeiou]y$/i.test(word)) return head + word.slice(0, -1) + 'ies'
-  return head + word + 's'
-}
+export { pluralize }
 
 export function resolveValueRules(base, value) {
   if (!base || !base.valueRules || value == null) return null
@@ -684,7 +639,7 @@ function makeArticleComplement(base, value, article, id, subject) {
   } else {
     noun = article === 'plural' ? pluralText : (article ? (article + ' ' + value) : pluralText)
   }
-  var text = article === 'possessive' ? noun : ((base.textPrefix || '') + noun)
+  var text = (base.textPrefix || '') + noun
   return {
     id: id,
     text: text,
@@ -1052,6 +1007,9 @@ function complementRoleLabel(complementObj) {
   if (type === 'noun_phrase') return 'noun phrase (direct object)'
   if (type === 'prepositional_phrase') return 'prepositional phrase'
   if (type === 'prepositional_phrase_destination') return 'prepositional phrase (destination)'
+  if (type === 'prepositional_phrase_companion') return 'prepositional phrase (companion)'
+  if (type === 'prepositional_phrase_purpose') return 'prepositional phrase (purpose)'
+  if (type === 'prepositional_phrase_means_of_transportation') return 'prepositional phrase (means of transportation)'
   if (type === 'gerund_phrase') return 'gerund phrase'
   if (type === 'adjective_phrase') return 'adjective phrase'
   if (type === 'adverbial_phrase') return 'adverbial phrase'

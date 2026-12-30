@@ -1,31 +1,15 @@
 import SearchInput from '../SearchInput.jsx'
 import { COMPLEMENT_SEARCH_CAP } from '../../data/pickerCaps.js'
 
-var PHRASE_TYPE_LABELS = {
-  noun_phrase: 'Noun phrase (Direct Object)',
-  prepositional_phrase: 'Prepositional phrase',
-  prepositional_phrase_destination: 'Prepositional Phrase (Destination)',
-  gerund_phrase: 'Gerund phrase',
-  adjective_phrase: 'Adjective phrase',
-  adverbial_phrase: 'Adverbial phrase',
-}
-
-function complementLegend(complement) {
-  if (!complement || complement.id === 'none') return 'Complement'
-  if (complement.phraseType && PHRASE_TYPE_LABELS[complement.phraseType]) {
-    return PHRASE_TYPE_LABELS[complement.phraseType]
-  }
-  if (complement.applyArticle || complement.countable) return 'Noun phrase (Direct Object)'
-  return 'Complement'
-}
-
 export default function ComplementSection({ b }) {
   if (b.availableComplements.length <= 1) return null
 
   var query = String(b.complementSearch || '').trim().toLowerCase()
   var items
   if (query) {
+    var verbRequiresComplement = !!(b.complementVerb && b.complementVerb.requiresComplement)
     items = b.availableComplements.filter(function (item) {
+      if (item.id === 'none' && !verbRequiresComplement) return true
       return String(item.text).toLowerCase().indexOf(query) !== -1
     }).slice(0, COMPLEMENT_SEARCH_CAP)
   } else {
@@ -41,7 +25,7 @@ export default function ComplementSection({ b }) {
 
   return (
     <fieldset className="builder-panel">
-      <legend>{complementLegend(b.complement)}</legend>
+      <legend>COMPLEMENT</legend>
       <div className="divider">
         <SearchInput
           value={b.complementSearch}
